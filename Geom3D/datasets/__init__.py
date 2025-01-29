@@ -9,6 +9,8 @@ from Geom3D.datasets.dataset_Molecule3D import Molecule3D
 from Geom3D.datasets.dataset_PCQM4Mv2 import PCQM4Mv2
 from Geom3D.datasets.dataset_PCQM4Mv2_3D_and_MMFF import PCQM4Mv2_3DandMMFF
 
+from Geom3D.datasets.dataset_QM9star import MoleculeDatasetQM9Star
+
 from Geom3D.datasets.dataset_QM9 import MoleculeDatasetQM9
 from Geom3D.datasets.dataset_QM9_2D import MoleculeDatasetQM92D
 from Geom3D.datasets.dataset_QM9_Fingerprints_SMILES import MoleculeDatasetQM9FingerprintsSMILES
