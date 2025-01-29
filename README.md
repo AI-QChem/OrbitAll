@@ -201,3 +201,15 @@ Feel free to cite this work if you find it useful to you!
     year={2023}
 }
 ```
+
+## Fix OSError: /home/maurice/miniconda3/envs/Geom3D/lib/python3.7/site-packages/torch_sparse/_version_cpu.so: undefined symbol: _ZN5torch3jit17parseSchemaOrNameERKSs
+
+```bash
+conda create -n Geom3D python=3.10
+conda activate Geom3D
+
+pip install rdkit numpy networkx scikit-learn ogb sympy ase lie_learn packaging e3nn transformers selfies atom3d cffi biopython cython 
+pip install torch torch-geometric torch-scatter torch-sparse torch-cluster
+```
+
+PS: builing scatter, sparse adn cluster might take a while (5-15min).

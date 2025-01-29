@@ -4,7 +4,7 @@ import sys
 
 from torch import nn
 from torch.nn import Linear, Embedding
-from torch_geometric.nn.acts import swish
+from torch_geometric.nn.resolver import swish
 from torch_geometric.nn.inits import glorot_orthogonal
 from torch_geometric.nn import radius_graph
 from typing import Optional, Tuple, Union
