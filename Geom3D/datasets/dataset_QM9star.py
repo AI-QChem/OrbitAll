@@ -123,10 +123,6 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
             else:
                 raise ValueError(f"Unsupported spin multiplicity: {mult}")
             
-
-            # TESTING:
-            data.x = torch.stack([data.x, data.x, data.x], dim=1) # shape [nat, 3]
-
             # Energy & correction
             counts = [0] * len(self.atom_dict)
             for atomic_number in feature.atomic_numbers:
@@ -151,38 +147,5 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
         print(f"Processed {len(data_list)} molecules and saved to {self.processed_paths[0]}.")
 
 
-    # def process(self):
-    #     """
-    #     Process the raw .pt file into PyTorch Geometric Data objects and save them as slices.
-    #     """
-    #     raw_path = self.raw_paths[0]
-
-    #     # Load the raw dataset
-    #     raw_data = torch.load(raw_path, weights_only=False)
-
-    #     data_list = []
-    #     for i, feature in enumerate(raw_data.features):
-    #         data = Data()
-    #         data.x = torch.tensor(np.array([n-1 for n in feature.atomic_numbers]), dtype=torch.long)
-    #         # Convention of Geom3D: 0-indexed atomic numbers
-    #         data.positions = torch.tensor(feature.geometry, dtype=torch.float) # Bohr from qcm_ml convention
-    #         data.positions /= (physical_constants["Bohr radius"][0] * 1e10)
-    #         data.id = torch.tensor([i])
-    #         # data.id = torch.tensor([feature.id], dtype=torch.long)
-    #         # data.charge = torch.tensor([feature.charge], dtype=torch.float)
-    #         data.y = torch.tensor([feature.label], dtype=torch.float) * self.conversion[self.task]
-
-    #         data_list.append(data)
-
-    #     if self.pre_filter is not None:
-    #         data_list = [data for data in data_list if self.pre_filter(data)]
-        
-    #     if self.pre_transform is not None:
-    #         data_list = [self.pre_transform(data) for data in data_list]
-
-    #     # Save processed data as PyTorch Geometric format
-    #     data, slices = self.collate(data_list)
-    #     torch.save((data, slices), self.processed_paths[0])
-        
 
     

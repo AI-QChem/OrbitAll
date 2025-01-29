@@ -12,6 +12,8 @@ from torch_geometric.data.makedirs import makedirs
 from torch_geometric.nn import MessagePassing, radius_graph
 from torch_scatter import scatter
 
+from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+
 
 class SchNet(torch.nn.Module):
     def __init__(
@@ -28,6 +30,7 @@ class SchNet(torch.nn.Module):
         std=None,
         atomref=None,
         gamma=None,
+        num_residual_electron=1,
     ):
         super(SchNet, self).__init__()
 
@@ -44,6 +47,7 @@ class SchNet(torch.nn.Module):
         self.mean = mean
         self.std = std
         self.scale = None
+        self.num_residual_electron = num_residual_electron
 
         atomic_mass = torch.from_numpy(ase.data.atomic_masses)
         self.register_buffer("atomic_mass", atomic_mass)
@@ -51,6 +55,20 @@ class SchNet(torch.nn.Module):
         # self.embedding = Embedding(100, hidden_channels)
         self.embedding = Embedding(node_class, hidden_channels)
         self.distance_expansion = GaussianSmearing(0.0, cutoff, num_gaussians, gamma=gamma)
+
+        # Spin and Charge embedding
+        self.charge_embedding = ElectronicEmbedding(
+            self.hidden_channels,
+            self.num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            self.hidden_channels,
+            self.num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
 
         self.interactions = ModuleList()
         for _ in range(num_interactions):
@@ -83,7 +101,7 @@ class SchNet(torch.nn.Module):
         if self.atomref is not None:
             self.atomref.weight.data.copy_(self.initial_atomref)
 
-    def forward(self, z, pos, batch=None, edge_index=None, return_latent=False):
+    def forward(self, z, Q, S, pos, batch=None, edge_index=None, return_latent=False):
         if z.dim() == 1:
             assert z.dim() == 1 and z.dtype == torch.long
             h = self.embedding(z)
@@ -91,6 +109,14 @@ class SchNet(torch.nn.Module):
             assert z.dim() == 2
             h = torch.matmul(z, self.embedding.weight)
         batch = torch.zeros_like(z) if batch is None else batch
+
+        # Charge and Spin Embedding
+        num_batch = batch.max().item() + 1
+        if num_batch > 1:
+            electronic_mask = F.one_hot(batch).to(dtype=h.dtype, device=h.device).transpose(-1, -2)
+        q = self.charge_embedding(h, Q, num_batch, batch, electronic_mask)
+        s = self.spin_embedding(h, S, num_batch, batch, electronic_mask)
+        h = h + q + s
 
         if edge_index is None:
             edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
