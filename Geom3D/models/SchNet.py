@@ -101,7 +101,7 @@ class SchNet(torch.nn.Module):
         if self.atomref is not None:
             self.atomref.weight.data.copy_(self.initial_atomref)
 
-    def forward(self, z, Q, S, pos, batch=None, edge_index=None, return_latent=False):
+    def forward(self, z, pos, Q=None, S=None, batch=None, edge_index=None, return_latent=False):
         if z.dim() == 1:
             assert z.dim() == 1 and z.dtype == torch.long
             h = self.embedding(z)
@@ -111,12 +111,13 @@ class SchNet(torch.nn.Module):
         batch = torch.zeros_like(z) if batch is None else batch
 
         # Charge and Spin Embedding
-        num_batch = batch.max().item() + 1
-        if num_batch > 1:
-            electronic_mask = F.one_hot(batch).to(dtype=h.dtype, device=h.device).transpose(-1, -2)
-        q = self.charge_embedding(h, Q, num_batch, batch, electronic_mask)
-        s = self.spin_embedding(h, S, num_batch, batch, electronic_mask)
-        h = h + q + s
+        if Q is not None and S is not None:
+            num_batch = batch.max().item() + 1
+            if num_batch > 1:
+                electronic_mask = F.one_hot(batch).to(dtype=h.dtype, device=h.device).transpose(-1, -2)
+            q = self.charge_embedding(h, Q, num_batch, batch, electronic_mask)
+            s = self.spin_embedding(h, S, num_batch, batch, electronic_mask)
+            h = h + q + s
 
         if edge_index is None:
             edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
