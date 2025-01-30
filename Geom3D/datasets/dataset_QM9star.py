@@ -11,6 +11,7 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
                  root, 
                  file_name,  
                  task,
+                 dataset="QM9Star",
                  rotation_transform=None,
                  transform=None, 
                  pre_transform=None, 
@@ -19,6 +20,7 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
         A dataset class for QM9Star, based on the .pt file structure.
         """
         self.root = root
+        self.dataset = dataset
         self.file_name = file_name  # Save the specified .pt file name
         self.rotation_transform = rotation_transform
         self.transform = transform

@@ -9,6 +9,7 @@ import torch.nn.functional as F
 from torch_scatter import scatter
 
 from .PaiNN_utils import Dense, scatter_add, replicate_module, GaussianRBF, CosineCutoff, build_mlp
+from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
 
 
 class PaiNNInteraction(nn.Module):
@@ -138,6 +139,7 @@ class PaiNN(nn.Module):
         shared_interactions: bool = False,
         shared_filters: bool = False,
         epsilon: float = 1e-8,
+        num_residual_electron: int = 1,
     ):
         """
         Args:
@@ -171,6 +173,22 @@ class PaiNN(nn.Module):
         self.readout = readout
 
         self.embedding = nn.Embedding(max_z, n_atom_basis, padding_idx=0)
+
+        # Spin and Charge embedding
+        self.num_residual_electron = num_residual_electron
+
+        self.charge_embedding = ElectronicEmbedding(
+            self.n_atom_basis,
+            self.num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            self.n_atom_basis,
+            self.num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
 
         self.share_filters = shared_filters
 
@@ -211,7 +229,7 @@ class PaiNN(nn.Module):
         )
         return outnet
 
-    def forward(self, x, positions, radius_edge_index, batch, return_latent=False, return_vector=False):
+    def forward(self, x, positions, radius_edge_index, batch, Q=None, S=None, return_latent=False, return_vector=False):
         """
         Compute atomic representations/embeddings.
         Args:
@@ -226,6 +244,9 @@ class PaiNN(nn.Module):
         else:
             atomic_numbers = x
         n_atoms = atomic_numbers.size()[0]
+
+        # Fix to comply with Geom3D 0-indexed atomic numbers
+        atomic_numbers = atomic_numbers + 1
 
         idx_i, idx_j = radius_edge_index[0], radius_edge_index[1]
         r_ij = positions[idx_i] - positions[idx_j]
@@ -242,7 +263,20 @@ class PaiNN(nn.Module):
         else:
             filter_list = torch.split(filters, 3 * self.n_atom_basis, dim=-1)
 
-        q = self.embedding(atomic_numbers)[:, None]
+        q = self.embedding(atomic_numbers)#[:, None]
+        # qs = q.shape
+        # mu = torch.zeros((qs[0], 3, qs[2]), device=q.device)
+
+        # Charge and Spin Embedding
+        if Q is not None and S is not None:
+            num_batch = batch.max().item() + 1
+            if num_batch > 1:
+                electronic_mask = F.one_hot(batch).to(dtype=q.dtype, device=q.device).transpose(-1, -2)
+            qe = self.charge_embedding(q, Q, num_batch, batch, electronic_mask)
+            se = self.spin_embedding(q, S, num_batch, batch, electronic_mask)
+            q = q + qe + se
+
+        q = q[:, None]
         qs = q.shape
         mu = torch.zeros((qs[0], 3, qs[2]), device=q.device)
 
