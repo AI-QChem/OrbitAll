@@ -142,7 +142,7 @@ class MoleculeDataset_GraphCL(MoleculeNetDataset2D):
     def get(self, idx):
         data, data1, data2 = Data(), Data(), Data()
         keys_for_2D = ['x', 'edge_index', 'edge_attr']
-        for key in self.data.keys:
+        for key in self.data.keys():
             item, slices = self.data[key], self.slices[key]
             s = list(repeat(slice(None), item.dim()))
             s[data.__cat_dim__(key, item)] = slice(slices[idx], slices[idx + 1])
