@@ -30,7 +30,9 @@ class Dense(nn.Linear):
             self.bias_init(self.bias)
 
     def forward(self, input: torch.Tensor):
-        y = F.linear(input, self.weight, self.bias)
+        weight = self.weight.to(input.device)
+        bias = self.bias.to(input.device) if self.bias is not None else None
+        y = F.linear(input, weight, bias)
         y = self.activation(y)
         return y
 
