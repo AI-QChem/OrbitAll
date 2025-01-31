@@ -2,7 +2,7 @@ import logging
 from typing import Optional, List
 
 import torch
-import torch.nn.functional
+import torch.nn.functional as F
 
 from e3nn.o3 import Linear
 
@@ -10,6 +10,8 @@ from Geom3D.models.NequIP.data import AtomicDataDict
 from Geom3D.models.NequIP.data.transforms import TypeMapper
 from Geom3D.models.NequIP.utils import scatter
 from ._graph_mixin import GraphModuleMixin
+
+from ...Spookynet_utils.electronic_embedding import ElectronicEmbedding
 
 
 class AtomwiseOperation(GraphModuleMixin, torch.nn.Module):
@@ -35,6 +37,7 @@ class AtomwiseLinear(GraphModuleMixin, torch.nn.Module):
         out_field: Optional[str] = None,
         irreps_in=None,
         irreps_out=None,
+        num_residual_electron=1,
     ):
         super().__init__()
         self.field = field
@@ -52,8 +55,37 @@ class AtomwiseLinear(GraphModuleMixin, torch.nn.Module):
             irreps_in=self.irreps_in[field], irreps_out=self.irreps_out[out_field]
         )
 
+        self.dim_out = self.irreps_out[self.out_field].dim
+        # Spin and Charge embedding
+        self.charge_embedding = ElectronicEmbedding(
+            self.dim_out,
+            num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            self.dim_out,
+            num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
+
     def forward(self, data: AtomicDataDict.Type) -> AtomicDataDict.Type:
-        data[self.out_field] = self.linear(data[self.field])
+        x = data[self.field]
+        h = self.linear(x)
+
+        Q = data.get("charge", None)
+        S = data.get("spin", None)
+        batch = data.get(AtomicDataDict.BATCH_KEY, None)
+
+        if Q is not None and S is not None:
+            num_batch = batch.max().item() + 1
+            if num_batch > 1:
+                electronic_mask = F.one_hot(batch).to(dtype=h.dtype, device=h.device).transpose(-1, -2)
+            q = self.charge_embedding(h, Q, num_batch, batch, electronic_mask)
+            s = self.spin_embedding(h, S, num_batch, batch, electronic_mask)
+            h = h + q + s
+        data[self.out_field] = h
         return data
 
 
