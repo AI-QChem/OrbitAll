@@ -272,7 +272,7 @@ class DimeNetPlusPlus(torch.nn.Module):
 
         return col, row, idx_i, idx_j, idx_k, idx_kj, idx_ji
 
-    def forward(self, z, pos, batch, edge_index=None, extract_representation=False, return_latent=False):
+    def forward(self, z, pos, batch, Q=None, S=None, edge_index=None, extract_representation=False, return_latent=False):
         if edge_index is None:
             edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
             j, i = edge_index
@@ -296,7 +296,7 @@ class DimeNetPlusPlus(torch.nn.Module):
         sbf = self.sbf(dist, angle, idx_kj)
 
         # Embedding block.
-        x = self.emb(z, rbf, i, j)
+        x = self.emb(z, rbf, i, j, batch, Q, S)
         P = self.output_blocks[0](x, rbf, i, num_nodes=pos.size(0), extract_representation=extract_representation)
 
         # Interaction blocks.
