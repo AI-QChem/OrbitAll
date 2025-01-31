@@ -10,8 +10,10 @@ from torch.nn import Embedding, Linear
 from torch_geometric.nn import radius_graph
 from torch_scatter import scatter
 from torch_sparse import SparseTensor
+import torch.nn.functional as F
 
 from .DimeNet_utils import bessel_basis, real_sph_harm
+from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
 
 
 def swish(x):
@@ -101,11 +103,24 @@ class SphericalBasisLayer(torch.nn.Module):
 
 
 class EmbeddingBlock(torch.nn.Module):
-    def __init__(self, node_class, num_radial, hidden_channels, act=swish):
+    def __init__(self, node_class, num_radial, hidden_channels, act=swish, num_residual_electron=1):
         super(EmbeddingBlock, self).__init__()
         self.act = act
 
         self.emb = Embedding(node_class, hidden_channels)
+        # Spin and Charge embedding
+        self.charge_embedding = ElectronicEmbedding(
+            hidden_channels,
+            num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            hidden_channels,
+            num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
         self.lin_rbf = Linear(num_radial, hidden_channels)
         self.lin = Linear(3 * hidden_channels, hidden_channels)
 
@@ -113,11 +128,23 @@ class EmbeddingBlock(torch.nn.Module):
 
     def reset_parameters(self):
         self.emb.weight.data.uniform_(-sqrt(3), sqrt(3))
+        self.charge_embedding.reset_parameters()
+        self.spin_embedding.reset_parameters()
         self.lin_rbf.reset_parameters()
         self.lin.reset_parameters()
 
-    def forward(self, x, rbf, i, j):
+    def forward(self, x, rbf, i, j, batch=None, Q=None, S=None):
         x = self.emb(x)
+        
+        # Charge and Spin Embedding
+        if Q is not None and S is not None:
+            num_batch = batch.max().item() + 1
+            if num_batch > 1:
+                electronic_mask = F.one_hot(batch).to(dtype=x.dtype, device=x.device).transpose(-1, -2)
+            q = self.charge_embedding(x, Q, num_batch, batch, electronic_mask)
+            s = self.spin_embedding(x, S, num_batch, batch, electronic_mask)
+            x = x + q + s
+
         rbf = self.act(self.lin_rbf(rbf))
         return self.act(self.lin(torch.cat([x[i], x[j], rbf], dim=-1)))
 
