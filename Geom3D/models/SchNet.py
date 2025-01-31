@@ -92,6 +92,8 @@ class SchNet(torch.nn.Module):
 
     def reset_parameters(self):
         self.embedding.reset_parameters()
+        self.charge_embedding.reset_parameters()
+        self.spin_embedding.reset_parameters()
         for interaction in self.interactions:
             interaction.reset_parameters()
         torch.nn.init.xavier_uniform_(self.lin1.weight)
@@ -101,7 +103,7 @@ class SchNet(torch.nn.Module):
         if self.atomref is not None:
             self.atomref.weight.data.copy_(self.initial_atomref)
 
-    def forward(self, z, pos, Q=None, S=None, batch=None, edge_index=None, return_latent=False):
+    def forward(self, z, pos, batch=None, Q=None, S=None, edge_index=None, return_latent=False):
         if z.dim() == 1:
             assert z.dim() == 1 and z.dtype == torch.long
             h = self.embedding(z)
