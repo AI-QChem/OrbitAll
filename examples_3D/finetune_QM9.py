@@ -14,6 +14,7 @@ from tqdm import tqdm
 
 from config import args
 from Geom3D.models import SchNet, DimeNet, DimeNetPlusPlus, TFN, SE3Transformer, EGNN, SphereNet, SEGNN, PaiNN, GemNet, EquiformerEnergy
+from Geom3D.models.NequIP.model import model_from_config
 from Geom3D.datasets import MoleculeDatasetQM9, MoleculeDataset3DRadius, MoleculeDataset3DFull, MoleculeDatasetOneAtom, MoleculeDataset3DRemoveCenter
 from Geom3D.dataloaders import DataLoaderGemNet
 from splitters import qm9_random_customized_01, qm9_random_customized_02
