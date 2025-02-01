@@ -1,3 +1,0 @@
-[submodule "models/Geom3D"]
-	path = models/Geom3D
-	url = git@github.com:MauriceDHanisch/Geom3D.git
