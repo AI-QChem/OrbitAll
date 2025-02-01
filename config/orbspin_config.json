@@ -22,7 +22,7 @@
         "train_size": 16000,
         "val_size": 1000,
         "test_size": 20000,
-        "batch_size": 100,
+        "batch_size": 64,
         "label": "B3LYP_alpha_lumo_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
