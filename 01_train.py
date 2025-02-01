@@ -25,7 +25,7 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "orbspin"
+PROJECT_NAME = "orbspin_baseline"
 
 def main():
     
@@ -128,12 +128,9 @@ def main():
     """ Train """
     # 4. Train
     
-    if args.elementwise_shift:
-        trainer.fit_elementwise_shift()
-        trainer.load_elementwise_shift()
-    if args.charge_shift:
-        trainer.fit_charge_shift()
-        trainer.load_charge_shift()
+    if args.elementwise_shift or args.charge_shift:
+        trainer.fit_shifts(train_dataset)
+        trainer.load_shifts()
     if args.distributed:
         trainer.distribute(args.local_rank)
     
