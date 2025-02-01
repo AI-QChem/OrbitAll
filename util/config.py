@@ -1,11 +1,44 @@
 import argparse
+import json
 
 def setup_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=str, default="config/default_config.json")
+    parser.add_argument("--config-file", type=str, default=None)
+    parser.add_argument("--run-name", type=str, default=None)
+    parser.add_argument("--save-dir", type=str, default=None)
+    parser.add_argument("--load-checkpoint", type=bool, default=False)
+    parser.add_argument("--checkpoint-dir", type=str, default=None)
+    parser.add_argument("--load-pretrained", type=bool, default=False)
+    parser.add_argument("--pretrained-dir", type=str, default=None)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--use-wandb", type=bool, default=True)
+    parser.add_argument("--show-tqdm", type=bool, default=False)
+    
+    parser.add_argument("--distributed", type=bool, default=False)
+    parser.add_argument("--forces", type=bool, default=False)
+    parser.add_argument("--openshell", type=bool, default=True)
+    parser.add_argument("--debug", type=bool, default=True)
+    
+    # data
+    parser.add_argument("--train-size", type=int, default=None)
+    parser.add_argument("--val-size", type=int, default=None)
+    parser.add_argument("--test-size", type=int, default=None)
+    
     args = parser.parse_args()
     
     if args.save_dir is None:
         raise ValueError("save_dir is not set")
+    
+    if args.config_file is None:
+        config = json.load(open(args.config_file, "r"))
+        for k, v in config.items():
+            setattr(args, k, v)
+    
+    if args.train_size:
+        args.data["train_size"] = args.train_size
+    if args.val_size:
+        args.data["val_size"] = args.val_size
+    if args.test_size:
+        args.data["test_size"] = args.test_size
     
     return args

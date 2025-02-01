@@ -1,3 +1,6 @@
+"""
+Basic training script.
+"""
 
 import os
 import os.path
@@ -44,8 +47,8 @@ def main():
         debug=args.debug,
         use_wandb=args.use_wandb,
         wandb_run=wandb_run if args.use_wandb else None,
-        loss_type=args.loss_type,
-        in_unit=args.output_unit,
+        loss_type=args.optim["loss_type"],
+        in_unit=args.data["output_unit"],
         out_units=args.mae_disp_units,
     )
     
@@ -79,8 +82,8 @@ def main():
     """ Load Datset """
     # 3. Load dataset
     
-    train_dataset = MolDataset(args.train_dataset)
-    val_dataset = MolDataset(args.val_dataset)
+    train_dataset = MolDataset(args.data, mode="train")
+    val_dataset = MolDataset(args.data, mode="val")
     val_datasets = [
         val_dataset,
     ]
@@ -94,7 +97,7 @@ def main():
         )
     train_loader = DataLoader(
         train_dataset,
-        batch_size=args.batch_size,
+        batch_size=args.data["batch_size"],
         collate_fn=train_dataset.batcher,
         shuffle=True if not args.distributed else False,
         sampler=sampler_train if args.distributed else None,
@@ -106,7 +109,7 @@ def main():
     val_loaders = [
         DataLoader(
             val_dataset,
-            batch_size=args.batch_size,
+            batch_size=args.data["batch_size"],
             collate_fn=val_dataset.batcher,
             shuffle=False,
             num_workers=args.num_workers,
@@ -136,7 +139,7 @@ def main():
     
     trainer.to(device)
     start_epoch = trainer.epoch 
-    for epoch in range(start_epoch, args.max_epoch):
+    for epoch in range(start_epoch, args.optim["lr_scheduler"]["max_epoch"]):
         t1 = default_timer()
         
         logger.update_epoch(epoch)
@@ -167,19 +170,21 @@ def main():
                 mae=val_mae_total / val_size,
             )
         
+        trainer.scheduler.step(epoch)
+        
         t2 = default_timer()
         logger.log("Step Time: {:.3f}\n".format(t2 - t1))
     
     """ Test Model """
     # 4. Test model
-    test_dataset = MolDataset(args.test_dataset)
+    test_dataset = MolDataset(args.data, mode="test")
     test_datasets = [
         test_dataset,
     ]
     test_loaders = [
         DataLoader(
             test_dataset,
-            batch_size=args.batch_size,
+            batch_size=args.data["batch_size"],
             collate_fn=test_dataset.batcher,
             shuffle=False,
             num_workers=args.num_workers,

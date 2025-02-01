@@ -1,7 +1,16 @@
 from torch.utils.data import Dataset
 
 class MolFeature:
-    pass
+
+    def __init__(
+        self,
+        label=None,
+        **kwargs,
+    ):
+        self.label = label
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+        
 
 class MolDataset(Dataset):
     def __init__(self):
