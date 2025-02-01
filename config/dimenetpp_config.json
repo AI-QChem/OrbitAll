@@ -1,0 +1,61 @@
+{
+    "run_name": "qm9star_125k_homo",
+    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "load_checkpoint": false,
+    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    
+    
+    "datafile": [
+      "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+    ],
+    "label": "B3LYP_alpha_lumo_Ha",
+    "label_unit": "hartree",
+    "output_unit": "mhartree",
+    "geom_unit": # CHECK,
+
+
+    "train_size": 16000,
+    "val_size": 1000,
+    "test_size": 20000,
+    "distributed": false,
+
+
+    "batch_size": 64,
+    
+    "optim": {
+        "name": "torch_adam",
+        "max_epoch": 500,
+        "warmup_epoch": 100,
+        "max_lr": 0.0005,
+        "lr_scheduler": "linear_warmup_cosine_annealing",
+        "loss_type": "smoothl1"
+        # CHECK
+    },
+    
+    "forces": false,
+    "openshell": true,
+    "debug": true,
+
+    "model": {
+        "name": "DimeNet++",
+        "node_class": 119,
+        "hidden_channels": 128,
+        "out_channels": 1,
+        "num_blocks": 5,
+        "int_emb_size": 64,
+        "basis_emb_size": 8,
+        "out_emb_channels": 128,
+        "num_spherical": 7,
+        "num_radial": 6,
+        "cutoff": 5.0,
+        "envelope_exponent": 5,
+        "num_before_skip": 1,
+        "num_after_skip": 2,
+        "num_output_layers": 3
+    }
+}

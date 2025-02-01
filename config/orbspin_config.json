@@ -1,0 +1,62 @@
+{
+    "run_name": "qm9star_125k_homo",
+    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "load_checkpoint": false,
+    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": true,
+    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+
+    "data": {
+        "datafile": [
+          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        ],
+        "train_size": 16000,
+        "val_size": 1000,
+        "test_size": 20000,
+        "batch_size": 100,
+        "label": "B3LYP_alpha_lumo_Ha",
+        "label_unit": "hartree",
+        "output_unit": "mhartree",
+        "geom_unit": "bohr"
+    },
+    
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0005,
+            "eps": 1e-4
+        },
+        "lr_scheduler": {
+            "name": "linear_warmup_cosine_annealing",
+            "max_epoch": 300,
+            "warmup_epoch": 100
+        },
+        "loss_type": "smoothl1"
+    },
+
+    "model": {
+        "name": "OrbSpin",
+        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "ndim": 6,
+        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H": 12.0,
+            "D": 12.0
+        }
+    }
+}

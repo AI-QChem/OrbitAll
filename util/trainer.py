@@ -1,12 +1,10 @@
 import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.optim.lr_scheduler import LinearLR, CosineAnnealingLR, StepLR, SequentialLR
 import numpy as np
 
 from sklearn.linear_model import LinearRegression
 
 from util.utilities import save_on_master
+from util.optim import get_optimizer, get_scheduler, get_metric_fn
 import os
 
 
@@ -24,11 +22,10 @@ class MolTrainer:
         self.epoch = 0
         
         self.model = model
-        self.optim_config = args.optim
         
-        self.optimizer = get_optimizer(self.model, self.optim_config)
-        self.scheduler = get_scheduler(self.optimizer, self.optim_config)
-        self.loss_fn = get_metric_fn(self.optim_config["loss_type"])
+        self.optimizer = get_optimizer(self.model, self.config.optim["optimizer"])
+        self.scheduler = get_scheduler(self.optimizer, self.config.optim["lr_scheduler"])
+        self.loss_fn = get_metric_fn(self.config.optim["loss_type"])
         self.mae_fn = get_metric_fn("mae")
         
         if args.load_checkpoint:
@@ -73,7 +70,6 @@ class MolTrainer:
             y.detach()
             pred.detach()
         
-        self.scheduler.step(self.epoch)
         self.epoch += 1
         
         return train_loss, train_mae
@@ -184,48 +180,3 @@ class MolTrainer:
         save_on_master(checkpoint, os.path.join(save_dir, f"checkpoint.pth"))
         self.model = self.model.to(self.device)
 
-def get_optimizer(model, config):
-    if config["optimizer"] == "torch_adam":
-        optimizer = optim.Adam(model.parameters(), lr=config["max_lr"], eps=1e-4)
-    else:
-        raise NotImplementedError("Unsupported Optimizer: " + config["optimizer"])
-    return optimizer
-
-def get_scheduler(optimizer, config):
-    if config["lr_scheduler"] == "linear_warmup_cosine_annealing":
-        assert config["warmup_epoch"] is not None
-        assert config["warmup_epoch"] <= config["max_epoch"]
-        warmup_linear_scheduler = LinearLR(
-            optimizer,
-            start_factor=1.0 / config["warmup_epoch"],
-            # start_factor = 0.5, # 0.5
-            total_iters=config["warmup_epoch"],
-        )
-        cos_scheduler = CosineAnnealingLR(
-            optimizer, config["max_epoch"] - config["warmup_epoch"]
-        )
-        scheduler = SequentialLR(
-            optimizer,
-            schedulers=[warmup_linear_scheduler, cos_scheduler],
-            milestones=[config["warmup_epoch"]],
-        )
-    elif config["lr_scheduler"] == "step_decay":
-        assert config["step_size"] is not None
-        assert config["gamma"] is not None
-        scheduler = StepLR(optimizer, step_size=config["step_size"], gamma=config["gamma"])
-    elif config["lr_scheduler"] == "cosine_annealing":
-        scheduler = CosineAnnealingLR(optimizer, config["max_epoch"])
-    else:
-        raise NotImplementedError("Unsupported LR Schedule: " + config["lr_scheduler"])
-    return scheduler
-
-def get_metric_fn(type):
-    type = type.lower()
-    if type in ["l1", "mae"]:
-        return nn.L1Loss(reduction="sum")
-    elif type == "mse":
-        return nn.MSELoss(reduction="sum")
-    elif type == "smoothl1":
-        return nn.SmoothL1Loss(reduction="sum")
-    else:
-        raise ValueError(f"Invalid metric type: {type}")
