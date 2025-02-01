@@ -9,37 +9,40 @@
     "use_wandb": true,
     "show_tqdm": false,
     
-    
-    "datafile": [
-      "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
-    ],
-    "label": "B3LYP_alpha_lumo_Ha",
-    "label_unit": "hartree",
-    "output_unit": "mhartree",
-    "geom_unit": # CHECK,
-
-
-    "train_size": 16000,
-    "val_size": 1000,
-    "test_size": 20000,
     "distributed": false,
-
-
-    "batch_size": 64,
-    
-    "optim": {
-        "name": "torch_adam",
-        "max_epoch": 300,
-        "warmup_epoch": 100,
-        "max_lr": 0.0005,
-        "lr_scheduler": "linear_warmup_cosine_annealing",
-        "loss_type": "smoothl1"
-        # CHECK
-    },
-    
     "forces": false,
     "openshell": true,
     "debug": true,
+    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+    
+    "data": {
+        "datafile": [
+          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        ],
+        "train_size": 16000,
+        "val_size": 1000,
+        "test_size": 20000,
+        "batch_size": 100,
+        "label": "B3LYP_alpha_lumo_Ha",
+        "label_unit": "hartree",
+        "output_unit": "mhartree",
+        "geom_unit": "angstrom" # CHECK
+    },
+
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0005,
+            "eps": 1e-4
+        },
+        "lr_scheduler": {
+            "name": "linear_warmup_cosine_annealing",
+            "max_epoch": 300,
+            "warmup_epoch": 100
+        },
+        "loss_type": "smoothl1"
+        # CHECK
+    },
 
     "model": {
         "name": "SchNet",
