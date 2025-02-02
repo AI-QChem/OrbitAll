@@ -38,22 +38,35 @@
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.0005
+            "lr": 0.0001,
+            "amsgrad": true
         },
         "lr_scheduler": {
             "name": "reduce_lr_on_plateau",
             "factor": 0.5,
-            "patience": 5,
-            "min_lr": 1e-6
+            "patience": 25,
+            "threshold": 0.0,
+            "max_epoch": 100000
         },
         "ema": {
-            "decay": 0.9
+            "decay": 0.999
         },
-        "loss_type": "mse",
-        "step_scheduler_every": "1 epoch",
-        "notify_scheduler": "epoch",
-        "val_every": "1 epoch"
-        # CHECK
+        "loss_type": "rmse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-6
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
     },
     
 
