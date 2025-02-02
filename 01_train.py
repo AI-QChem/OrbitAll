@@ -108,7 +108,6 @@ def main():
         pin_memory=True,
         drop_last=True
     )
-    # TODO: Split into subsets
     val_loaders = [
         DataLoader(
             dset,
@@ -139,98 +138,62 @@ def main():
     if args.distributed:
         trainer.distribute(args.local_rank)
     
-    min_val_loss = float("inf")
+    trainer.register_loader(train_loader, mode="train")
+    for val_loader in val_loaders:
+        trainer.register_loader(val_loader, mode="val")
+    
     trainer.to(device)
-    start_epoch = trainer.epoch 
+    start_epoch = trainer.epoch
     for epoch in range(start_epoch, args.optim["lr_scheduler"]["max_epoch"]):
-        t1 = default_timer()
-        
-        logger.update_epoch(epoch)
-        train_loss, train_mae = trainer.train_epoch(train_loader)
-        logger.log_result(
-            train_loader.dataset.name,
-            train_loss / len(train_loader.dataset),
-            mae=train_mae / len(train_loader.dataset),
-        )
-        
-        val_loss_total = 0
-        val_mae_total = 0
-        val_size = 0
-        for val_loader in val_loaders:
-            val_loss, val_mae = trainer.evaluate(val_loader)
-            logger.log_result(
-                val_loader.dataset.name,
-                val_loss / len(val_loader.dataset),
-                mae=val_mae / len(val_loader.dataset),
-            )
-            val_loss_total += val_loss
-            val_mae_total += val_mae
-            val_size += len(val_loader.dataset)
-        if len(val_loaders) > 1:
-            logger.log_result(
-                "validation_all",
-                val_loss_total / val_size,
-                mae=val_mae_total / val_size,
-            )
-        
-        trainer.scheduler.step(epoch)
-        
-        t2 = default_timer()
-        trainer.training_time += t2 - t1
-        
-        if val_loss_total < min_val_loss:
-            min_val_loss = val_loss_total
-            trainer.save_checkpoint(args.save_dir)
-        
-        logger.log("Step Time: {:.3f}\n".format(t2 - t1))
+        trainer.train_epoch(train_loader, log=True)
         
     
     """ Test Model """
     # 4. Test model
-    test_dataset = MolDataset(args.data, mode="test")
-    if "subsets" in args.data:
-        test_datasets = [
-            test_dataset.get_subset(lambda x: x.spin == s and x.charge == q)
-            for s, q in args.data["subsets"]
-        ]
-    else:
-        test_datasets = [test_dataset]
-    test_loaders = [
-        DataLoader(
-            dset,
-            batch_size=args.data["batch_size"],
-            collate_fn=dset.batcher,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-            drop_last=False
-        ) for dset in test_datasets
-    ]
+    # test_dataset = MolDataset(args.data, mode="test")
+    # if "subsets" in args.data:
+    #     test_datasets = [
+    #         test_dataset.get_subset(lambda x: x.spin == s and x.charge == q)
+    #         for s, q in args.data["subsets"]
+    #     ]
+    # else:
+    #     test_datasets = [test_dataset]
+    # test_loaders = [
+    #     DataLoader(
+    #         dset,
+    #         batch_size=args.data["batch_size"],
+    #         collate_fn=dset.batcher,
+    #         shuffle=False,
+    #         num_workers=args.num_workers,
+    #         pin_memory=True,
+    #         drop_last=False
+    #     ) for dset in test_datasets
+    # ]
     
-    model.cpu()
-    checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
-    model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-    model.to(device)
+    # model.cpu()
+    # checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
+    # model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+    # model.to(device)
     
-    logger.log("\nBest Model Test Result:")
-    test_loss_total = 0
-    test_mae_total = 0
-    test_size = 0
-    for test_loader in test_loaders:
-        test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
-        logger.log_result(
-            test_loader.dataset.name,
-            test_loss / len(test_loader.dataset),
-            mae=test_mae / len(test_loader.dataset),
-        )
-        test_loss_total += test_loss
-        test_mae_total += test_mae
-        test_size += len(test_loader.dataset)
-    if len(test_loaders) > 1:
-        logger.log_result(
-            "test_all",
-            test_loss_total / test_size,
-            mae=test_mae_total / test_size,
-        )
+    # logger.log("\nBest Model Test Result:")
+    # test_loss_total = 0
+    # test_mae_total = 0
+    # test_size = 0
+    # for test_loader in test_loaders:
+    #     test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
+    #     logger.log_result(
+    #         test_loader.dataset.name,
+    #         test_loss / len(test_loader.dataset),
+    #         mae=test_mae / len(test_loader.dataset),
+    #     )
+    #     test_loss_total += test_loss
+    #     test_mae_total += test_mae
+    #     test_size += len(test_loader.dataset)
+    # if len(test_loaders) > 1:
+    #     logger.log_result(
+    #         "test_all",
+    #         test_loss_total / test_size,
+    #         mae=test_mae_total / test_size,
+    #     )
     
     
