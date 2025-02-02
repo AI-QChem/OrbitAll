@@ -21,7 +21,8 @@ from util.utilities import (
     count_params,
     get_world_size,
     get_rank,
-    is_main_process
+    is_main_process,
+    Normalizer,
 )
 
 from util.trainer import MolTrainer
@@ -70,14 +71,6 @@ def main():
     model = get_model(args)
     logger.log("Model Parameters:", count_params(model))
     trainer = MolTrainer(model, args)
-    
-    # TODO: Add model_ema
-    # model_ema = None
-    # if args.model_ema:
-    #     model_ema = ModelEma(
-    #         model,
-    #         decay=args.model_ema_decay,
-    #         device='cpu' if args.model_ema_force_cpu else None)
     
     """ Load Datset """
     # 3. Load dataset
@@ -137,6 +130,7 @@ def main():
     if args.distributed:
         trainer.distribute(args.local_rank)
     
+    min_val_loss = float("inf")
     trainer.to(device)
     start_epoch = trainer.epoch 
     for epoch in range(start_epoch, args.optim["lr_scheduler"]["max_epoch"]):
@@ -173,50 +167,57 @@ def main():
         trainer.scheduler.step(epoch)
         
         t2 = default_timer()
+        trainer.training_time += t2 - t1
+        
+        if val_loss_total < min_val_loss:
+            min_val_loss = val_loss_total
+            trainer.save_checkpoint(args.save_dir)
+        
         logger.log("Step Time: {:.3f}\n".format(t2 - t1))
+        
     
     """ Test Model """
     # 4. Test model
-    test_dataset = MolDataset(args.data, mode="test")
-    test_datasets = [
-        test_dataset,
-    ]
-    test_loaders = [
-        DataLoader(
-            test_dataset,
-            batch_size=args.data["batch_size"],
-            collate_fn=test_dataset.batcher,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-            drop_last=False
-        ) for test_dataset in test_datasets
-    ]
+    # test_dataset = MolDataset(args.data, mode="test")
+    # test_datasets = [
+    #     test_dataset,
+    # ]
+    # test_loaders = [
+    #     DataLoader(
+    #         test_dataset,
+    #         batch_size=args.data["batch_size"],
+    #         collate_fn=test_dataset.batcher,
+    #         shuffle=False,
+    #         num_workers=args.num_workers,
+    #         pin_memory=True,
+    #         drop_last=False
+    #     ) for test_dataset in test_datasets
+    # ]
     
-    model.cpu()
-    checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
-    model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-    model.to(device)
+    # model.cpu()
+    # checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
+    # model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+    # model.to(device)
     
-    logger.log("\nBest Model Test Result:")
-    test_loss_total = 0
-    test_mae_total = 0
-    test_size = 0
-    for test_loader in test_loaders:
-        test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
-        logger.log_result(
-            test_loader.dataset.name,
-            test_loss / len(test_loader.dataset),
-            mae=test_mae / len(test_loader.dataset),
-        )
-        test_loss_total += test_loss
-        test_mae_total += test_mae
-        test_size += len(test_loader.dataset)
-    if len(test_loaders) > 1:
-        logger.log_result(
-            "test_all",
-            test_loss_total / test_size,
-            mae=test_mae_total / test_size,
-        )
+    # logger.log("\nBest Model Test Result:")
+    # test_loss_total = 0
+    # test_mae_total = 0
+    # test_size = 0
+    # for test_loader in test_loaders:
+    #     test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
+    #     logger.log_result(
+    #         test_loader.dataset.name,
+    #         test_loss / len(test_loader.dataset),
+    #         mae=test_mae / len(test_loader.dataset),
+    #     )
+    #     test_loss_total += test_loss
+    #     test_mae_total += test_mae
+    #     test_size += len(test_loader.dataset)
+    # if len(test_loaders) > 1:
+    #     logger.log_result(
+    #         "test_all",
+    #         test_loss_total / test_size,
+    #         mae=test_mae_total / test_size,
+    #     )
     
     

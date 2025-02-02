@@ -36,11 +36,15 @@
             "eps": 1e-4
         },
         "lr_scheduler": {
-            "name": "linear_warmup_cosine_annealing",
-            "max_epoch": 300,
-            "warmup_epoch": 100
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 5,
+            "min_lr": 1e-6
         },
-        "loss_type": "smoothl1"
+        "ema": {
+            "decay": 0.9
+        },
+        "loss_type": "mse"
         # CHECK
     },
     

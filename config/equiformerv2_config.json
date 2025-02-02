@@ -14,6 +14,7 @@
     "openshell": true,
     "debug": true,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+    "normalize_label": true,
 
     "data": {
         "datafile": [

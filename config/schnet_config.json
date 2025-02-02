@@ -22,7 +22,7 @@
         "train_size": 16000,
         "val_size": 1000,
         "test_size": 20000,
-        "batch_size": 100,
+        "batch_size": 32,
         "label": "B3LYP_alpha_lumo_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
@@ -32,15 +32,17 @@
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.0005,
-            "eps": 1e-4
+            "lr": 0.001
         },
         "lr_scheduler": {
-            "name": "linear_warmup_cosine_annealing",
-            "max_epoch": 300,
-            "warmup_epoch": 100
+            "name": "step_lr",
+            "step_size": 100,
+            "gamma": 0.96
         },
-        "loss_type": "smoothl1"
+        "ema": {
+            "decay": 0.99
+        },
+        "loss_type": "mse"
         # CHECK
     },
 
