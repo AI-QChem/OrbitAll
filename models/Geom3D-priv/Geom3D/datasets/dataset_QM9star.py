@@ -56,7 +56,8 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
     
     def get(self, idx):
         data = Data()
-        for key in self.data.keys():
+        # for key in self.data.keys():
+        for key in self.data.keys:
             item, slices = self.data[key], self.slices[key]
             s = list(repeat(slice(None), item.dim()))
             s[data.__cat_dim__(key, item)] = slice(slices[idx], slices[idx + 1])
@@ -111,8 +112,9 @@ class MoleculeDatasetQM9Star(InMemoryDataset):
             data = Data()
             # Atomic numbers (converted to 0-indexed)
             data.x = torch.tensor(np.array([n - 1 for n in feature.atomic_numbers]), dtype=torch.long)
-            data.positions = torch.tensor(feature.geometry, dtype=torch.float)
-            data.positions /= (physical_constants["Bohr radius"][0] * 1e10)
+            data.natoms = data.x.size(0)
+            data.pos = torch.tensor(feature.geometry, dtype=torch.float)
+            data.pos /= (physical_constants["Bohr radius"][0] * 1e10)
             data.id = torch.tensor([i])
 
             # Spin and charge
