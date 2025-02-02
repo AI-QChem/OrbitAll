@@ -22,7 +22,7 @@
         "train_size": 16000,
         "val_size": 1000,
         "test_size": 20000,
-        "batch_size": 100,
+        "batch_size": 5,
         "label": "B3LYP_alpha_lumo_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
@@ -32,20 +32,26 @@
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.0005,
-            "eps": 1e-4
+            "lr": 0.001,
+            "eps": 1e-8,
+            "amsgrad": true
         },
         "lr_scheduler": {
-            "name": "linear_warmup_cosine_annealing",
-            "max_epoch": 300,
-            "warmup_epoch": 100
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.8,
+            "patience": 50,
+            "min_lr": 1e-6,
+            "max_epoch": 100000
         },
-        "loss_type": "smoothl1"
+        "ema": {
+            "decay": 0.99
+        },
+        "loss_type": "mse"
         # CHECK
     },
 
     "model": {
-        "name": "NequIP",
+        "name": "Allegro",
         "model_builders": [
             "SimpleIrrepsConfig",
             "EnergyModel"

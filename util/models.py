@@ -14,8 +14,8 @@ def get_model(args):
     elif model_name == "painn":
         from models.geom3D.models import PaiNN
         model = PaiNN(**args.model)
-    elif model_name == "nequip":
-        from models.geom3D.models.NequIP.model import model_from_config
+    elif model_name == "allegro":
+        from models.geom3D.models.Allegro.model import model_from_config
         model = model_from_config(config=args.model, initialize=True)
     elif model_name in ["dimenetpp", "dimenetplusplus", "dimenet++"]:
         from models.geom3D.models.DimeNetPlusPlus import DimeNetPlusPlus

@@ -14,7 +14,7 @@
     "openshell": true,
     "debug": true,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
-
+    
     "data": {
         "datafile": [
           "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"

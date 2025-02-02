@@ -3,9 +3,11 @@ import numpy as np
 
 from sklearn.linear_model import LinearRegression
 
-from util.utilities import save_on_master
+from util.utilities import save_on_master, count_params, Normalizer
 from util.optim import get_optimizer, get_scheduler, get_metric_fn
 import os
+
+from ema_pytorch import EMA
 
 
 class MolTrainer:
@@ -28,6 +30,9 @@ class MolTrainer:
         self.loss_fn = get_metric_fn(self.config.optim["loss_type"])
         self.mae_fn = get_metric_fn("mae")
         
+        self.training_time = 0
+        self.n_params = count_params(self.model)
+        
         if args.load_checkpoint:
             assert args.checkpoint_dir is not None, "checkpoint_dir is not set."
             checkpoint = torch.load(args.checkpoint_dir)
@@ -41,12 +46,18 @@ class MolTrainer:
             checkpoint = torch.load(args.pretrained_dir)
             self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
         
-        self.distributed = False
+        self.ema_model = None
+        if self.config.optim["ema"]:
+            self.ema_model = EMA(self.model, decay=self.config.optim["ema"]["decay"])
         
+        self.distributed = False
+        self.normalizer = None
     
     def to(self, device):
         self.model = self.model.to(device)
         self.device = device
+        if self.ema_model is not None:
+            self.ema_model.to(device)
     
     def train_epoch(self, loader):
         self.model.train()
@@ -57,6 +68,8 @@ class MolTrainer:
             
             batch = batch.to(self.device)
             pred = self.model(batch)
+            if self.normalizer is not None:
+                pred = self.normalizer.inverse_transform(pred)
             y = batch.get_label()
             
             loss = self.loss_fn(y, pred)
@@ -67,8 +80,11 @@ class MolTrainer:
             
             train_loss += loss.detach().cpu().item()
             train_mae += mae.detach().cpu().item()
-            y.detach()
+            batch.detach()
             pred.detach()
+            
+            if self.ema_model is not None:
+                self.ema_model.update()
         
         self.epoch += 1
         
@@ -82,6 +98,8 @@ class MolTrainer:
             batch = batch.to(self.device)
             with torch.no_grad():
                 pred = self.model(batch)
+                if self.normalizer is not None:
+                    pred = self.normalizer.inverse_transform(pred)
                 y = batch.get_label()
                 loss = self.loss_fn(y, pred)
                 mae = self.mae_fn(y, pred)
@@ -134,6 +152,11 @@ class MolTrainer:
             shifts["charge_shift"] = charge_shifts
         
         torch.save(shifts, shifts_path)
+        
+        if self.config.normalize_label:
+            mean = np.mean(y)
+            std = np.std(y)
+            self.normalizer = Normalizer(mean, std)
     
     def _prep_linear(self, dataset, p_els, charge_shift=False):
         """p_els = possible elements"""
@@ -176,6 +199,9 @@ class MolTrainer:
             "model_state_dict": self.model.cpu().state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
             "scheduler_state_dict": self.scheduler.state_dict(),
+            "training_time": self.training_time,
+            "n_params": self.n_params,
+            "normalizer": self.normalizer,
         }
         save_on_master(checkpoint, os.path.join(save_dir, f"checkpoint.pth"))
         self.model = self.model.to(self.device)

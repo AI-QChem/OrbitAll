@@ -14,7 +14,8 @@
     "openshell": true,
     "debug": true,
     "mae_disp_units": ["eV", "mhartree", "kcal/mol"],
-
+    "normalize_label": true,
+    
     "data": {
         "datafile": [
           "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
@@ -41,6 +42,9 @@
             "patience": 25,
             "threshold": 0.0,
             "max_epoch": 100000
+        },
+        "ema": {
+            "decay": 0.999
         },
         "loss_type": "smoothl1"
         # CHECK

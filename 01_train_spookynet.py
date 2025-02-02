@@ -18,7 +18,8 @@ from util.utilities import (
     count_params,
     get_world_size,
     get_rank,
-    is_main_process
+    is_main_process,
+    Normalizer,
 )
 
 from util.trainer import MolTrainer
@@ -66,7 +67,7 @@ def spookynet_collate(features):
         head += nat
     return MolFeature(
         z=z, charge=charge, spin=spin, pos=pos,
-        idx_i=idx_i, idx_j=idx_j, label=label, batch_seg=batch_seg
+        label=label, idx_i=idx_i, idx_j=idx_j, batch_seg=batch_seg
     )
     
 def postprocess_dataset_spookynet(dataset):
@@ -109,6 +110,7 @@ def main():
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.log("Device:", device)
     
+    
     """ Create Model & Metric """
     # 2. Create model & Metric
     
@@ -116,13 +118,6 @@ def main():
     logger.log("Model Parameters:", count_params(model))
     trainer = MolTrainer(model, args)
     
-    # TODO: Add model_ema
-    # model_ema = None
-    # if args.model_ema:
-    #     model_ema = ModelEma(
-    #         model,
-    #         decay=args.model_ema_decay,
-    #         device='cpu' if args.model_ema_force_cpu else None)
     
     """ Load Datset """
     # 3. Load dataset
@@ -176,12 +171,12 @@ def main():
     """ Train """
     # 4. Train
     
-    if args.elementwise_shift or args.charge_shift:
+    if args.elementwise_shift or args.charge_shift or args.normalize_label:
         trainer.fit_shifts(train_dataset)
         trainer.load_shifts()
     if args.distributed:
         trainer.distribute(args.local_rank)
-    
+        
     trainer.to(device)
     start_epoch = trainer.epoch
     validation_frequency = 1000
@@ -211,7 +206,7 @@ def main():
             
             train_loss += loss.detach().cpu().item()
             train_mae += mae.detach().cpu().item()
-            y.detach()
+            batch.detach()
             pred.detach()
             
             n_training_steps += 1
@@ -238,6 +233,7 @@ def main():
                 if val_loss_total < validation_loss_min:
                     validation_loss_min = val_loss_total
                     trainer.save_checkpoint(args.save_dir)
+                    # The training time can be underestimated. Needs fixing later.
                 trainer.scheduler.step(val_loss_total)
             
                 if trainer.optimizer.param_groups[0]['lr'] < 1e-5:
@@ -259,6 +255,8 @@ def main():
         )
         
         t2 = default_timer()
+        trainer.training_time += t2 - t1
+        
         logger.log("Step Time: {:.3f}\n".format(t2 - t1))
     
     """ Test Model """
