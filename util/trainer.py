@@ -3,12 +3,12 @@ import numpy as np
 
 from sklearn.linear_model import LinearRegression
 
-from util.utilities import save_on_master, count_params, Normalizer
+from util.utilities import save_on_master, count_params, Normalizer, TrainLogger
 from util.optim import get_optimizer, get_scheduler, get_metric_fn
 import os
+from timeit import default_timer
 
 from ema_pytorch import EMA
-
 
 class MolTrainer:
     """
@@ -19,11 +19,17 @@ class MolTrainer:
         self,
         model,
         args,
+        logger: TrainLogger = None
     ):
         self.config = args
         self.epoch = 0
-        
+        self.val_loss = 0
+        self.min_val_loss = float("inf")
         self.model = model
+        self.logger = logger
+        
+        self.count_for_scheduler_step = 0
+        self.count_for_val_step = 0
         
         self.optimizer = get_optimizer(self.model, self.config.optim["optimizer"])
         self.scheduler = get_scheduler(self.optimizer, self.config.optim["lr_scheduler"])
@@ -32,6 +38,7 @@ class MolTrainer:
         
         self.training_time = 0
         self.n_params = count_params(self.model)
+        self.lr = self.config.optim["optimizer"]["lr"]
         
         if args.load_checkpoint:
             assert args.checkpoint_dir is not None, "checkpoint_dir is not set."
@@ -52,6 +59,26 @@ class MolTrainer:
         
         self.distributed = False
         self.normalizer = None
+        
+        self.max_gradient_norm = None
+        if "max_gradient_norm" in self.config.optim:
+            self.max_gradient_norm = self.config.optim["max_gradient_norm"]
+
+        if not self.config.optim["step_scheduler_every"].split(" ")[1] in ["batch", "epoch", "val"]:
+            raise ValueError(f"Invalid step_scheduler_every: {self.config.optim['step_scheduler_every']}")
+        n_sched_steps, sched_unit = self.config.optim["step_scheduler_every"].split(" ")
+        self.step_scheduler_every = (int(n_sched_steps), sched_unit)
+        if not self.config.optim["notify_scheduler"] in ["none", "epoch", "val_loss"]:
+            raise ValueError(f"Invalid notify_scheduler: {self.config.optim['notify_scheduler']}")
+        self.notify_scheduler = self.config.optim["notify_scheduler"]
+        if not self.config.optim["val_every"].split(" ")[1] in ["batch", "epoch"]:
+            raise ValueError(f"Invalid val_every: {self.config.optim['val_every']}")
+        n_val_steps, val_unit = self.config.optim["val_every"].split(" ")
+        self.val_every = (int(n_val_steps), val_unit)
+        
+        self.train_loader = None
+        self.val_loaders = []
+        self.test_loaders = []
     
     def to(self, device):
         self.model = self.model.to(device)
@@ -59,7 +86,24 @@ class MolTrainer:
         if self.ema_model is not None:
             self.ema_model.to(device)
     
-    def train_epoch(self, loader):
+    def register_loader(self, loader, mode="train"):
+        if mode == "train":
+            self.train_loader = loader
+        elif mode == "val":
+            self.val_loaders.append(loader)
+        elif mode == "test":
+            self.test_loaders.append(loader)
+        else:
+            raise ValueError(f"Invalid mode: {mode}")
+    
+    def train_epoch(self, loader=None, log=True):
+        if loader is None:
+            loader = self.train_loader
+        
+        t1 = default_timer()
+        
+        self.logger.update_epoch(self.epoch)
+        
         self.model.train()
         train_loss = 0
         train_mae = 0
@@ -74,6 +118,10 @@ class MolTrainer:
             
             loss = self.loss_fn(y, pred)
             loss.backward()
+            if self.max_gradient_norm is not None:
+                torch.nn.utils.clip_grad_norm_(
+                    self.model.parameters(), self.max_gradient_norm
+                ) # gradient clipping
             self.optimizer.step()
             with torch.no_grad():
                 mae = self.mae_fn(y, pred)
@@ -85,12 +133,25 @@ class MolTrainer:
             
             if self.ema_model is not None:
                 self.ema_model.update()
+            
+            self.step("batch")
+        
+        if log:
+            self.logger.log_result(
+                "train",
+                train_loss / len(loader.dataset),
+                mae=train_mae / len(loader.dataset),
+            )
         
         self.epoch += 1
-        
+        self.step("epoch")
+        self.training_time += default_timer() - t1
         return train_loss, train_mae
     
-    def evaluate(self, loader):
+    def evaluate(self, loader=None, mode="val", log=True):
+        if loader is None:
+            raise ValueError(f"Loader is not given. Please give a loader.")
+        
         self.model.eval()
         eval_loss = 0
         eval_mae = 0
@@ -109,7 +170,39 @@ class MolTrainer:
             y.detach()
             pred.detach()
         
+        if log:
+            self.logger.log_result(
+                loader.dataset.name,
+                eval_loss / len(loader.dataset),
+                mae=eval_mae / len(loader.dataset),
+            )
         return eval_loss, eval_mae
+    
+    def evaluate_multiple_loaders(self, loaders, mode="val", log=True):
+        eval_loss_total = 0
+        eval_mae_total = 0
+        eval_size = 0
+        for loader in loaders:
+            eval_loss, eval_mae = self.evaluate(loader, mode=mode, log=log)
+            eval_loss_total += eval_loss
+            eval_mae_total += eval_mae
+            eval_size += len(loader.dataset)
+        
+        self.val_loss = eval_loss_total
+        if eval_loss_total < self.min_val_loss:
+            self.min_val_loss = eval_loss_total
+            self.save_checkpoint(self.config.save_dir)
+        
+        if mode == "val":
+            self.step("val")
+        
+        if log:
+            self.logger.log_result(
+                f"{mode}_all",
+                eval_loss_total / eval_size,
+                mae=eval_mae_total / eval_size,
+            )
+        return eval_loss_total, eval_mae_total
     
     def distribute(self, local_rank):
         self.model = torch.nn.parallel.DistributedDataParallel(
@@ -192,6 +285,39 @@ class MolTrainer:
             self.model.load_elementwise_shift(shifts["elementwise_shift"])
         if "charge_shift" in shifts and self.config.charge_shift:
             self.model.load_charge_shift(shifts["charge_shift"])
+    
+    def step(self, step):
+        """
+        Adds batch_count, epoch_count, or val_count to the trainer.
+        Triggers scheduler step when the count matches step_scheduler_every,
+        and/or triggers validation when the count matches val_every.
+        """
+        
+        n_val_steps, val_unit = self.val_every
+        n_sched_steps, sched_unit = self.step_scheduler_every
+        
+        if step == val_unit:
+            self.count_for_val_step += 1
+        if step == sched_unit:
+            self.count_for_scheduler_step += 1
+        
+        # Trigger validation when the count matches val_every
+        if self.count_for_val_step == n_val_steps:
+            self.evaluate_multiple_loaders(self.val_loaders, mode="val", log=True)
+            self.count_for_val_step = 0
+            
+        # Trigger scheduler step when the count matches step_scheduler_every
+        if self.count_for_scheduler_step == n_sched_steps:
+            if self.notify_scheduler == "none":
+                self.scheduler.step()
+            elif self.notify_scheduler == "epoch":
+                self.scheduler.step(self.epoch)
+            elif self.notify_scheduler == "val_loss":
+                self.scheduler.step(self.val_loss)
+            self.count_for_scheduler_step = 0
+        
+        # TODO: Stopping criteria
+        
     
     def save_checkpoint(self, save_dir):
         checkpoint = {

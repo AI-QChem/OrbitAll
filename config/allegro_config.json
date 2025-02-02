@@ -23,7 +23,13 @@
         "val_size": 1000,
         "test_size": 20000,
         "batch_size": 5,
-        "label": "B3LYP_alpha_lumo_Ha",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
+        "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
         "geom_unit": "angstrom" # CHECK
@@ -39,14 +45,35 @@
         "lr_scheduler": {
             "name": "reduce_lr_on_plateau",
             "factor": 0.8,
-            "patience": 50,
-            "min_lr": 1e-6,
+            "patience": 25,
+            "min_lr": 1e-5,
             "max_epoch": 100000
         },
         "ema": {
             "decay": 0.99
         },
-        "loss_type": "mse"
+        "max_gradient_norm": 100,
+        "loss_type": "mse",
+        "step_scheduler_every": "1 epoch",
+        "notify_scheduler": "epoch",
+        "val_every": "1 epoch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-5
+            },
+            {
+                "metric": "epoch",
+                "condition": "greater",
+                "value": 99999
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
         # CHECK
     },
 

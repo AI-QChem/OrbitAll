@@ -84,7 +84,11 @@ def main():
     args = setup_args()
     
     if args.use_wandb:
-        wandb_run = wandb.init(project=PROJECT_NAME, name=args.run_name)
+        wandb_run = wandb.init(
+            project=PROJECT_NAME,
+            name=args.run_name,
+            config=args,
+        )
 
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]

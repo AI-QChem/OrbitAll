@@ -22,25 +22,38 @@
         "train_size": 16000,
         "val_size": 1000,
         "test_size": 20000,
-        "batch_size": 100,
-        "label": "B3LYP_alpha_lumo_Ha",
+        "batch_size": 32,
+        "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
-        "output_unit": "mhartree",
+        "output_unit": "eV",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
         "geom_unit": "angstrom" # CHECK
     },
 
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.0005,
-            "eps": 1e-4
+            "lr": 0.001,
+            "amsgrad": true
         },
         "lr_scheduler": {
-            "name": "linear_warmup_cosine_annealing",
-            "max_epoch": 300,
-            "warmup_epoch": 100
+            "name": "linear_warmup_exponential_decay",
+            "max_epoch": 3000000,
+            "warmup_epoch": 3000,
+            "gamma": 0.9999988487081163
         },
-        "loss_type": "smoothl1"
+        "ema": {
+            "decay": 0.999
+        },
+        "loss_type": "smoothl1",
+        "step_scheduler_every": "1 batch",
+        "notify_scheduler": "epoch",
+        "val_every": "1 epoch"
         # CHECK
     },
     
