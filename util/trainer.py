@@ -145,7 +145,12 @@ class MolTrainer:
         
         self.epoch += 1
         self.step("epoch")
-        self.training_time += default_timer() - t1
+        
+        train_time = default_timer() - t1
+        self.training_time += train_time
+        if log:
+            self.logger.log("Step Time: {:.3f}\n".format(train_time))
+        
         return train_loss, train_mae
     
     def evaluate(self, loader=None, mode="val", log=True):
