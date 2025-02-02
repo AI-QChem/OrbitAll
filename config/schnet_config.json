@@ -22,7 +22,7 @@
         "train_size": 16000,
         "val_size": 1000,
         "test_size": 20000,
-        "batch_size": 32,
+        "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "hartree",
@@ -38,20 +38,35 @@
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.001
+            "lr": 0.0001,
+            "amsgrad": true
         },
         "lr_scheduler": {
-            "name": "exponential_decay",
-            "gamma": 0.9999995917801381
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 25,
+            "threshold": 0.0,
+            "max_epoch": 100000
         },
         "ema": {
-            "decay": 0.99
+            "decay": 0.999
         },
-        "loss_type": "mse",
-        "step_scheduler_every": "1 batch",
-        "notify_scheduler": "none",
-        "val_every": "1 epoch"
-        # CHECK
+        "loss_type": "rmse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-6
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
     },
 
     "model": {

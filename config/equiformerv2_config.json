@@ -50,8 +50,14 @@
         "loss_type": "smoothl1",
         "step_scheduler_every": "1 epoch",
         "notify_scheduler": "epoch",
-        "val_every": "1 epoch"
-        # CHECK
+        "val_every": "1 epoch",
+        "stopping_conditions": [
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
     },
     
     "model": {

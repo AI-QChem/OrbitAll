@@ -72,7 +72,7 @@ def get_scheduler(optimizer, config):
         raise NotImplementedError("Unsupported LR Schedule: " + config["name"])
     return scheduler
 
-def myloss(y, pred):
+def rmse(y, pred):
     N = len(y)
     return torch.norm(y - pred) / np.sqrt(N)
 
@@ -84,5 +84,8 @@ def get_metric_fn(type):
         return nn.MSELoss(reduction="sum")
     elif type == "smoothl1":
         return nn.SmoothL1Loss(reduction="sum")
+    elif type == "rmse":
+        return rmse
     else:
         raise ValueError(f"Invalid metric type: {type}")
+    

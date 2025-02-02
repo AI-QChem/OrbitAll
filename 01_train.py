@@ -143,10 +143,7 @@ def main():
         trainer.register_loader(val_loader, mode="val")
     
     trainer.to(device)
-    start_epoch = trainer.epoch
-    for epoch in range(start_epoch, args.optim["lr_scheduler"]["max_epoch"]):
-        trainer.train_epoch(train_loader, log=True)
-        
+    trainer.fit(log=True)
     
     """ Test Model """
     # 4. Test model
