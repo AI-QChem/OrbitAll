@@ -39,7 +39,11 @@ def main():
     args = setup_args()
     
     if args.use_wandb:
-        wandb_run = wandb.init(project=PROJECT_NAME, name=args.run_name)
+        wandb_run = wandb.init(
+            project=PROJECT_NAME,
+            name=args.run_name,
+            config=args,
+        )
 
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]
@@ -77,9 +81,15 @@ def main():
     
     train_dataset = MolDataset(args.data, mode="train")
     val_dataset = MolDataset(args.data, mode="val")
-    val_datasets = [
-        val_dataset,
-    ]
+    if "subsets" in args.data:
+        val_datasets = [
+            val_dataset.get_subset(
+                lambda x: x.spin == subset["spin"] and x.charge == subset["charge"],
+                name=f"val_{subset["name"]}"
+            ) for subset in args.data["subsets"]
+        ]
+    else:
+        val_datasets = [val_dataset]
     
     if args.distributed:
         sampler_train = torch.utils.data.DistributedSampler(
@@ -101,20 +111,19 @@ def main():
     # TODO: Split into subsets
     val_loaders = [
         DataLoader(
-            val_dataset,
+            dset,
             batch_size=args.data["batch_size"],
-            collate_fn=val_dataset.batcher,
+            collate_fn=dset.batcher,
             shuffle=False,
             num_workers=args.num_workers,
             pin_memory=True,
             drop_last=False
-        ) for val_dataset in val_datasets
+        ) for dset in val_datasets
     ]
     
     if args.show_tqdm and is_main_process():
         train_loader = tqdm(train_loader)
         val_loaders = [tqdm(val_loader) for val_loader in val_loaders]
-        test_loaders = [tqdm(test_loader) for test_loader in test_loaders]
     
     logger.log("Train size: ", len(train_loader.dataset))
     for val_loader in val_loaders:
@@ -178,46 +187,50 @@ def main():
     
     """ Test Model """
     # 4. Test model
-    # test_dataset = MolDataset(args.data, mode="test")
-    # test_datasets = [
-    #     test_dataset,
-    # ]
-    # test_loaders = [
-    #     DataLoader(
-    #         test_dataset,
-    #         batch_size=args.data["batch_size"],
-    #         collate_fn=test_dataset.batcher,
-    #         shuffle=False,
-    #         num_workers=args.num_workers,
-    #         pin_memory=True,
-    #         drop_last=False
-    #     ) for test_dataset in test_datasets
-    # ]
+    test_dataset = MolDataset(args.data, mode="test")
+    if "subsets" in args.data:
+        test_datasets = [
+            test_dataset.get_subset(lambda x: x.spin == s and x.charge == q)
+            for s, q in args.data["subsets"]
+        ]
+    else:
+        test_datasets = [test_dataset]
+    test_loaders = [
+        DataLoader(
+            dset,
+            batch_size=args.data["batch_size"],
+            collate_fn=dset.batcher,
+            shuffle=False,
+            num_workers=args.num_workers,
+            pin_memory=True,
+            drop_last=False
+        ) for dset in test_datasets
+    ]
     
-    # model.cpu()
-    # checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
-    # model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-    # model.to(device)
+    model.cpu()
+    checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
+    model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+    model.to(device)
     
-    # logger.log("\nBest Model Test Result:")
-    # test_loss_total = 0
-    # test_mae_total = 0
-    # test_size = 0
-    # for test_loader in test_loaders:
-    #     test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
-    #     logger.log_result(
-    #         test_loader.dataset.name,
-    #         test_loss / len(test_loader.dataset),
-    #         mae=test_mae / len(test_loader.dataset),
-    #     )
-    #     test_loss_total += test_loss
-    #     test_mae_total += test_mae
-    #     test_size += len(test_loader.dataset)
-    # if len(test_loaders) > 1:
-    #     logger.log_result(
-    #         "test_all",
-    #         test_loss_total / test_size,
-    #         mae=test_mae_total / test_size,
-    #     )
+    logger.log("\nBest Model Test Result:")
+    test_loss_total = 0
+    test_mae_total = 0
+    test_size = 0
+    for test_loader in test_loaders:
+        test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
+        logger.log_result(
+            test_loader.dataset.name,
+            test_loss / len(test_loader.dataset),
+            mae=test_mae / len(test_loader.dataset),
+        )
+        test_loss_total += test_loss
+        test_mae_total += test_mae
+        test_size += len(test_loader.dataset)
+    if len(test_loaders) > 1:
+        logger.log_result(
+            "test_all",
+            test_loss_total / test_size,
+            mae=test_mae_total / test_size,
+        )
     
     

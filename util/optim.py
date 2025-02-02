@@ -7,6 +7,7 @@ from torch.optim.lr_scheduler import (
     StepLR,
     SequentialLR,
     ReduceLROnPlateau,
+    ExponentialLR,
 )
 import numpy as np
 
@@ -20,19 +21,22 @@ def get_optimizer(model, config):
         raise NotImplementedError("Unsupported Optimizer: " + config["optimizer"])
     return optimizer
 
+def get_warmup_linear_scheduler(optimizer, config):
+    warmup_epoch = config.pop("warmup_epoch")
+    start_factor = config["start_factor"] if ("start_factor" in config) else 1.0 / warmup_epoch
+    return LinearLR(
+        optimizer,
+        total_iters=warmup_epoch,
+        start_factor=start_factor)
+
 def get_scheduler(optimizer, config):
     scheduler_name = config.pop("name").lower()
     if scheduler_name == "linear_warmup_cosine_annealing":
         max_epoch = config.pop("max_epoch")
         warmup_epoch = config.pop("warmup_epoch")
         assert warmup_epoch <= max_epoch
-        start_factor = 1.0 / warmup_epoch if config["start_factor"] is None else config["start_factor"]
-        eta_min = config["eta_min"] if config["eta_min"] is not None else 0.0
-        warmup_linear_scheduler = LinearLR(
-            optimizer,
-            start_factor=start_factor,
-            total_iters=warmup_epoch,
-        )
+        eta_min = config["eta_min"] if ("eta_min" in config) else 0.0
+        warmup_linear_scheduler = get_warmup_linear_scheduler(optimizer, config)
         cos_scheduler = CosineAnnealingLR(
             optimizer, max_epoch - warmup_epoch, eta_min=eta_min
         )
@@ -49,6 +53,21 @@ def get_scheduler(optimizer, config):
         scheduler = CosineAnnealingLR(optimizer, max_epoch, **config)
     elif scheduler_name == "reduce_lr_on_plateau":
         scheduler = ReduceLROnPlateau(optimizer, **config)
+    elif scheduler_name == "linear_warmup_exponential_decay":
+        max_epoch = config.pop("max_epoch")
+        warmup_epoch = config.pop("warmup_epoch")
+        gamma = config.pop("gamma")
+        assert warmup_epoch <= max_epoch
+        warmup_linear_scheduler = get_warmup_linear_scheduler(optimizer, config)
+        exp_scheduler = ExponentialLR(optimizer, gamma=gamma)
+        scheduler = SequentialLR(
+            optimizer,
+            schedulers=[warmup_linear_scheduler, exp_scheduler],
+            milestones=[warmup_epoch],
+        )
+    elif scheduler_name == "exponential_decay":
+        gamma = config.pop("gamma")
+        scheduler = ExponentialLR(optimizer, gamma=gamma)
     else:
         raise NotImplementedError("Unsupported LR Schedule: " + config["name"])
     return scheduler

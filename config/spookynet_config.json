@@ -24,9 +24,15 @@
         "val_size": 1000,
         "test_size": 20000,
         "batch_size": 100,
-        "label": "B3LYP_alpha_lumo_Ha",
+        "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "eV",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
         "geom_unit": "angstrom"
     },
     
@@ -46,7 +52,10 @@
         "ema": {
             "decay": 0.999
         },
-        "loss_type": "smoothl1"
+        "loss_type": "smoothl1",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "2000 batch"
         # CHECK
     },
     

@@ -36,18 +36,23 @@ class MolFeature:
         return self
 
 class MolDataset(Dataset):
-    def __init__(self, config, mode="train"):
-        self.datafile = config.data["datafile"]
+    def __init__(self, config, mode="train", name=None):
+        self.config = config
+        if name is None:
+            name = self.config["name"]
+        self.name = name
+        self.mode = mode
+        self.datafile = self.config["datafile"]
         if mode == "train":
-            self.size = config.data["train_size"]
+            self.size = self.config["train_size"]
         elif mode == "val":
-            self.size = config.data["val_size"]
+            self.size = self.config["val_size"]
         elif mode == "test":
-            self.size = config.data["test_size"]
+            self.size = self.config["test_size"]
             
-        self.label_unit = config.data["label_unit"]
-        self.output_unit = config.data["output_unit"]
-        self.geom_unit = config.data["geom_unit"]
+        self.label_unit = self.config["label_unit"]
+        self.output_unit = self.config["output_unit"]
+        self.geom_unit = self.config["geom_unit"]
         
         self.features = []
         
@@ -69,7 +74,17 @@ class MolDataset(Dataset):
         
         # TODO: cut features with need.
     
-    def collate(self, features):
+    def get_subset(self, filter_fn, name=None):
+        if name is None:
+            name = self.name
+        return MolDataset(
+            self.config,
+            mode=self.mode,
+            name=name,
+            features=[feat for feat in self.features if filter_fn(feat)]
+        )
+    
+    def batcher(self, features):
         z = torch.stack([f.z for f in features], dim=0)
         pos = torch.stack([f.pos for f in features], dim=0)
         charge = torch.stack([f.charge for f in features], dim=0)

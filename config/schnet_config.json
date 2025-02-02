@@ -23,9 +23,15 @@
         "val_size": 1000,
         "test_size": 20000,
         "batch_size": 32,
-        "label": "B3LYP_alpha_lumo_Ha",
+        "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
-        "output_unit": "mhartree",
+        "output_unit": "hartree",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
         "geom_unit": "angstrom" # CHECK
     },
 
@@ -35,14 +41,16 @@
             "lr": 0.001
         },
         "lr_scheduler": {
-            "name": "step_lr",
-            "step_size": 100,
-            "gamma": 0.96
+            "name": "exponential_decay",
+            "gamma": 0.9999995917801381
         },
         "ema": {
             "decay": 0.99
         },
-        "loss_type": "mse"
+        "loss_type": "mse",
+        "step_scheduler_every": "1 batch",
+        "notify_scheduler": "none",
+        "val_every": "1 epoch"
         # CHECK
     },
 
