@@ -131,13 +131,13 @@ class MoleculeDatasetQM9(InMemoryDataset):
     def get(self, idx):
         data = Data()
         # for key in self.data.keys():  # Corrected: Call `keys()` as it's a method
-        for key in self.data.keys:  # Corrected: Call `keys()` as it's a method
+        for key in self.data.keys():  # Corrected: Call `keys()` as it's a method
             item, slices = self.data[key], self.slices[key]
             s = list(repeat(slice(None), item.dim()))
             s[data.__cat_dim__(key, item)] = slice(slices[idx], slices[idx + 1])
             data[key] = item[s]
         if self.rotation_transform is not None:
-            data.positions = self.rotation_transform(data.positions)
+            data.pos = self.rotation_transform(data.pos)
         return data
 
     @property

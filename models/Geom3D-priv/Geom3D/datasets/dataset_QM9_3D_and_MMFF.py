@@ -123,7 +123,7 @@ class MoleculeDatasetQM9_3DandMMFF(InMemoryDataset):
             s[data.__cat_dim__(key, item)] = slice(slices[idx], slices[idx + 1])
             data[key] = item[s]
         if self.rotation_transform is not None:
-            data.positions = self.rotation_transform(data.positions)
+            data.pos = self.rotation_transform(data.pos)
         return data
 
     @property
@@ -253,7 +253,7 @@ class MoleculeDatasetQM9_3DandMMFF(InMemoryDataset):
             if MMFF_data["energy"] == 0:
                 continue
             assert torch.equal(MMFF_data['x'], data.x[:, 0])
-            assert MMFF_data['positions'].size() == data.positions.size()
+            assert MMFF_data['positions'].size() == data.pos.size()
 
             data.MMFF_energy = MMFF_data["energy"]
             data.MMFF_positions = MMFF_data["positions"]
