@@ -33,7 +33,7 @@
             {"spin": 0, "charge": 1, "name": "cation"},
             {"spin": 0, "charge": -1, "name": "anion"}
         ],
-        "geom_unit": "angstrom" # CHECK
+        "geom_unit": "angstrom"
     },
 
     "optim": {

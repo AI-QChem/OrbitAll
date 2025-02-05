@@ -33,7 +33,7 @@
             {"spin": 0, "charge": 1, "name": "cation"},
             {"spin": 0, "charge": -1, "name": "anion"}
         ],
-        "geom_unit": "angstrom",
+        "geom_unit": "bohr",
         "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
         "ndim": 6,
         "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
