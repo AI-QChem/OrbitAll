@@ -147,14 +147,23 @@ class TrainLogger(Logger):
         quiet=False,
         debug=False,
         use_wandb=False,
-        wandb_run=None,
+        project_name=None,
+        run_name=None,
+        wandb_config=None,
         loss_type=None,
         in_unit=None,
         out_units=None,
     ):
         super().__init__(name, log_path=log_path, quiet=quiet, debug=debug)
         self.use_wandb = use_wandb
-        self.wandb_run = wandb_run
+        if use_wandb:
+            import wandb
+            self.wandb_run = wandb.init(
+                project=project_name,
+                name=run_name,
+                config=wandb_config,
+            )
+
         self.loss_type = loss_type
         self.in_unit = in_unit
         self.out_units = out_units

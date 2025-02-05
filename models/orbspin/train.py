@@ -12,12 +12,12 @@ import random
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-from qcm_ml.orbnet_equi.config import AOConfig
-from qcm_ml.orbnet_equi.util.data import MolFeature, MolDataset
-from qcm_ml.orbnet_equi.util.utilities import Logger, get_unit_conversion, count_params
-from qcm_ml.orbnet_equi.model import MolModel, ForceMolModel
-from qcm_ml.orbnet_equi.util.trainer import get_loss_fn, get_optimizer, get_scheduler
-from qcm_ml.orbnet_equi.models.model import ElementShift, LinearEffectiveCore, ChargeShift
+from .config import AOConfig
+from .util.data import MolFeature, MolDataset
+from .util.utilities import Logger, get_unit_conversion, count_params
+from .model import MolModel, ForceMolModel
+from .util.trainer import get_loss_fn, get_optimizer, get_scheduler
+from .models.model import ElementShift, LinearEffectiveCore, ChargeShift
 
 
 def train_epoch(model, train_loader, optimizer, loss_fn, mae_fn, config, task_name=None):

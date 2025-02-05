@@ -9,18 +9,18 @@ def get_model(args):
         from models.equiformer_v2.equiformer_v2_qm9 import EquiformerV2_QM9
         model = EquiformerV2_QM9(None, None, None, **args.model)
     elif model_name == "schnet":
-        from models.geom3D.models import SchNet
-        model = SchNet(**args.model)
+        from models.geom3D.models.ModelWrappers import SchNetWrapper
+        model = SchNetWrapper(**args.model)
     elif model_name == "painn":
-        from models.geom3D.models import PaiNN
-        model = PaiNN(**args.model)
+        from models.geom3D.models.ModelWrappers import PaiNNWrapper
+        model = PaiNNWrapper(**args.model)
     elif model_name == "allegro":
         model = None
         # from models.geom3D.models.Allegro.model import model_from_config
         # model = model_from_config(config=args.model, initialize=True)
     elif model_name in ["dimenetpp", "dimenetplusplus", "dimenet++"]:
-        from models.geom3D.models.DimeNetPlusPlus import DimeNetPlusPlus
-        model = DimeNetPlusPlus(**args.model)
+        from models.geom3D.models.ModelWrappers import DimeNetPlusPlusWrapper
+        model = DimeNetPlusPlusWrapper(**args.model)
     elif model_name == "spookynet":
         from models.spookynet.spookynet_wrapper import SpookyNetWrapper
         model = SpookyNetWrapper(**args.model)

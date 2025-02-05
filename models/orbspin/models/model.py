@@ -5,14 +5,14 @@ from torch_gauge.nn import IELin
 import numpy as np
 from sklearn.linear_model import LinearRegression
 
-from qcm_ml.orbnet_equi.config import AOConfig
-from qcm_ml.orbnet_equi.models.o3 import (
+from ..config import AOConfig
+from .o3 import (
     BraKetInteraction,
     ElementDec,
     EmbeddingSO3,
     SelfInteraction1d,
 )
-from qcm_ml.orbnet_equi.interface.qcore import OneBodySphericalToInterleaved
+from ..interface.qcore import OneBodySphericalToInterleaved
 
 
 class ReduceNodes(nn.Module):

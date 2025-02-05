@@ -17,7 +17,7 @@
     "normalize_label": true,
 
     "data": {
-        "datafile": [
+        "datafiles": [
           "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
         ],
         "train_size": 16000,
