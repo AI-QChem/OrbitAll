@@ -1,4 +1,4 @@
-name: OrbSpin-Baselines_test
+name: OrbSpin-Baselines
 channels:
   - defaults
   - conda-forge

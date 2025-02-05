@@ -9,6 +9,7 @@ conda env create -f OrbSpin-Baselines.yml
 
 ### Install models:
 ```bash
+conda activate OrbSpin-Baselines
 cd models/Geom3D-priv
 pip install -e .
 cd ../equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
