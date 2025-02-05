@@ -32,7 +32,8 @@ def setup_args():
     if args.config_file is None:
         config = json.load(open(args.config_file, "r"))
         for k, v in config.items():
-            setattr(args, k, v)
+            if not hasattr(args, k):
+                setattr(args, k, v)
     
     if args.train_size:
         args.data["train_size"] = args.train_size
