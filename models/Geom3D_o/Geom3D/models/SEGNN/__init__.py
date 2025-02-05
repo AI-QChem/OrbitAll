@@ -1,1 +1,0 @@
-from .SEGNN import SEGNNModel

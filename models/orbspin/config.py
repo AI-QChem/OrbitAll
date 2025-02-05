@@ -4,7 +4,7 @@ import argparse
 
 import torch
 from pydantic import BaseModel, Extra, computed_field
-from qcm_ml.orbnet_equi.util.utilities import get_unit_conversion
+from .util.utilities import get_unit_conversion
 
 def nlogabs(x):
     return -torch.log(torch.abs(x) + 1e-4)

@@ -11,9 +11,9 @@ import numpy as np
 from torch.utils.data import Dataset, DataLoader
 from torch_gauge.verlet_list import VerletList
 
-import qcm_ml.orbnet_equi.models as models
-from qcm_ml.orbnet_equi.config import AOConfig
-from qcm_ml.orbnet_equi.util.utilities import get_unit_conversion
+from ..models import o3
+from ..config import AOConfig
+from ..util.utilities import get_unit_conversion
 
 atomic_number_to_symbol_dict = {
     1: "H",
@@ -191,9 +191,9 @@ class MolDataset(BasicDataset):
     ):
         self.config = config
         if self.config.forces:
-            self.graphgen = models.o3.MiniDenseLoader()
+            self.graphgen = o3.MiniDenseLoader()
         else:
-            self.graphgen = models.o3.GraphLoader(config, load_onebody=False)
+            self.graphgen = o3.GraphLoader(config, load_onebody=False)
 
         self.mode = mode
         self.name = name

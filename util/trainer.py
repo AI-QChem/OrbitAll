@@ -3,8 +3,14 @@ import numpy as np
 
 from sklearn.linear_model import LinearRegression
 
-from util.utilities import save_on_master, count_params, Normalizer, TrainLogger
-from util.optim import get_optimizer, get_scheduler, get_metric_fn
+from .utilities import (
+    save_on_master,
+    count_params,
+    Normalizer,
+    TrainLogger,
+    get_unit_conversion
+)
+from .optim import get_optimizer, get_scheduler, get_metric_fn
 import os
 from timeit import default_timer
 
@@ -246,7 +252,7 @@ class MolTrainer:
             X_n_els = X
             y = y
         
-        shifts = {}
+        shifts = { "unit": self.config.output_unit }
         
         if self.config.elementwise_shift:
             elementwise_linear = LinearRegression(fit_intercept=False)
@@ -262,13 +268,17 @@ class MolTrainer:
                 if mask.any():
                     charge_shifts[q] = torch.mean(y[mask])
             shifts["charge_shift"] = charge_shifts
-        
-        torch.save(shifts, shifts_path)
+            y -= charge_shifts[X_charges]
         
         if self.config.normalize_label:
             mean = np.mean(y)
             std = np.std(y)
-            self.normalizer = Normalizer(mean, std)
+            shifts["normalizer"] = {
+                "post_shift_mean": mean,
+                "post_shift_std": std
+            }
+        
+        torch.save(shifts, shifts_path)
     
     def _prep_linear(self, dataset, p_els, charge_shift=False):
         """p_els = possible elements"""
@@ -300,10 +310,16 @@ class MolTrainer:
         if path is None:
             path = os.path.join(self.config.save_dir, "shifts.pth")
         shifts = torch.load(path)
+        scale = get_unit_conversion(shifts["unit"], self.config.output_unit)
+        if "normalizer" in shifts:
+            self.normalizer = Normalizer(
+                shifts["normalizer"]["post_shift_mean"] * scale,
+                shifts["normalizer"]["post_shift_std"] * scale
+            )
         if "elementwise_shift" in shifts and self.config.elementwise_shift:
-            self.model.load_elementwise_shift(shifts["elementwise_shift"])
+            self.model.load_elementwise_shift(shifts["elementwise_shift"] * scale)
         if "charge_shift" in shifts and self.config.charge_shift:
-            self.model.load_charge_shift(shifts["charge_shift"])
+            self.model.load_charge_shift(shifts["charge_shift"] * scale)
     
     def step(self, step):
         """

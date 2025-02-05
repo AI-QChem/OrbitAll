@@ -13,14 +13,14 @@ from torch_gauge.o3.functional import NormContraction1d
 from torch_gauge.o3.rsh import RSHxyz
 from torch_gauge.verlet_list import VerletList
 
-from qcm_ml.orbnet_equi.config import AOConfig
-from qcm_ml.orbnet_equi.models.rbf import GTO
-from qcm_ml.orbnet_equi.interface.qcore import (
+from ..config import AOConfig
+from .rbf import GTO
+from ..interface.qcore import (
     OneBodyReduction,
     OneBodyToSpherical,
     TwoBodyToSpherical,
 )
-from qcm_ml.orbnet_equi.util.functional import NormLayer, resolve_activation
+from ..util.functional import NormLayer, resolve_activation
 
 EDGE_PADDING_SIZE = 32
 
@@ -89,7 +89,7 @@ class GraphLoader(nn.Module):
         X = mol_feature.feat_2body.type(self._ecut.dtype)  # (nao, nao, nfeat)
 
         two_body_data, one_body_data = {}, {}
-        num_nodes = len(mol_feature.molecule.atomic_numbers)  # number of atoms
+        num_nodes = len(mol_feature.z)  # number of atoms
 
         if self.density_kernel:
             freq = torch.tensor(self.effective_temperatures)
@@ -156,7 +156,7 @@ class GraphLoader(nn.Module):
                     X = torch.cat([X, kernel_densities], dim=-1)
         # nreps1d = number of 1D representations of the 2-body features, e.g. [2,1,0,0,0], then 2*1 + 1*3 = 5
         folded_X = self.twobody2sp(
-            mol_feature.molecule.symbols, X
+            mol_feature.symbols, X
         )  # (nat, nat, nreps1d, nreps1d, nfeat)
         if self.load_onebody:
             H_a = torch.stack(
@@ -169,7 +169,7 @@ class GraphLoader(nn.Module):
                 torch.eye(num_nodes, dtype=torch.bool)
             ]  # (nat, nreps1d, nreps1d, nfeat)
             H_a = self.onebody_reduction(
-                mol_feature.molecule.atomic_numbers, diagonal_X
+                mol_feature.z, diagonal_X
             )  # (nat, nout, nfeat)
 
         # diagonal elements saved in ["atom_f"]
@@ -186,7 +186,7 @@ class GraphLoader(nn.Module):
         )  # (nat, nat, nfeat)
 
         # Geometry in Bohr
-        coord_xyz: torch.Tensor = mol_feature.geometry.type(self._ecut.dtype)
+        coord_xyz: torch.Tensor = mol_feature.pos.type(self._ecut.dtype)
         one_body_data["coordinates_xyz"] = coord_xyz
         xyzdiff = coord_xyz.unsqueeze(0) - coord_xyz.unsqueeze(1)
         two_body_data["distances"] = torch.norm(
@@ -216,7 +216,7 @@ class GraphLoader(nn.Module):
             xyzdiff[verlet_mask, :] / two_body_data["distances"][verlet_mask, :]
         )
         one_body_data["atomic_numbers"] = torch.LongTensor(
-            mol_feature.molecule.atomic_numbers
+            mol_feature.z
         )
         one_body_data["charge"] = mol_feature.charge.clone().detach().float()
         mol_feature.lr_vl = VerletList().from_mask(

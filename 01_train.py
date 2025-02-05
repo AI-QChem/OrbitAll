@@ -1,18 +1,11 @@
 """
 Basic training script.
 """
-
-import os
 import os.path
 
 import torch
 from torch.utils.data import DataLoader
-from timeit import default_timer
 from tqdm import tqdm
-import wandb
-
-import numpy as np
-from sklearn.linear_model import LinearRegression
 
 from util.data import MolDataset, MolFeature
 from util.utilities import (
@@ -37,21 +30,17 @@ def main():
     # 1. Parse arguments & load config
 
     args = setup_args()
-    
-    if args.use_wandb:
-        wandb_run = wandb.init(
-            project=PROJECT_NAME,
-            name=args.run_name,
-            config=args,
-        )
 
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]
+    
     logger = TrainLogger(
         __name__,
         debug=args.debug,
         use_wandb=args.use_wandb,
-        wandb_run=wandb_run if args.use_wandb else None,
+        project_name=PROJECT_NAME,
+        run_name=args.run_name,
+        wandb_config=args,
         loss_type=args.optim["loss_type"],
         in_unit=args.data["output_unit"],
         out_units=args.mae_disp_units,

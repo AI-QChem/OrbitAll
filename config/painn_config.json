@@ -16,12 +16,12 @@
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "data": {
-        "datafile": [
-          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        "datafiles": [
+          ""
         ],
-        "train_size": 16000,
-        "val_size": 1000,
-        "test_size": 20000,
+        "train_size": 1024,
+        "val_size": 128,
+        "test_size": 512,
         "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
@@ -32,7 +32,7 @@
             {"spin": 0, "charge": 1, "name": "cation"},
             {"spin": 0, "charge": -1, "name": "anion"}
         ],
-        "geom_unit": "angstrom" # CHECK
+        "geom_unit": "angstrom"
     },
     
     "optim": {

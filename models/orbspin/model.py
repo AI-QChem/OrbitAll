@@ -2,9 +2,9 @@ from typing import Any
 import torch
 import torch.nn as nn
 
-from qcm_ml.orbnet_equi.models.model import OrbNetEqui, OrbNetEquiMT
-from qcm_ml.orbnet_equi.models.o3 import BatchTransform, GraphLoader
-from qcm_ml.orbnet_equi.util.data import MolFeature, Molecule
+from .models.model import OrbNetEqui, OrbNetEquiMT
+from .models.o3 import BatchTransform, GraphLoader
+from .util.data import MolFeature, Molecule
 
 class MolModel(nn.Module):
     """Model warper"""

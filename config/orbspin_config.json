@@ -16,7 +16,7 @@
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
     
     "data": {
-        "datafile": [
+        "datafiles": [
           "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
         ],
         "train_size": 16000,
@@ -32,7 +32,20 @@
             {"spin": 1, "charge": 0, "name": "radical"},
             {"spin": 0, "charge": 1, "name": "cation"},
             {"spin": 0, "charge": -1, "name": "anion"}
-        ]
+        ],
+        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "ndim": 6,
+        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H": 12.0,
+            "D": 12.0
+        }
     },
     
     "optim": {
