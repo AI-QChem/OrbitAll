@@ -9,11 +9,11 @@ conda env create -f OrbSpin-Baselines.yml
 
 ### Install models:
 ```bash
-cd models/Geom3d-priv
+cd models/Geom3D-priv
 pip install -e .
 cd ../equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
 pip install -e 
-cd ..
+cd ../..
 pip install -e .
 cd ../trochmd-net
 pip install -e .
