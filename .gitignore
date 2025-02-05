@@ -1,1 +1,6 @@
+_pycache__/
+*.egg-info/
+*.egg
+*.pyc
+
 data/
