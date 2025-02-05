@@ -7,11 +7,13 @@
 conda env create -f OrbSpin-Baselines.yml
 ```
 
+Installing the torch-geometric dependencies can be slow (tens of minutes).
+
 If you have issues with torch_scatter requiring torch, you can try the following:
 ```bash
 conda activate OrbSpin-Baselines
 pip install torch==2.5.1
-conda env update --file OrbSpin-Baselines.yml
+conda env update -f OrbSpin-Baselines.yml
 ```
 
 ### Install models:
