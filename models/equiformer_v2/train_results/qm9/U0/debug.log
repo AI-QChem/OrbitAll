@@ -1,0 +1,2472 @@
+2025-01-31 09:36:01,527 - logger.py:50 - Namespace(amp=False, compute_stats=False, config_file='qm9/U0_config.yml', data_path='datasets/qm9', dist_url='env://', distributed=False, drop_path=0.0, feature_type='one_hot', load_checkpoint=None, local_rank=0, loss='l1', model_ema=False, model_ema_decay=0.9999, model_ema_force_cpu=False, output_dir='train_results/qm9/U0', pin_mem=True, print_freq=100, rank=0, save_checkpoint=True, seed=0, standardize=False, target=7, workers=4, world_size=1)
+2025-01-31 09:37:16,291 - logger.py:50 - Training set mean: -76.12300872802734, std:10.329672813415527
+2025-01-31 09:37:16,857 - logger.py:50 - EquiformerV2_QM9(
+  (sphere_embedding): Embedding(90, 96)
+  (distance_expansion): GaussianSmearing()
+  (SO3_rotation): ModuleList(
+    (0): SO3_Rotation(
+      (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    )
+  )
+  (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+  (SO3_grid): (4, 4)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    (SO3_rotation): ModuleList(
+      (0): SO3_Rotation(
+        (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+      )
+    )
+    (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    (source_embedding): Embedding(90, 64)
+    (target_embedding): Embedding(90, 64)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=256, out_features=64, bias=True)
+        (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=64, out_features=64, bias=True)
+        (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=64, out_features=480, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (1): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (2): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (3): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (4): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+  )
+  (norm): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+  (energy_block): FeedForwardNetwork(
+    (SO3_grid): (4, 4)
+    (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+    (scalar_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=True)
+      (1): SiLU()
+    )
+    (grid_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=False)
+      (1): SiLU()
+      (2): Linear(in_features=96, out_features=96, bias=False)
+      (3): SiLU()
+      (4): Linear(in_features=96, out_features=96, bias=False)
+    )
+    (so3_linear_2): SO3_LinearV2(in_features=96, out_features=1, lmax=4)
+  )
+)
+2025-01-31 09:37:17,506 - logger.py:50 - Number of params: 9478977
+2025-01-31 09:37:18,695 - logger.py:50 - Epoch: [0][0/2291] 	 loss: 75.56126, MAE: 75.56126, time/step=1187ms, lr=5.40e-05
+2025-01-31 09:37:51,854 - logger.py:50 - Epoch: [0][100/2291] 	 loss: 73.65498, MAE: 73.65498, time/step=340ms, lr=5.40e-05
+2025-01-31 09:38:24,815 - logger.py:50 - Epoch: [0][200/2291] 	 loss: 72.10039, MAE: 72.10039, time/step=335ms, lr=5.40e-05
+2025-01-31 09:38:57,959 - logger.py:50 - Epoch: [0][300/2291] 	 loss: 70.52835, MAE: 70.52835, time/step=334ms, lr=5.40e-05
+2025-01-31 09:39:31,061 - logger.py:50 - Epoch: [0][400/2291] 	 loss: 68.61307, MAE: 68.61307, time/step=333ms, lr=5.40e-05
+2025-01-31 09:40:04,477 - logger.py:50 - Epoch: [0][500/2291] 	 loss: 66.46573, MAE: 66.46573, time/step=333ms, lr=5.40e-05
+2025-01-31 09:40:37,448 - logger.py:50 - Epoch: [0][600/2291] 	 loss: 64.00842, MAE: 64.00842, time/step=333ms, lr=5.40e-05
+2025-01-31 09:41:10,277 - logger.py:50 - Epoch: [0][700/2291] 	 loss: 61.28044, MAE: 61.28044, time/step=332ms, lr=5.40e-05
+2025-01-31 09:41:43,300 - logger.py:50 - Epoch: [0][800/2291] 	 loss: 58.29288, MAE: 58.29288, time/step=332ms, lr=5.40e-05
+2025-01-31 09:42:16,262 - logger.py:50 - Epoch: [0][900/2291] 	 loss: 55.02604, MAE: 55.02604, time/step=332ms, lr=5.40e-05
+2025-01-31 09:42:49,214 - logger.py:50 - Epoch: [0][1000/2291] 	 loss: 51.46704, MAE: 51.46704, time/step=331ms, lr=5.40e-05
+2025-01-31 09:43:22,220 - logger.py:50 - Epoch: [0][1100/2291] 	 loss: 47.61504, MAE: 47.61504, time/step=331ms, lr=5.40e-05
+2025-01-31 09:43:55,014 - logger.py:50 - Epoch: [0][1200/2291] 	 loss: 43.87320, MAE: 43.87320, time/step=331ms, lr=5.40e-05
+2025-01-31 09:44:28,026 - logger.py:50 - Epoch: [0][1300/2291] 	 loss: 40.63631, MAE: 40.63631, time/step=331ms, lr=5.40e-05
+2025-01-31 09:45:01,030 - logger.py:50 - Epoch: [0][1400/2291] 	 loss: 37.80737, MAE: 37.80737, time/step=331ms, lr=5.40e-05
+2025-01-31 09:45:34,142 - logger.py:50 - Epoch: [0][1500/2291] 	 loss: 35.33166, MAE: 35.33166, time/step=331ms, lr=5.40e-05
+2025-01-31 09:46:07,177 - logger.py:50 - Epoch: [0][1600/2291] 	 loss: 33.15612, MAE: 33.15612, time/step=331ms, lr=5.40e-05
+2025-01-31 10:01:03,330 - logger.py:50 - Namespace(amp=False, compute_stats=False, config_file='qm9/U0_config.yml', data_path='datasets/qm9', dist_url='env://', distributed=False, drop_path=0.0, feature_type='one_hot', load_checkpoint=None, local_rank=0, loss='l1', model_ema=False, model_ema_decay=0.9999, model_ema_force_cpu=False, output_dir='train_results/qm9/U0', pin_mem=True, print_freq=100, rank=0, save_checkpoint=True, seed=0, standardize=False, target=7, workers=4, world_size=1)
+2025-01-31 10:01:10,245 - logger.py:50 - Training set mean: -76.12300872802734, std:10.329672813415527
+2025-01-31 10:01:10,812 - logger.py:50 - EquiformerV2_QM9(
+  (sphere_embedding): Embedding(90, 96)
+  (distance_expansion): GaussianSmearing()
+  (SO3_rotation): ModuleList(
+    (0): SO3_Rotation(
+      (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    )
+  )
+  (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+  (SO3_grid): (4, 4)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    (SO3_rotation): ModuleList(
+      (0): SO3_Rotation(
+        (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+      )
+    )
+    (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    (source_embedding): Embedding(90, 64)
+    (target_embedding): Embedding(90, 64)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=256, out_features=64, bias=True)
+        (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=64, out_features=64, bias=True)
+        (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=64, out_features=480, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (1): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (2): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (3): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (4): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+  )
+  (norm): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+  (energy_block): FeedForwardNetwork(
+    (SO3_grid): (4, 4)
+    (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+    (scalar_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=True)
+      (1): SiLU()
+    )
+    (grid_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=False)
+      (1): SiLU()
+      (2): Linear(in_features=96, out_features=96, bias=False)
+      (3): SiLU()
+      (4): Linear(in_features=96, out_features=96, bias=False)
+    )
+    (so3_linear_2): SO3_LinearV2(in_features=96, out_features=1, lmax=4)
+  )
+)
+2025-01-31 10:01:11,518 - logger.py:50 - Number of params: 9478977
+2025-01-31 10:01:12,731 - logger.py:50 - Epoch: [0][0/2291] 	 loss: 75.56126, MAE: 75.56126, time/step=1210ms, lr=5.40e-05
+2025-01-31 10:01:45,851 - logger.py:50 - Epoch: [0][100/2291] 	 loss: 73.65498, MAE: 73.65498, time/step=340ms, lr=5.40e-05
+2025-01-31 10:02:18,754 - logger.py:50 - Epoch: [0][200/2291] 	 loss: 72.10039, MAE: 72.10039, time/step=334ms, lr=5.40e-05
+2025-01-31 10:02:53,221 - logger.py:50 - Namespace(amp=False, compute_stats=False, config_file='qm9/U0_config.yml', data_path='datasets/qm9', dist_url='env://', distributed=False, drop_path=0.0, feature_type='one_hot', load_checkpoint=None, local_rank=0, loss='l1', model_ema=False, model_ema_decay=0.9999, model_ema_force_cpu=False, output_dir='train_results/qm9/U0', pin_mem=True, print_freq=100, rank=0, save_checkpoint=True, seed=0, standardize=False, target=7, workers=4, world_size=1)
+2025-01-31 10:03:00,379 - logger.py:50 - Training set mean: -76.12300872802734, std:10.329672813415527
+2025-01-31 10:03:00,931 - logger.py:50 - EquiformerV2_QM9(
+  (sphere_embedding): Embedding(90, 96)
+  (distance_expansion): GaussianSmearing()
+  (SO3_rotation): ModuleList(
+    (0): SO3_Rotation(
+      (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    )
+  )
+  (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+  (SO3_grid): (4, 4)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    (SO3_rotation): ModuleList(
+      (0): SO3_Rotation(
+        (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+      )
+    )
+    (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    (source_embedding): Embedding(90, 64)
+    (target_embedding): Embedding(90, 64)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=256, out_features=64, bias=True)
+        (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=64, out_features=64, bias=True)
+        (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=64, out_features=480, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (1): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (2): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (3): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (4): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+  )
+  (norm): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+  (energy_block): FeedForwardNetwork(
+    (SO3_grid): (4, 4)
+    (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+    (scalar_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=True)
+      (1): SiLU()
+    )
+    (grid_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=False)
+      (1): SiLU()
+      (2): Linear(in_features=96, out_features=96, bias=False)
+      (3): SiLU()
+      (4): Linear(in_features=96, out_features=96, bias=False)
+    )
+    (so3_linear_2): SO3_LinearV2(in_features=96, out_features=1, lmax=4)
+  )
+)
+2025-01-31 10:03:01,644 - logger.py:50 - Number of params: 9478977
+2025-01-31 10:03:02,902 - logger.py:50 - Epoch: [0][0/2291] 	 loss: 75.56126, MAE: 75.56126, time/step=1256ms, lr=5.40e-05
+2025-01-31 10:03:36,039 - logger.py:50 - Epoch: [0][100/2291] 	 loss: 73.65498, MAE: 73.65498, time/step=341ms, lr=5.40e-05
+2025-01-31 10:04:08,917 - logger.py:50 - Epoch: [0][200/2291] 	 loss: 72.10039, MAE: 72.10039, time/step=335ms, lr=5.40e-05
+2025-01-31 10:04:42,018 - logger.py:50 - Epoch: [0][300/2291] 	 loss: 70.52835, MAE: 70.52835, time/step=333ms, lr=5.40e-05
+2025-01-31 10:05:15,021 - logger.py:50 - Epoch: [0][400/2291] 	 loss: 68.61307, MAE: 68.61307, time/step=333ms, lr=5.40e-05
+2025-02-01 15:11:31,980 - logger.py:50 - Namespace(amp=False, compute_stats=False, config_file='qm9/U0_config.yml', data_path='datasets/qm9', dist_url='env://', distributed=False, drop_path=0.0, feature_type='one_hot', load_checkpoint=None, local_rank=0, loss='l1', model_ema=False, model_ema_decay=0.9999, model_ema_force_cpu=False, output_dir='train_results/qm9/U0', pin_mem=True, print_freq=100, rank=0, save_checkpoint=True, seed=0, standardize=False, target=7, workers=4, world_size=1)
+2025-02-01 15:11:39,081 - logger.py:50 - Training set mean: -76.12300872802734, std:10.329672813415527
+2025-02-01 15:11:39,640 - logger.py:50 - EquiformerV2_QM9(
+  (sphere_embedding): Embedding(90, 96)
+  (distance_expansion): GaussianSmearing()
+  (SO3_rotation): ModuleList(
+    (0): SO3_Rotation(
+      (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    )
+  )
+  (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+  (SO3_grid): (4, 4)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    (SO3_rotation): ModuleList(
+      (0): SO3_Rotation(
+        (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+      )
+    )
+    (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    (source_embedding): Embedding(90, 64)
+    (target_embedding): Embedding(90, 64)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=256, out_features=64, bias=True)
+        (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=64, out_features=64, bias=True)
+        (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=64, out_features=480, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (1): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (2): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (3): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (4): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+  )
+  (norm): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+  (energy_block): FeedForwardNetwork(
+    (SO3_grid): (4, 4)
+    (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+    (scalar_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=True)
+      (1): SiLU()
+    )
+    (grid_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=False)
+      (1): SiLU()
+      (2): Linear(in_features=96, out_features=96, bias=False)
+      (3): SiLU()
+      (4): Linear(in_features=96, out_features=96, bias=False)
+    )
+    (so3_linear_2): SO3_LinearV2(in_features=96, out_features=1, lmax=4)
+  )
+)
+2025-02-01 15:11:40,368 - logger.py:50 - Number of params: 9478977
+2025-02-01 15:12:15,150 - logger.py:50 - Namespace(amp=False, compute_stats=False, config_file='qm9/U0_config.yml', data_path='datasets/qm9', dist_url='env://', distributed=False, drop_path=0.0, feature_type='one_hot', load_checkpoint=None, local_rank=0, loss='l1', model_ema=False, model_ema_decay=0.9999, model_ema_force_cpu=False, output_dir='train_results/qm9/U0', pin_mem=True, print_freq=100, rank=0, save_checkpoint=True, seed=0, standardize=False, target=7, workers=4, world_size=1)
+2025-02-01 15:12:22,275 - logger.py:50 - Training set mean: -76.12300872802734, std:10.329672813415527
+2025-02-01 15:12:22,879 - logger.py:50 - EquiformerV2_QM9(
+  (sphere_embedding): Embedding(90, 96)
+  (distance_expansion): GaussianSmearing()
+  (SO3_rotation): ModuleList(
+    (0): SO3_Rotation(
+      (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    )
+  )
+  (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+  (SO3_grid): (4, 4)
+  (edge_degree_embedding): EdgeDegreeEmbedding(
+    (SO3_rotation): ModuleList(
+      (0): SO3_Rotation(
+        (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+      )
+    )
+    (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+    (source_embedding): Embedding(90, 64)
+    (target_embedding): Embedding(90, 64)
+    (rad_func): RadialFunction(
+      (net): Sequential(
+        (0): Linear(in_features=256, out_features=64, bias=True)
+        (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (2): SiLU()
+        (3): Linear(in_features=64, out_features=64, bias=True)
+        (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (5): SiLU()
+        (6): Linear(in_features=64, out_features=480, bias=True)
+      )
+    )
+  )
+  (blocks): ModuleList(
+    (0): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (1): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (2): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (3): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+    (4): TransBlockV2(
+      (norm_1): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ga): SO2EquivariantGraphAttention(
+        (SO3_rotation): ModuleList(
+          (0): SO3_Rotation(
+            (mapping): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          )
+        )
+        (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+        (SO3_grid): (4, 4)
+        (source_embedding): Embedding(90, 64)
+        (target_embedding): Embedding(90, 64)
+        (so2_conv_1): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=960, out_features=544, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=768, out_features=384, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=576, out_features=288, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=384, out_features=192, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=96, bias=False)
+            )
+          )
+          (rad_func): RadialFunction(
+            (net): Sequential(
+              (0): Linear(in_features=256, out_features=64, bias=True)
+              (1): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (2): SiLU()
+              (3): Linear(in_features=64, out_features=64, bias=True)
+              (4): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+              (5): SiLU()
+              (6): Linear(in_features=64, out_features=2880, bias=True)
+            )
+          )
+        )
+        (alpha_norm): LayerNorm((64,), eps=1e-05, elementwise_affine=True)
+        (alpha_act): SmoothLeakyReLU(negative_slope=0.2)
+        (s2_act): SeparableS2Activation(
+          (scalar_act): SiLU()
+          (s2_act): S2Activation(
+            (act): SiLU()
+          )
+        )
+        (so2_conv_2): SO2_Convolution(
+          (mappingReduced): CoefficientMappingModule(lmax_list=[4], mmax_list=[4])
+          (fc_m0): Linear(in_features=240, out_features=480, bias=True)
+          (so2_m_conv): ModuleList(
+            (0): SO2_m_Convolution(
+              (fc): Linear(in_features=192, out_features=768, bias=False)
+            )
+            (1): SO2_m_Convolution(
+              (fc): Linear(in_features=144, out_features=576, bias=False)
+            )
+            (2): SO2_m_Convolution(
+              (fc): Linear(in_features=96, out_features=384, bias=False)
+            )
+            (3): SO2_m_Convolution(
+              (fc): Linear(in_features=48, out_features=192, bias=False)
+            )
+          )
+        )
+        (proj): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+      (norm_2): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+      (ffn): FeedForwardNetwork(
+        (SO3_grid): (4, 4)
+        (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+        (scalar_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=True)
+          (1): SiLU()
+        )
+        (grid_mlp): Sequential(
+          (0): Linear(in_features=96, out_features=96, bias=False)
+          (1): SiLU()
+          (2): Linear(in_features=96, out_features=96, bias=False)
+          (3): SiLU()
+          (4): Linear(in_features=96, out_features=96, bias=False)
+        )
+        (so3_linear_2): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+      )
+    )
+  )
+  (norm): EquivariantLayerNormArraySphericalHarmonics(lmax=4, num_channels=96, eps=1e-05, std_balance_degrees=True)
+  (energy_block): FeedForwardNetwork(
+    (SO3_grid): (4, 4)
+    (so3_linear_1): SO3_LinearV2(in_features=96, out_features=96, lmax=4)
+    (scalar_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=True)
+      (1): SiLU()
+    )
+    (grid_mlp): Sequential(
+      (0): Linear(in_features=96, out_features=96, bias=False)
+      (1): SiLU()
+      (2): Linear(in_features=96, out_features=96, bias=False)
+      (3): SiLU()
+      (4): Linear(in_features=96, out_features=96, bias=False)
+    )
+    (so3_linear_2): SO3_LinearV2(in_features=96, out_features=1, lmax=4)
+  )
+)
+2025-02-01 15:12:23,596 - logger.py:50 - Number of params: 9478977
+2025-02-01 15:12:24,817 - logger.py:50 - Epoch: [0][0/2291] 	 loss: 75.56126, MAE: 75.56126, time/step=1219ms, lr=5.40e-05
+2025-02-01 15:12:58,012 - logger.py:50 - Epoch: [0][100/2291] 	 loss: 73.65498, MAE: 73.65498, time/step=341ms, lr=5.40e-05
