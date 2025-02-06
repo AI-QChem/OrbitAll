@@ -3,6 +3,7 @@ import numpy as np
 from tqdm import tqdm
 from torch.utils.data import Dataset
 from torch_geometric.data import Data
+from torch_geometric.nn import radius_graph
 import h5py
 
 from .utilities import get_unit_conversion
@@ -19,6 +20,7 @@ class MolFeature(Data):
         spin=torch.tensor([0]),
         label=None,
         batch=None,
+        edge_index=None,
         **kwargs,
     ):
         super().__init__()
@@ -29,6 +31,7 @@ class MolFeature(Data):
         self.spin = spin
         self.label = label
         self.batch = batch
+        self.edge_index = edge_index
         for key, value in kwargs.items():
             setattr(self, key, value)
     
@@ -36,16 +39,27 @@ class MolFeature(Data):
         return self.label
     
     def to(self, device):
-        for key, value in self.__dict__.items():
+        for key, value in self.to_dict().items():
             if hasattr(value, "to"):
                 setattr(self, key, value.to(device))
         return self
 
     def detach(self):
-        for key, value in self.__dict__.items():
+        for key, value in self.to_dict().items():
             if hasattr(value, "detach"):
                 setattr(self, key, value.detach())
         return self
+    
+    @property
+    def nats(self):
+        return len(self.z)
+    
+    @property
+    def natoms(self):
+        if self.batched:
+            return torch.LongTensor([(self.batch == i).sum().item() for i in range(self.batch.max().item() + 1)])
+        else:
+            return len(self.z)
     
     @property
     def atomic_numbers(self):
@@ -80,18 +94,22 @@ class MolFeature(Data):
         self.batch = value
     
     @property
-    def edge_index(self):
-        return self.radius_edge_index
+    def radius_edge_index(self):
+        return self.edge_index
     
-    @edge_index.setter
-    def edge_index(self, value):
-        self.radius_edge_index = value
+    @radius_edge_index.setter
+    def radius_edge_index(self, value):
+        self.edge_index = value
+    
         
 class MolDataset(Dataset):
     def __init__(self, config, mode="train", name=None, load_file=False):
         self.config = config
         if name is None:
-            name = self.config["name"]
+            if "name" in self.config:
+                name = self.config["name"]
+            else:
+                name = "unnamed"
         self.name = name
         self.mode = mode
         self.datafiles = self.config["datafiles"]
@@ -112,11 +130,22 @@ class MolDataset(Dataset):
         if load_file:
             self._from_files(self.datafiles)
         
+        if "prepare_edges" in self.config:
+            if self.config["prepare_edges"]:
+                self._prepare_edges()
+        
     def __getitem__(self, index):
         return self.features[index]
     
     def __len__(self):
         return len(self.features)
+    
+    def _prepare_edges(self, cutoff=None):
+        if cutoff is None:
+            cutoff = self.config["cutoff"]
+        for feat in self.features:
+            if feat.edge_index is None:
+                feat.edge_index = radius_graph(feat.pos, r=cutoff)
     
     def _from_files(self, file_paths):
         for file_path in file_paths:
@@ -152,10 +181,10 @@ class MolDataset(Dataset):
                 molfeat = MolFeature(
                     name=f"{mol}_{geo}",
                     z=torch.LongTensor(feat["atomic_numbers"][()]),
-                    pos=torch.DoubleTensor(feat["geometry_bohr"][()]) * pos_scale,
-                    charge=torch.DoubleTensor([feat["charge"][()]]) if "charge" in feat else torch.DoubleTensor([0]),
-                    spin=torch.DoubleTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.DoubleTensor([0]),
-                    label=torch.DoubleTensor([feat[self.config["label"]][()]]) * label_scale,
+                    pos=torch.FloatTensor(feat["geometry_bohr"][()]) * pos_scale,
+                    charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
+                    spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
+                    label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
                 )
                 new_feats.append(molfeat)
 
@@ -182,10 +211,19 @@ class MolDataset(Dataset):
         name = [f.name for f in features]
         z = torch.concat([f.z for f in features], dim=0)
         pos = torch.concat([f.pos for f in features], dim=0)
-        charge = torch.stack([f.charge for f in features], dim=0)
-        spin = torch.stack([f.spin for f in features], dim=0)
+        charge = torch.concat([f.charge for f in features], dim=0)
+        spin = torch.concat([f.spin for f in features], dim=0)
         label = torch.stack([f.label for f in features], dim=0)
-         
+        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(features)]).to(torch.int64)
+        
+        edge_index = None
+        if features[0].edge_index is not None:
+            head = 0
+            edge_index = torch.zeros(2, 0, dtype=torch.int64)
+            for f in features:
+                edge_index = torch.cat([edge_index, f.edge_index + head], dim=1)
+                head += len(f.z)
+        
         batched = MolFeature(
             name=name,
             z=z,
@@ -193,6 +231,8 @@ class MolDataset(Dataset):
             charge=charge,
             spin=spin,
             label=label,
+            batch=batch,
+            edge_index=edge_index
         )
         batched.batched = True
         return batched
@@ -277,10 +317,10 @@ class OrbSpinDataset(MolDataset):
             molfeat = MolFeature(
                 name=f"{mol}_{geo}",
                 z=torch.LongTensor(feat["atomic_numbers"][()]),
-                pos=torch.DoubleTensor(feat["geometry_bohr"][()]) * pos_scale,
-                charge=torch.DoubleTensor([feat["charge"][()]]) if "charge" in feat else torch.DoubleTensor([0]),
-                spin=torch.DoubleTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.DoubleTensor([0]),
-                label=torch.DoubleTensor([feat[self.config["label"]][()]]) * label_scale,
+                pos=torch.FloatTensor(feat["geometry_bohr"][()]) * pos_scale,
+                charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
+                spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
+                label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
                 symbols=[self.sym_dict[z] for z in feat["atomic_numbers"][()]],
                 feat_2body=feat_2body,
             )
@@ -302,8 +342,8 @@ class OrbSpinDataset(MolDataset):
         batched = MolFeature(
             name=[f.name for f in features],
             # pos=torch.stack([f.pos for f in features], dim=0),
-            charge=torch.stack([f.charge for f in features], dim=0),
-            spin=torch.stack([f.spin for f in features], dim=0),
+            charge=torch.concat([f.charge for f in features], dim=0),
+            spin=torch.concat([f.spin for f in features], dim=0),
             label=torch.stack([f.label for f in features], dim=0),
             lr_vl=VerletList.batch([f.lr_vl for f in features]),
         )

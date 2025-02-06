@@ -25,19 +25,31 @@ def save_on_master(*args, **kwargs):
 conversion_dict = {
         "hartree": {
             "mhartree": 1000.0,
-            "meV": 27211.396641308,
+            "mev": 27211.396641308,
             "kcal/mol": 627.503,
-            "eV": 27.211396641308
+            "ev": 27.211396641308
         },
         "mhartree": {
-            "meV": 27.211396641308,
+            "mev": 27.211396641308,
             "kcal/mol": 0.627503,
             "hartree": 0.001,
-            "eV": 0.027211396641308
+            "ev": 0.027211396641308
         },
         "kcal/mol": {
             "hartree": 1 / 627.503,
             "mhartree": 1000.0,
+        },
+        "ev": {
+            "hartree": 1 / 27.211396641308,
+            "mhartree": 1 / 27.211396641308 * 1000.0,
+            "kcal/mol": 23.06054,
+            "mev": 1000.0,
+        },
+        "mev": {
+            "hartree": 1 / 27.211396641308,
+            "mhartree": 1 / 27.211396641308 * 1000.0,
+            "kcal/mol": 23.06054,
+            "ev": 1.0,
         },
         "debye": {
             "mdebye": 1000.0
@@ -51,8 +63,8 @@ conversion_dict = {
             "mhartree/bohr": 1000.0
         },
         "mhartree/bohr": {
-            "kcal/mol/A": 0.001 * 0.529177,
-            "meV/A": 51.422086190832,
+            "kcal/mol/a": 0.001 * 0.529177,
+            "mev/a": 51.422086190832,
         },
         "kcal/mol/angstrom": {
             "kcal/mol/bohr": 0.529177,
@@ -70,7 +82,7 @@ def get_unit_conversion(unit_in, unit_out):
     if unit_in == unit_out:
         return 1.0
     try:
-        scale = conversion_dict[unit_in][unit_out]
+        scale = conversion_dict[unit_in.lower()][unit_out.lower()]
         return scale
     except KeyError:
         print("Unsupported unit: ", unit_in)
@@ -200,7 +212,4 @@ class TrainLogger(Logger):
 
 
 def count_params(model):
-    c = 0
-    for p in list(model.parameters()):
-        c += reduce(operator.mul, list(p.size() + (2,) if p.is_complex() else p.size()))
-    return c
+    return sum(p.numel() for p in model.parameters())

@@ -23,7 +23,7 @@
         "val_size": 1000,
         "test_size": 20000,
         "batch_size": 64,
-        "label": "B3LYP_alpha_lumo_Ha",
+        "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
         "geom_unit": "bohr",
@@ -68,6 +68,11 @@
                 "metric": "training_time",
                 "condition": "greater",
                 "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 300
             }
         ]
     },

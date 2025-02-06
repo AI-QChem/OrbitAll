@@ -31,6 +31,7 @@ class SchNet(torch.nn.Module):
         atomref=None,
         gamma=None,
         num_residual_electron=1,
+        num_tasks=1,
     ):
         super(SchNet, self).__init__()
 
@@ -81,6 +82,7 @@ class SchNet(torch.nn.Module):
         self.lin1 = Linear(hidden_channels, hidden_channels)
         self.act = ShiftedSoftplus()
         self.lin2 = Linear(hidden_channels, hidden_channels)
+        self.lin3 = Linear(hidden_channels, num_tasks)
 
         self.register_buffer("initial_atomref", atomref)
         self.atomref = None
@@ -133,7 +135,8 @@ class SchNet(torch.nn.Module):
         h = self.lin1(h)
         h = self.act(h)
         h = self.lin2(h)
-
+        h = self.lin3(h)
+        
         if self.dipole:
             # Get center of mass.
             mass = self.atomic_mass[z].view(-1, 1)
@@ -145,9 +148,7 @@ class SchNet(torch.nn.Module):
 
         if not self.dipole and self.atomref is not None:
             h = h + self.atomref(z)
-
         out = scatter(h, batch, dim=0, reduce=self.readout)
-
         if self.dipole:
             out = torch.norm(out, dim=-1, keepdim=True)
 

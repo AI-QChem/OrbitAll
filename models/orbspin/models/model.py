@@ -65,8 +65,6 @@ class LinearEffectiveCore:
             return torch.tensor(self.model.coef_, dtype=torch.float32)
         else:
             return self.model.coef_
-        
-    
 
     @staticmethod
     def prep_linear_xy(dataset, p_els, charge_shift=False, task_name=None):
@@ -137,7 +135,7 @@ class ChargeShift(nn.Module):
         return self.shifts(charge)
 
 
-class OrbNetEqui(nn.Module):
+class OrbSpin(nn.Module):
     def __init__(self, config: AOConfig):
         super().__init__()
         self._metadata_in_1body_so3 = torch.LongTensor(config.metadata_in_1body_so3)
@@ -413,9 +411,9 @@ class OrbNetEqui(nn.Module):
 
         return res
 
-class OrbNetEquiMT(nn.Module):
+class OrbSpinMT(nn.Module):
     """
-    OrbNetEqui with multiple tasks
+    OrbSpin with multiple tasks
     """
     
     def __init__(self, config: AOConfig):

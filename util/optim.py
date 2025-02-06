@@ -33,7 +33,7 @@ def get_scheduler(optimizer, config):
     scheduler_name = config.pop("name").lower()
     if scheduler_name == "linear_warmup_cosine_annealing":
         max_epoch = config.pop("max_epoch")
-        warmup_epoch = config.pop("warmup_epoch")
+        warmup_epoch = config["warmup_epoch"]
         assert warmup_epoch <= max_epoch
         eta_min = config["eta_min"] if ("eta_min" in config) else 0.0
         warmup_linear_scheduler = get_warmup_linear_scheduler(optimizer, config)
@@ -54,10 +54,8 @@ def get_scheduler(optimizer, config):
     elif scheduler_name == "reduce_lr_on_plateau":
         scheduler = ReduceLROnPlateau(optimizer, **config)
     elif scheduler_name == "linear_warmup_exponential_decay":
-        max_epoch = config.pop("max_epoch")
-        warmup_epoch = config.pop("warmup_epoch")
+        warmup_epoch = config["warmup_epoch"]
         gamma = config.pop("gamma")
-        assert warmup_epoch <= max_epoch
         warmup_linear_scheduler = get_warmup_linear_scheduler(optimizer, config)
         exp_scheduler = ExponentialLR(optimizer, gamma=gamma)
         scheduler = SequentialLR(

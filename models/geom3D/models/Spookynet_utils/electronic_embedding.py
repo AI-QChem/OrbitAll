@@ -69,7 +69,7 @@ class ElectronicEmbedding(nn.Module):
         x: torch.Tensor,
         E: torch.Tensor,
         num_batch: int,
-        batch_seg: torch.Tensor,
+        batch_seg: torch.Tensor = None,
         mask: Optional[torch.Tensor] = None,  # only for backwards compatibility
         eps: float = 1e-8,
     ) -> torch.Tensor:
