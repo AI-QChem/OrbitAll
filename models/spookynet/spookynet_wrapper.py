@@ -1,10 +1,11 @@
+import torch
 import torch.nn as nn
-from spookynet import SpookyNet
+from .spookynet import SpookyNet
 
 class SpookyNetWrapper(nn.Module):
     def __init__(self, **kwargs):
         super(SpookyNetWrapper, self).__init__()
-        self.model = SpookyNet(**kwargs)
+        self.model = SpookyNet(**kwargs).to(torch.float32)
 
     def forward(self, data):
         return self.model(

@@ -5,7 +5,6 @@ from sklearn.linear_model import LinearRegression
 
 from .utilities import (
     save_on_master,
-    count_params,
     Normalizer,
     TrainLogger,
     get_unit_conversion
@@ -16,6 +15,7 @@ from timeit import default_timer
 
 from ema_pytorch import EMA
 
+
 class MolTrainer:
     """
     Trains a model with given config.
@@ -25,12 +25,22 @@ class MolTrainer:
         self,
         model,
         args,
-        logger: TrainLogger = None
+        logger=None,
+        device=torch.device("cpu")
     ):
         self.config = args
         self.min_val_loss = float("inf")
         self.model = model
-        self.logger = logger
+        if logger is None:
+            self.logger = TrainLogger(
+                self.config.run_name,
+                debug=True, # automatically goes debugging mode
+                loss_type=self.config.optim["loss_type"],
+                in_unit=self.config.data["output_unit"],
+                out_units=self.config.mae_disp_units,
+            )
+        else:
+            self.logger = logger
         
         self.count_for_scheduler_step = 0
         self.count_for_val_step = 0
@@ -40,8 +50,6 @@ class MolTrainer:
         self.loss_fn = get_metric_fn(self.config.optim["loss_type"])
         self.mae_fn = get_metric_fn("mae")
         
-        self.n_params = count_params(self.model)
-        self.lr = self.config.optim["optimizer"]["lr"]
         self.epoch = 0 # number of epochs
         self.val_loss = 0
         self.n_steps = 0 # number of batches
@@ -51,9 +59,11 @@ class MolTrainer:
             assert args.checkpoint_dir is not None, "checkpoint_dir is not set."
             checkpoint = torch.load(args.checkpoint_dir)
             self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-            self.epoch = checkpoint["epoch"]
             self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
             self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+            self.epoch = checkpoint["epoch"]
+            self.training_time = checkpoint["training_time"]
+            self.normalizer = checkpoint["normalizer"]
             
         if args.load_pretrained:
             assert args.pretrained_dir is not None, "pretrained_dir is not set."
@@ -61,8 +71,8 @@ class MolTrainer:
             self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
         
         self.ema_model = None
-        if self.config.optim["ema"]:
-            self.ema_model = EMA(self.model, decay=self.config.optim["ema"]["decay"])
+        if "ema" in self.config.optim:
+            self.ema_model = EMA(self.model, beta=self.config.optim["ema"]["decay"])
         
         self.distributed = False
         self.normalizer = None
@@ -91,6 +101,8 @@ class MolTrainer:
         self.train_loader = None
         self.val_loaders = []
         self.test_loaders = []
+
+        self.device = device
     
     def to(self, device):
         self.model = self.model.to(device)
@@ -109,8 +121,8 @@ class MolTrainer:
             raise ValueError(f"Invalid mode: {mode}")
     
     def fit(self, log=True):
-        start_epoch = self.epoch
-        for epoch in range(start_epoch, self.config.optim["lr_scheduler"]["max_epoch"]):
+        # start_epoch = self.epoch
+        while True:
             self.train_epoch(log=log)
             if self.stop_training:
                 break
@@ -342,19 +354,18 @@ class MolTrainer:
         
         # Trigger validation when the count matches val_every
         if self.count_for_val_step == n_val_steps:
-            self.evaluate_multiple_loaders(self.val_loaders, mode="val", log=True)
             self.count_for_val_step = 0
+            self.evaluate_multiple_loaders(self.val_loaders, mode="val", log=True)
             
         # Trigger scheduler step when the count matches step_scheduler_every
         if self.count_for_scheduler_step == n_sched_steps:
+            self.count_for_scheduler_step = 0
             if self.notify_scheduler == "none":
                 self.scheduler.step()
             elif self.notify_scheduler == "epoch":
                 self.scheduler.step(self.epoch)
             elif self.notify_scheduler == "val_loss":
                 self.scheduler.step(self.val_loss)
-            self.lr = self.optimizer.param_groups[0]["lr"]
-            self.count_for_scheduler_step = 0
             
         # Trigger stopping when the count matches stopping_conditions
         if self.stopping_conditions is not None:
@@ -376,6 +387,15 @@ class MolTrainer:
                 elif (condition["condition"] == "greater") and (metric > value):
                     self.stop_training = True
                     break
+                elif (condition["condition"] == "equal") and (metric == value):
+                    self.stop_training = True
+                    break
+                elif (condition["condition"] == "geq") and (metric >= value):
+                    self.stop_training = True
+                    break
+                elif (condition["condition"] == "leq") and (metric <= value):
+                    self.stop_training = True
+                    break
     
     def save_checkpoint(self, save_dir):
         checkpoint = {
@@ -387,6 +407,15 @@ class MolTrainer:
             "n_params": self.n_params,
             "normalizer": self.normalizer,
         }
+        if not os.path.exists(save_dir):
+            os.makedirs(save_dir)
         save_on_master(checkpoint, os.path.join(save_dir, f"checkpoint.pth"))
         self.model = self.model.to(self.device)
+    
+    @property
+    def lr(self):
+        return self.optimizer.param_groups[0]["lr"]
 
+    @property
+    def n_params(self):
+        return sum(p.numel() for p in self.model.parameters())

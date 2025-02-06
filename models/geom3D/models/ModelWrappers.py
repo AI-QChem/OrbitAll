@@ -2,7 +2,7 @@ import torch.nn as nn
 
 class DimeNetPlusPlusWrapper(nn.Module):
     def __init__(self, **kwargs):
-        from DimeNetPlusPlus import DimeNetPlusPlus
+        from .DimeNetPlusPlus import DimeNetPlusPlus
         super(DimeNetPlusPlusWrapper, self).__init__()
         self.model = DimeNetPlusPlus(**kwargs)
 
@@ -18,7 +18,7 @@ class DimeNetPlusPlusWrapper(nn.Module):
         
 class SchNetWrapper(nn.Module):
     def __init__(self, **kwargs):
-        from SchNet import SchNet
+        from .SchNet import SchNet
         super(SchNetWrapper, self).__init__()
         self.model = SchNet(**kwargs)
 
@@ -33,7 +33,7 @@ class SchNetWrapper(nn.Module):
 
 class PaiNNWrapper(nn.Module):
     def __init__(self, **kwargs):
-        from PaiNN import PaiNN
+        from .PaiNN import PaiNN
         super(PaiNNWrapper, self).__init__()
         self.model = PaiNN(**kwargs)
 

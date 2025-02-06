@@ -32,7 +32,9 @@
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
-        "geom_unit": "angstrom"
+        "geom_unit": "angstrom",
+        "cutoff": 4.0,
+        "prepare_edges": true
     },
     
     "optim": {

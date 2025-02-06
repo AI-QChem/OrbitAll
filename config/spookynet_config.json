@@ -39,15 +39,14 @@
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "max_lr": 0.001,
+            "lr": 0.001,
             "amsgrad": true
         },
         "lr_scheduler": {
             "name": "reduce_lr_on_plateau",
             "factor": 0.5,
             "patience": 25,
-            "threshold": 0.0,
-            "max_epoch": 100000
+            "threshold": 0.0
         },
         "ema": {
             "decay": 0.999
@@ -66,6 +65,11 @@
                 "metric": "training_time",
                 "condition": "greater",
                 "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 100000
             }
         ]
     },
