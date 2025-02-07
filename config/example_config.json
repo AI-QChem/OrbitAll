@@ -1,0 +1,100 @@
+{
+    "run_name": "qm9star_125k_homo",
+    "save_dir": "./train_results/qm9star/example",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": true,
+    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+
+    "possible_elements": [1, 6, 7, 8, 9],
+    "charge_shift": true,
+    "elementwise_shift": true,
+    "normalize_label": false,
+
+    "data": {
+        "datafiles": [
+          ""
+        ],
+        "train_size": 1024,
+        "val_size": 128,
+        "test_size": 512,
+        "batch_size": 64,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "hartree",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
+        "geom_unit": "angstrom",
+        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "ndim": 6,
+        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H": 12.0,
+            "D": 12.0
+        },
+        "cutoff": 5.0,
+        "prepare_edges": true
+    },
+    
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0001,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 25,
+            "threshold": 0.0,
+            "max_epoch": 100000
+        },
+        "ema": {
+            "decay": 0.999
+        },
+        "loss_type": "rmse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-6
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
+    },
+    
+
+    "model": {
+        "name": "PaiNN",
+        "n_atom_basis": 128,
+        "n_interactions": 3,
+        "n_rbf": 20,
+        "cutoff": 5.0,
+        "n_out": 1,
+        "readout": "add"
+    }
+}

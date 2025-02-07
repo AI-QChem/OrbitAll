@@ -1,0 +1,113 @@
+{
+    "run_name": "qm9star_125k_homo",
+    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "load_checkpoint": false,
+    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": true,
+    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+
+    "possible_elements": [1, 6, 7, 8, 9],
+    "charge_shift": true,
+    "elementwise_shift": true,
+    "normalize_label": false,
+    
+    "data": {
+        "datafiles": [
+          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        ],
+        "train_size": 16000,
+        "val_size": 1000,
+        "test_size": 20000,
+        "batch_size": 5,
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "mhartree",
+        "geom_unit": "angstrom",
+        "cutoff": 4.0,
+        "prepare_edges": true
+    },
+    
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.001,
+            "eps": 1e-8,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.8,
+            "patience": 25,
+            "min_lr": 1e-5,
+            "max_epoch": 100000
+        },
+        "ema": {
+            "decay": 0.99
+        },
+        "max_gradient_norm": 100,
+        "loss_type": "mse",
+        "step_scheduler_every": "1 epoch",
+        "notify_scheduler": "epoch",
+        "val_every": "1 epoch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-5
+            },
+            {
+                "metric": "epoch",
+                "condition": "greater",
+                "value": 100000
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
+    },
+
+    "model": {
+        "name": "Allegro",
+        "model_builders": [
+            "SimpleIrrepsConfig",
+            "EnergyModel"
+        ],
+        "dataset_statistics_stride": 1,
+        "chemical_symbols": ["H", "C", "N", "O", "F", "Na", "Cl", "He", "P", "B"],
+        "r_max": 4.0,
+        "num_layers": 5,
+        "chemical_embedding_irreps_out": "64x0e",
+        "l_max": 1,
+        "parity": true,
+        "num_features": 64,
+        "nonlinearity_type": "gate",
+        "nonlinearity_scalars": {"e": "silu", "o": "tanh"},
+        "nonlinearity_gates": {"e": "silu", "o": "tanh"},
+        "resnet": false,
+        "num_basis": 8,
+        "BesselBasis_trainable": true,
+        "PolynomialCutoff_p": 6,
+        "invariant_layers": 3,
+        "invariant_neurons": 64,
+        "avg_num_neighbors": 8,
+        "use_sc": true,
+        "compile_model": false
+    }
+}

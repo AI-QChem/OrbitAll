@@ -1,0 +1,87 @@
+{
+    "run_name": "qm9star_125k_homo",
+    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "load_checkpoint": false,
+    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": true,
+    "mae_disp_units": ["eV", "mhartree", "kcal/mol"],
+
+    "possible_elements": [1, 6, 7, 8, 9],
+    "charge_shift": true,
+    "elementwise_shift": true,
+    "normalize_label": true,
+    
+    "data": {
+        "datafiles": [
+          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        ],
+        "train_size": 16000,
+        "val_size": 1000,
+        "test_size": 20000,
+        "batch_size": 100,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
+        ],
+        "geom_unit": "angstrom"
+    },
+    
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.001,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 25,
+            "threshold": 0.0
+        },
+        "ema": {
+            "decay": 0.999
+        },
+        "loss_type": "rmse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-5
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 100000
+            }
+        ]
+    },
+    
+    "model": {
+        "name": "SpookyNet",
+        "num_features": 128,
+        "num_modules": 6,
+        "Zmax": 87
+    }
+}

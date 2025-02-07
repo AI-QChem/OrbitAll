@@ -1,0 +1,148 @@
+import logging
+
+import operator
+from functools import reduce
+import torch
+import torch.distributed as dist
+
+def get_world_size():
+    if not dist.is_available() or not dist.is_initialized():
+        return 1
+    return dist.get_world_size()
+
+def get_rank():
+    if not dist.is_available() or not dist.is_initialized():
+        return 0
+    return dist.get_rank()
+
+def is_main_process():
+    return get_rank() == 0
+
+def save_on_master(*args, **kwargs):
+    if is_main_process():
+        torch.save(*args, **kwargs)
+
+conversion_dict = {
+        "hartree": {
+            "mhartree": 1000.0,
+            "meV": 27211.396641308,
+            "kcal/mol": 627.503,
+            "eV": 27.211396641308
+        },
+        "mhartree": {
+            "meV": 27.211396641308,
+            "kcal/mol": 0.627503,
+            "hartree": 0.001,
+            "eV": 0.027211396641308
+        },
+        "kcal/mol": {
+            "hartree": 1 / 627.503,
+            "mhartree": 1000.0,
+        },
+        "debye": {
+            "mdebye": 1000.0
+        },
+        "elementary_charge*bohr": {
+            "mdebye": 2541.74627628,
+            "debye": 2.54174627628
+        },
+        "hartree/bohr": {
+            "kcal/mol/bohr": 627.503,
+            "mhartree/bohr": 1000.0
+        },
+        "mhartree/bohr": {
+            "kcal/mol/A": 0.001 * 0.529177,
+            "meV/A": 51.422086190832,
+        },
+        "kcal/mol/angstrom": {
+            "kcal/mol/bohr": 0.529177,
+            "hartree/bohr": 0.529177 / 627.503,
+        },
+        "bohr": {
+            "angstrom": 0.529177
+        },
+        "angstrom": {
+            "bohr": 1 / 0.529177
+        },
+    }
+
+def get_unit_conversion(unit_in, unit_out):
+    if unit_in == unit_out:
+        return 1.0
+    
+
+    try:
+        scale = conversion_dict[unit_in][unit_out]
+        return scale
+    except KeyError:
+        print("Unsupported unit: ", unit_in)
+        raise
+   
+class Logger:
+    def __init__(self, name, log_path=None, quiet=False, debug=False):
+        self.quiet = quiet
+        self.debug = debug
+
+        self.logger = logging.getLogger(name)
+        self.logger.setLevel(logging.INFO)
+        formatter = logging.Formatter("%(message)s")
+
+        if not debug:
+            file_handler = logging.FileHandler(log_path)
+            file_handler.setLevel(logging.INFO)
+            file_handler.setFormatter(formatter)
+            self.logger.addHandler(file_handler)
+        else:
+            print("#################################################")
+            print("CURRENTLY IN DEBUG MODE. NO LOGGING WILL BE DONE.")
+            print("#################################################")
+
+    def log(self, *arg):
+        if self.quiet:
+            return
+        
+        res = ""
+        for a in arg:
+            res += str(a) + " "
+
+        if not self.debug:
+            self.logger.info(res)
+        print(res)
+
+    def log_result(
+        self,
+        name,
+        loss,
+        mae,
+        loss_type,
+        in_unit,
+        out_units,
+        f_mae=None,
+        f_in_unit=None,
+        f_out_units=None,
+    ):
+        maes = [mae * get_unit_conversion(in_unit, out_unit) for out_unit in out_units]
+        self.log(
+            "{} Loss ({}): {:.7f}, ".format(name, loss_type, loss),
+            "{} MAE: ".format(name),
+            *("{:.4f} {}, ".format(_mae, _unit) for _mae, _unit in zip(maes, out_units))
+        )
+        if f_mae is not None:
+            f_maes = [
+                f_mae * get_unit_conversion(f_in_unit, f_out_unit)
+                for f_out_unit in f_out_units
+            ]
+            self.log(
+                "{} Force MAE: ".format(name),
+                *(
+                    "{:.4f} {}, ".format(_mae, _unit)
+                    for _mae, _unit in zip(f_maes, f_out_units)
+                )
+            )
+
+
+def count_params(model):
+    c = 0
+    for p in list(model.parameters()):
+        c += reduce(operator.mul, list(p.size() + (2,) if p.is_complex() else p.size()))
+    return c
