@@ -103,7 +103,8 @@ class MolFeature(Data):
     
         
 class MolDataset(Dataset):
-    def __init__(self, config, mode="train", name=None, features=[], load_file=False):
+    def __init__(self, config, mode="train", name=None, features=None, load_file=False):
+        super().__init__()
         self.config = config
         if name is None:
             if "name" in self.config:
@@ -121,12 +122,15 @@ class MolDataset(Dataset):
             self.size = self.config["test_size"]
         else:
             raise ValueError("Invalid mode: {}".format(mode))
-            
+        
         self.label_unit = self.config["label_unit"]
         self.output_unit = self.config["output_unit"]
         self.geom_unit = self.config["geom_unit"]
+        self.features = []
         
-        self.features = features
+        if features is not None:
+            self.features = features
+        
         if load_file:
             self._from_files(self.datafiles)
         
@@ -149,6 +153,7 @@ class MolDataset(Dataset):
     
     def _from_files(self, file_paths):
         for file_path in file_paths:
+            new_feats = []
             if file_path.endswith(".pt"):
                 new_feats = torch.load(file_path)
                 new_feats = [MolFeature.from_dict(feat) for feat in new_feats]
@@ -156,8 +161,7 @@ class MolDataset(Dataset):
                 new_feats = self._from_hdf5(file_path)
             else:
                 raise ValueError("Invalid file extension.")
-        
-            self.features.extend(new_feats)
+            self.features += new_feats
         
         if len(self.features) > self.size:
             np.random.shuffle(self.features)
@@ -187,7 +191,7 @@ class MolDataset(Dataset):
                     label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
                 )
                 new_feats.append(molfeat)
-
+        
         file.close()
         return new_feats
                 
@@ -207,20 +211,20 @@ class MolDataset(Dataset):
             file_path = f"{self.name}.pt"
         torch.save([feat.to_dict() for feat in self.features], file_path)
     
-    def batcher(self, features):
-        name = [f.name for f in features]
-        z = torch.concat([f.z for f in features], dim=0)
-        pos = torch.concat([f.pos for f in features], dim=0)
-        charge = torch.concat([f.charge for f in features], dim=0)
-        spin = torch.concat([f.spin for f in features], dim=0)
-        label = torch.stack([f.label for f in features], dim=0)
-        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(features)]).to(torch.int64)
+    def batcher(self, feats):
+        name = [f.name for f in feats]
+        z = torch.concat([f.z for f in feats], dim=0)
+        pos = torch.concat([f.pos for f in feats], dim=0)
+        charge = torch.concat([f.charge for f in feats], dim=0)
+        spin = torch.concat([f.spin for f in feats], dim=0)
+        label = torch.stack([f.label for f in feats], dim=0)
+        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).to(torch.int64)
         
         edge_index = None
-        if features[0].edge_index is not None:
+        if feats[0].edge_index is not None:
             head = 0
             edge_index = torch.zeros(2, 0, dtype=torch.int64)
-            for f in features:
+            for f in feats:
                 edge_index = torch.cat([edge_index, f.edge_index + head], dim=1)
                 head += len(f.z)
         
@@ -338,14 +342,14 @@ class OrbSpinDataset(MolDataset):
 
         return new_feats
 
-    def batcher(self, features):
+    def batcher(self, feats):
         batched = MolFeature(
-            name=[f.name for f in features],
+            name=[f.name for f in feats],
             # pos=torch.stack([f.pos for f in features], dim=0),
-            charge=torch.concat([f.charge for f in features], dim=0),
-            spin=torch.concat([f.spin for f in features], dim=0),
-            label=torch.stack([f.label for f in features], dim=0),
-            lr_vl=VerletList.batch([f.lr_vl for f in features]),
+            charge=torch.concat([f.charge for f in feats], dim=0),
+            spin=torch.concat([f.spin for f in feats], dim=0),
+            label=torch.stack([f.label for f in feats], dim=0),
+            lr_vl=VerletList.batch([f.lr_vl for f in feats]),
         )
         batched.batched = True
         return batched

@@ -22,7 +22,7 @@
     
     "data": {
         "datafiles": [
-          "/u/bkang1/project_bkang1/OrbSpin-baselines/data/qm9star_subset.hdf5"
+          "./data/qm9star_subset.hdf5"
         ],
         "train_size": 16000,
         "val_size": 1000,

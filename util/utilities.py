@@ -147,7 +147,7 @@ class TrainLogger(Logger):
     ):
         super().__init__(name, log_path=log_path, quiet=quiet, debug=debug)
         self.use_wandb = use_wandb
-        if use_wandb:
+        if use_wandb and not debug:
             import wandb
             self.wandb_run = wandb.init(
                 project=project_name,
@@ -182,7 +182,7 @@ class TrainLogger(Logger):
                 for _mae, _unit in zip(maes, self.out_units)
             ])
         self.log(log_str)
-        if self.use_wandb:
+        if self.use_wandb and not self.debug and is_main_process():
             self.wandb_run.log({
                 "epoch": self.epoch,
                 "{} Loss ({})".format(name, self.loss_type): loss,
