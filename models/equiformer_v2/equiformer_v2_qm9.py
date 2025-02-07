@@ -4,6 +4,7 @@ import math
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from pyexpat.model import XML_CQUANT_OPT
 
 from ocpmodels.common.registry import registry
@@ -44,6 +45,8 @@ from .transformer_block import (
     TransBlockV2, 
 )
 from .input_block import EdgeDegreeEmbedding
+
+from Geom3D.models.Spookynet_utils.electronic_embedding import ElectronicEmbedding
 
 _RESCALE = True
 _USE_BIAS = True
@@ -150,7 +153,8 @@ class EquiformerV2_QM9(BaseModel):
         drop_path_rate=0.0, 
         proj_drop=0.0, 
 
-        weight_init='normal'
+        weight_init='normal',
+        num_residual_electron=1,
     ):
         super().__init__()
 
@@ -212,6 +216,20 @@ class EquiformerV2_QM9(BaseModel):
         
         # Weights for message initialization
         self.sphere_embedding = nn.Embedding(self.max_num_elements, self.sphere_channels_all)
+
+        # Spin and Charge embedding
+        self.charge_embedding = ElectronicEmbedding(
+            self.sphere_channels_all,
+            num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            self.sphere_channels_all,
+            num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
         
         # Initialize the function used to measure the distances between atoms
         assert self.distance_function in [
@@ -354,14 +372,15 @@ class EquiformerV2_QM9(BaseModel):
 
 
     @conditional_grad(torch.enable_grad())
-    def forward(self, data):
-        # self.batch_size = len(data.natoms)
-        self.batch_size = len(data.name)
+    def forward(self, data, Q=None, S=None):
+        self.batch_size = len(data.natoms)
+        # self.batch_size = len(data.name)
         self.dtype = data.pos.dtype
         self.device = data.pos.device
 
         # atomic_numbers = data.atomic_numbers.long()
-        atomic_numbers = data.z.long()
+        # atomic_numbers = data.z.long()
+        atomic_numbers = data.x.long()
         num_atoms = len(atomic_numbers)
         pos = data.pos
 
@@ -405,12 +424,19 @@ class EquiformerV2_QM9(BaseModel):
         offset = 0
         # Initialize the l = 0, m = 0 coefficients for each resolution
         for i in range(self.num_resolutions):
+            h = self.sphere_embedding(atomic_numbers)
+            if Q is not None and S is not None:
+                num_batch = data.batch.max().item() + 1
+                if num_batch > 1:
+                    electronic_mask = F.one_hot(data.batch).to(dtype=h.dtype, device=h.device).transpose(-1, -2)
+                q = self.charge_embedding(h, Q, num_batch, data.batch, electronic_mask)
+                s = self.spin_embedding(h, S, num_batch, data.batch, electronic_mask)
+                h = h + q + s
+
             if self.num_resolutions == 1:
-                x.embedding[:, offset_res, :] = self.sphere_embedding(atomic_numbers)
+                x.embedding[:, offset_res, :] = h
             else:
-                x.embedding[:, offset_res, :] = self.sphere_embedding(
-                    atomic_numbers
-                    )[:, offset : offset + self.sphere_channels]
+                x.embedding[:, offset_res, :] = h[:, offset : offset + self.sphere_channels]
             offset = offset + self.sphere_channels
             offset_res = offset_res + int((self.lmax_list[i] + 1) ** 2)
 
@@ -451,7 +477,7 @@ class EquiformerV2_QM9(BaseModel):
         ###############################################################
         node_energy = self.energy_block(x) 
         node_energy = node_energy.embedding.narrow(1, 0, 1)
-        energy = torch.zeros(len(data.name), device=node_energy.device, dtype=node_energy.dtype)
+        energy = torch.zeros(self.batch_size, device=node_energy.device, dtype=node_energy.dtype)
         energy.index_add_(0, data.batch, node_energy.view(-1))
         energy = energy / _AVG_NUM_NODES
 

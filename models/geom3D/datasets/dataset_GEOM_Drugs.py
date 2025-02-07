@@ -196,9 +196,9 @@ class MoleculeDatasetGEOMDrugsTest(InMemoryDataset):
         #     valid_count += 1
         
         #     data, atom_count = mol_to_graph_data_obj_simple_3D(mol, pure_atomic_num=False)
-        #     position_center = data.positions.mean(dim=0)
+        #     position_center = data.pos.mean(dim=0)
         #     print(position_center)
-        #     data.positions -= position_center
+        #     data.pos -= position_center
         #     packed_data_dict[smiles].append(data)
         # print("invalid conformer: {}\nvalid conformer: {}".format(invalid_count, valid_count))
         # print("len of conformer: {}".format(len(data_list)))
@@ -210,7 +210,7 @@ class MoleculeDatasetGEOMDrugsTest(InMemoryDataset):
         #     del neo_data.positions
         #     positions_list = []
         #     for data in data_list_each_mol:
-        #         positions_list.append(data.positions)
+        #         positions_list.append(data.pos)
         #     positions_list = torch.cat(positions_list, 0)
 
         #     neo_data.positions_ref = positions_list  # (ref * N, 3)
@@ -234,8 +234,8 @@ class MoleculeDatasetGEOMDrugsTest(InMemoryDataset):
             valid_count += 1
         
             data, atom_count = mol_to_graph_data_obj_simple_3D(mol, pure_atomic_num=False)
-            position_center = data.positions.mean(dim=0)
-            data.positions -= position_center
+            position_center = data.pos.mean(dim=0)
+            data.pos -= position_center
             data_list.append(data)
             data_smiles_list.append(smiles)
             data_rdmol_list.append(mol)

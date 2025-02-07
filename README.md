@@ -1,5 +1,6 @@
 # OrbSpin-baselines
 
+<<<<<<< HEAD
 
 
 # Models Available
@@ -21,3 +22,10 @@ Add instructions to clone torch-gauge, and change the typo, change
 ### Others
 
 Also install `ema-pytorch`
+=======
+## Environment Setup
+Run setup_env.sh to install the necessary packages.
+```bash
+bash setup_env.sh
+```
+>>>>>>> origin/main

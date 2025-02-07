@@ -126,7 +126,7 @@ class Molecule3DDataset(InMemoryDataset):
         data.edge_index = edge_idx
         data.edge_attr = edge_attr
         data.x = data.x[idx_nondrop]
-        data.positions = data.positions[idx_nondrop]
+        data.pos = data.pos[idx_nondrop]
         data.__num_nodes__ = data.x.size()[0]
         
         if "radius_edge_index" in data:
@@ -162,8 +162,8 @@ class Molecule3DDataset(InMemoryDataset):
             data = self.subgraph(data)
 
         if self.remove_center:
-            center = data.positions.mean(dim=0)
-            data.positions -= center
+            center = data.pos.mean(dim=0)
+            data.pos -= center
 
         return data
     
