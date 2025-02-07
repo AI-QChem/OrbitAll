@@ -29,7 +29,7 @@ def setup_args():
     if args.config_file is None:
         config = json.load(open(args.config_file, "r"))
         for k, v in config.items():
-            if not hasattr(args, k):
+            if not hasattr(args, k) or getattr(args, k) is None:
                 setattr(args, k, v)
     
     if args.save_dir is None:
