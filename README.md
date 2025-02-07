@@ -7,13 +7,26 @@
 conda env create -f OrbSpin-Baselines.yml
 ```
 
-Installing the torch-geometric dependencies can be slow (tens of minutes).
+### Install CUDA
+According to https://torchmd-net.readthedocs.io/en/latest/installation.html#install-from-source. Run the following command to verify your CUDA version:
 
-If you have issues with torch_scatter requiring torch, you can try the following:
 ```bash
-conda activate OrbSpin-Baselines
-pip install torch==2.5.1
-conda env update -f OrbSpin-Baselines.yml
+python -c "import torch; print(torch.version.cuda)"
+```
+
+- If the output is >= 12, run the following command:
+```bash
+conda install -c conda-forge cuda-nvcc cuda-libraries-dev cuda-version gxx "pytorch=*=*cuda*"
+```
+- If the output is < 12, run the following command:
+```bash
+conda install -c nvidia "cuda-nvcc<12" "cuda-libraries-dev<12" "cuda-version<12" "gxx<12" "pytorch=*=*cuda*"
+```
+
+### Install Torch Scatter, Sparse, and Cluster:
+
+```bash
+pip install torch-scatter torch-sparse torch-cluster
 ```
 
 ### Install models:
