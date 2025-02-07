@@ -62,7 +62,7 @@ def main():
     
     model = get_model(args)
     logger.log("Model Parameters:", count_params(model))
-    trainer = MolTrainer(model, args)
+    trainer = MolTrainer(model, args, logger=logger)
     
     """ Load Datset """
     # 3. Load dataset
