@@ -14,10 +14,14 @@ def setup_args():
     parser.add_argument("--use-wandb", type=bool, default=True)
     parser.add_argument("--show-tqdm", type=bool, default=False)
     
+    parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--distributed", type=bool, default=False)
     parser.add_argument("--forces", type=bool, default=False)
     parser.add_argument("--openshell", type=bool, default=True)
     parser.add_argument("--debug", type=bool, default=True)
+    parser.add_argument("--charge-shift", type=bool, default=False)
+    parser.add_argument("--elementwise-shift", type=bool, default=False)
+    parser.add_argument("--normalize-label", type=bool, default=False)
     
     # data
     parser.add_argument("--train-size", type=int, default=None)
