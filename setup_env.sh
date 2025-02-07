@@ -9,29 +9,50 @@ CYAN='\033[1;36m' # Light blue
 NC='\033[0m' # No color
 
 # Define environment name
-ENV_NAME="OrbSpin-Baselines-COMPAT"
+ENV_NAME="Test"
 
-echo -e "\n${CYAN}Step 1: Creating conda environment: $ENV_NAME${NC}\n"
+echo -e "${CYAN}\nStep 1: Creating conda environment: $ENV_NAME${NC}"
 conda create -n $ENV_NAME python=3.11 -y
 
-echo -e "\n${CYAN}Step 2: Activating environment: $ENV_NAME${NC}\n"
+echo -e "${CYAN}\nStep 2: Activating environment: $ENV_NAME${NC}"
 source activate $ENV_NAME || conda activate $ENV_NAME
 
-echo -e "\n${CYAN}Step 3: Updating CUDA...${NC}\n"
-conda install -c nvidia cuda-toolkit -y
+echo -e "${CYAN}\nStep 3: Detecting system CUDA version...${NC}"
 
-echo -e "\n${CYAN}Step 4: Installing PyTorch...${NC}\n"
-conda install pytorch pytorch-cuda -c pytorch -c nvidia -y
+# Detect CUDA version from nvcc if available
+if command -v nvcc &> /dev/null; then
+    CUDA_VERSION=$(nvcc --version | grep "release" | awk '{print $5}' | cut -d',' -f1)
+    echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION${NC}"
+else
+    echo -e "${RED}CUDA is not installed or not in PATH. Exiting...${NC}"
+    exit 1
+fi
 
-echo -e "\n${CYAN}Step 5: Installing PyTorch Geometric...${NC}\n"
+CUDA_VERSION_FORMATTED="cu$(echo $CUDA_VERSION | tr -d '.')"
+echo -e "\n===================================="
+echo -e "Using CUDA version: ${CYAN}$CUDA_VERSION_FORMATTED${NC} for PyTorch installation"
+echo -e "===================================="
+
+echo -e "${CYAN}\nStep 4: Installing PyTorch...${NC}"
+
+if conda install pytorch torchvision torchaudio pytorch-cuda=$CUDA_VERSION -c pytorch -c nvidia -y; then
+    echo -e "${GREEN}PyTorch installed via Conda!${NC}"
+elif pip install torch torchvision torchaudio --index-url "https://download.pytorch.org/whl/${CUDA_VERSION_FORMATTED}"; then
+    echo -e "${GREEN}PyTorch installed via Pip!${NC}"
+else
+    echo -e "${RED}\nBoth Conda and Pip installation failed. Trying a generic Conda installation...${NC}"
+    conda install pytorch torchvision torchaudio pytorch-cuda -c pytorch -c nvidia -y
+fi
+
+echo -e "${CYAN}\nStep 5: Installing PyTorch Geometric...${NC}"
 pip install torch-geometric
 
-echo -e "\n${CYAN}Step 6: Detecting PyTorch & CUDA versions...${NC}\n"
+echo -e "${CYAN}\nStep 6: Detecting PyTorch & CUDA versions...${NC}"
 TORCH_VERSION=$(python -c "import torch; print(torch.__version__.split('+')[0])")
 CUDA_VERSION=$(python -c "import torch; print(torch.version.cuda)")
 
 if [[ "$CUDA_VERSION" == "None" ]]; then
-    echo -e "\n${RED}CUDA is not detected! Exiting...${NC}\n"
+    echo -e "${RED}\nCUDA is not detected! Exiting...${NC}"
     exit 1
 fi
 
@@ -40,11 +61,9 @@ CUDA_VERSION="cu$(echo $CUDA_VERSION | tr -d '.')"
 echo -e "\n===================================="
 echo -e "Detected PyTorch version: ${CYAN}$TORCH_VERSION${NC}"
 echo -e "Detected CUDA version: ${CYAN}$CUDA_VERSION${NC}"
-echo -e "====================================\n"
+echo -e "===================================="
 
-# read -p "Press ENTER to proceed with installation or Ctrl+C to abort..."
-
-echo -e "\n${CYAN}Step 7: Installing PyTorch Geometric dependencies...${NC}\n"
+echo -e "${CYAN}\nStep 7: Installing PyTorch Geometric dependencies...${NC}"
 pip install torch-scatter -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
 pip install torch-sparse -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
 pip install torch-cluster -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
@@ -61,9 +80,9 @@ except ImportError as e:
     print('${RED}Error importing PyTorch Geometric dependencies:${NC}', e)
     exit(1)
 "
-echo -e "====================================\n"
+echo -e "===================================="
 
-echo -e "\n${CYAN}Step 8: Installing additional dependencies...${NC}\n"
+echo -e "${CYAN}\nStep 8: Installing additional dependencies...${NC}"
 
 # Core Scientific Computing
 pip install numpy scipy pandas scikit-learn h5py
@@ -98,7 +117,7 @@ pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jup
 # Miscellaneous Dependencies
 pip install tqdm pydantic pydantic-core pyparsing requests urllib3
 
-echo -e "\n${CYAN}Step 9: Installing the models...${NC}\n"
+echo -e "${CYAN}\nStep 9: Installing the models...${NC}"
 cd models/Geom3D-priv
 pip install -e .
 cd ../equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
@@ -109,5 +128,18 @@ cd ../torchmd-net
 pip install -e .
 cd ../..
 
+echo -e "\n===================================="
+echo -e "${CYAN}Verifying installation of models...${NC}"
+python -c "
+try:
+    import Geom3D
+    import nets
+    import torchmdnet
+    print('${GREEN}All models installed successfully.${NC}')
+except ImportError as e:
+    print('${RED}Error importing models:${NC}', e)
+    exit(1)
+"
+echo -e "===================================="
 
-echo -e "\n${GREEN}Installation complete!${NC}\n"
+echo -e "${GREEN}\nInstallation complete!${NC}"
