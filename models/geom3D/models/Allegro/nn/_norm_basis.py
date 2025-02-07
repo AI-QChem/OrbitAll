@@ -1,6 +1,6 @@
 import torch
 
-from Geom3D.models.NequIP.nn.radial_basis import BesselBasis
+from ...NequIP.nn.radial_basis import BesselBasis
 
 
 class NormalizedBasis(torch.nn.Module):

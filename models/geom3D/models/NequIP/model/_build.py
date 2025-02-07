@@ -1,10 +1,10 @@
 import inspect
 from typing import Optional
 
-# from Geom3D.models.NequIP.data import AtomicDataset
-from Geom3D.models.NequIP.data.transforms import TypeMapper
-from Geom3D.models.NequIP.nn import GraphModuleMixin
-from Geom3D.models.NequIP.utils import load_callable, instantiate
+# from ..data import AtomicDataset
+from ..data.transforms import TypeMapper
+from ..nn import GraphModuleMixin
+from ..utils import load_callable, instantiate
 
 
 def model_from_config(

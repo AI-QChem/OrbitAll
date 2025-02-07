@@ -12,7 +12,7 @@ import torch
 import torch.nn as nn
 
 from .multihead_attention import MultiheadAttention
-from Geom3D.models.TransformerM.modules import FairseqDropout, LayerNorm, quant_noise, utils
+from ...TransformerM.modules import FairseqDropout, LayerNorm, quant_noise, utils
 
 
 class GraphormerGraphEncoderLayer(nn.Module):
