@@ -73,7 +73,7 @@ def main():
         val_datasets = [
             val_dataset.get_subset(
                 lambda x: x.spin == subset["spin"] and x.charge == subset["charge"],
-                name=f"val_{subset["name"]}"
+                name="val_" + subset["name"]
             ) for subset in args.data["subsets"]
         ]
         val_datasets = [dset for dset in val_datasets if len(dset) > 0]
