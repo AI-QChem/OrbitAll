@@ -5,7 +5,6 @@ from sklearn.linear_model import LinearRegression
 
 from .utilities import (
     save_on_master,
-    Normalizer,
     TrainLogger,
     get_unit_conversion
 )
@@ -63,7 +62,6 @@ class MolTrainer:
             self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
             self.epoch = checkpoint["epoch"]
             self.training_time = checkpoint["training_time"]
-            self.normalizer = checkpoint["normalizer"]
             
         if args.load_pretrained:
             assert args.pretrained_dir is not None, "pretrained_dir is not set."
@@ -75,7 +73,6 @@ class MolTrainer:
             self.ema_model = EMA(self.model, beta=self.config.optim["ema"]["decay"])
         
         self.distributed = False
-        self.normalizer = None
         self.stop_training = False
         
         self.max_gradient_norm = None
@@ -103,7 +100,9 @@ class MolTrainer:
         self.test_loaders = []
 
         self.device = device
-    
+        if not os.path.exists(self.config.save_dir):
+            os.makedirs(self.config.save_dir)
+            
     def to(self, device):
         self.model = self.model.to(device)
         self.device = device
@@ -143,10 +142,7 @@ class MolTrainer:
             
             batch = batch.to(self.device)
             pred = self.model(batch)
-            if self.normalizer is not None:
-                pred = self.normalizer.inverse_transform(pred)
             y = batch.get_label()
-            
             loss = self.loss_fn(y, pred)
             loss.backward()
             if self.max_gradient_norm is not None:
@@ -196,8 +192,6 @@ class MolTrainer:
             batch = batch.to(self.device)
             with torch.no_grad():
                 pred = self.model(batch)
-                if self.normalizer is not None:
-                    pred = self.normalizer.inverse_transform(pred)
                 y = batch.get_label()
                 loss = self.loss_fn(y, pred)
                 mae = self.mae_fn(y, pred)
@@ -264,27 +258,36 @@ class MolTrainer:
             X_n_els = X
             y = y
         
-        shifts = { "unit": self.config.output_unit }
+        shifts = {"unit": self.config.data["output_unit"]}
         
         if self.config.elementwise_shift:
             elementwise_linear = LinearRegression(fit_intercept=False)
             elementwise_linear.fit(X_n_els, y)
-            shifts["elementwise_shift"] = torch.tensor(elementwise_linear.coef_, dtype=torch.float32)
+            shifts["elementwise_shift"] = {
+                "shifts": torch.tensor(elementwise_linear.coef_, dtype=torch.float32),
+                "elements": possible_elements,
+                "reduction": "sum" # TODO: add other reductions
+            }
             y -= elementwise_linear.predict(X_n_els)
         
+        y = torch.from_numpy(y)
         if self.config.charge_shift:
-            max_q = np.max(X_charges)
+            X_charges = torch.from_numpy(X_charges).int().squeeze()
+            max_q = torch.max(X_charges.abs()).item()
             charge_shifts = torch.zeros(2 * max_q + 1)
             for q in range(-max_q, max_q + 1):
                 mask = X_charges == q
                 if mask.any():
-                    charge_shifts[q] = torch.mean(y[mask])
-            shifts["charge_shift"] = charge_shifts
-            y -= charge_shifts[X_charges]
+                    charge_shifts[q + max_q] = torch.mean(y[mask])
+            shifts["charge_shift"] = {
+                "shifts": charge_shifts,
+                "max_charge": max_q
+            }
+            y -= charge_shifts[X_charges + max_q]
         
         if self.config.normalize_label:
-            mean = np.mean(y)
-            std = np.std(y)
+            mean = torch.mean(y)
+            std = torch.std(y)
             shifts["normalizer"] = {
                 "post_shift_mean": mean,
                 "post_shift_std": std
@@ -302,15 +305,14 @@ class MolTrainer:
         
         for i in range(n_mols):
             mol_feat = dataset[i]
-            atomic_numbers = mol_feat.atomic_numbers
             label = mol_feat.get_label().item()
             labels.append(label)
             n_els = []
             for el in p_els:
-                n_el = np.sum(atomic_numbers == el)
+                n_el = np.sum(mol_feat.atomic_numbers.numpy() == el)
                 n_els.append(n_el)
             if charge_shift:
-                charges.append(mol_feat.charge)
+                charges.append(mol_feat.charge.numpy())
             mol_n_els.append(n_els)
         
         if charge_shift:
@@ -322,19 +324,29 @@ class MolTrainer:
         if path is None:
             path = os.path.join(self.config.save_dir, "shifts.pth")
         shifts = torch.load(path)
-        scale = get_unit_conversion(shifts["unit"], self.config.output_unit)
+        scale = get_unit_conversion(shifts["unit"], self.config.data["output_unit"])
         if "normalizer" in shifts:
-            self.normalizer = Normalizer(
-                shifts["normalizer"]["post_shift_mean"] * scale,
-                shifts["normalizer"]["post_shift_std"] * scale
-            )
+            if "normalize_label" in self.config and self.config.normalize_label:
+                self.model.load_normalizer(
+                    shifts["normalizer"]["post_shift_mean"] * scale,
+                    shifts["normalizer"]["post_shift_std"] * scale
+                )
         if "elementwise_shift" in shifts and self.config.elementwise_shift:
-            self.model.load_elementwise_shift(shifts["elementwise_shift"] * scale)
+            self.model.load_elementwise_shift(
+                shifts["elementwise_shift"]["elements"],
+                shifts["elementwise_shift"]["shifts"] * scale,
+                reduction=shifts["elementwise_shift"]["reduction"]
+            )
         if "charge_shift" in shifts and self.config.charge_shift:
-            self.model.load_charge_shift(shifts["charge_shift"] * scale)
+            self.model.load_charge_shift(
+                shifts["charge_shift"]["max_charge"],
+                shifts["charge_shift"]["shifts"] * scale
+            )
     
     def step(self, step):
         """
+        Updates all relevant counters.
+        
         Triggers scheduler step when the count matches step_scheduler_every,
         and/or triggers validation when the count matches val_every,
         and/or triggers stopping when the count matches stopping_conditions.
@@ -405,7 +417,6 @@ class MolTrainer:
             "scheduler_state_dict": self.scheduler.state_dict(),
             "training_time": self.training_time,
             "n_params": self.n_params,
-            "normalizer": self.normalizer,
         }
         if not os.path.exists(save_dir):
             os.makedirs(save_dir)
