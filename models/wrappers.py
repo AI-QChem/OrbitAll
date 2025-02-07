@@ -10,7 +10,8 @@ class ModelWrapper(nn.Module):
         super(ModelWrapper, self).__init__()
         self.elementwise_shift = None
         self.charge_shift = None
-
+        self.normalizer = None
+        
     def forward(self, batch):
         pred = self._forward_batch_to_model(batch)
         if self.normalizer is not None:
