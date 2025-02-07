@@ -46,7 +46,7 @@ class DatasetCOLLRadius(InMemoryDataset):
         data_list = []
         for i in tqdm(range(len(self.preprcessed_dataset))):
             data = self.preprcessed_dataset.get(i)
-            radius_edge_index = radius_graph(data.positions, r=self.radius, loop=False)
+            radius_edge_index = radius_graph(data.pos, r=self.radius, loop=False)
             data.radius_edge_index = radius_edge_index
             data_list.append(data)
 

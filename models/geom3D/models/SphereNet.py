@@ -4,6 +4,7 @@ from math import sqrt
 import torch
 from torch import nn
 from torch.nn import Embedding, Linear
+import torch.nn.functional as F
 from torch_geometric.nn import radius_graph
 from torch_geometric.nn.resolver import swish
 from torch_geometric.nn.inits import glorot_orthogonal
@@ -12,6 +13,7 @@ from torch_sparse import SparseTensor
 
 from .DimeNet import ResidualLayer
 from .SphereNet_utils import angle_emb, dist_emb, torsion_emb
+from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -37,10 +39,23 @@ class emb(torch.nn.Module):
 
 
 class init(torch.nn.Module):
-    def __init__(self, num_radial, hidden_channels, act=swish):
+    def __init__(self, num_radial, hidden_channels, act=swish, num_residual_electron=1):
         super(init, self).__init__()
         self.act = act
         self.emb = Embedding(95, hidden_channels)
+        # Spin and Charge embedding
+        self.charge_embedding = ElectronicEmbedding(
+            hidden_channels,
+            num_residual_electron,
+            activation="swish",
+            is_charge=True,
+        )
+        self.spin_embedding = ElectronicEmbedding(
+            hidden_channels,
+            num_residual_electron,
+            activation="swish",
+            is_charge=False,
+        )
         self.lin_rbf_0 = Linear(num_radial, hidden_channels)
         self.lin = Linear(3 * hidden_channels, hidden_channels)
         self.lin_rbf_1 = nn.Linear(num_radial, hidden_channels, bias=False)
@@ -48,13 +63,23 @@ class init(torch.nn.Module):
 
     def reset_parameters(self):
         self.emb.weight.data.uniform_(-sqrt(3), sqrt(3))
+        self.charge_embedding.reset_parameters()
+        self.spin_embedding.reset_parameters()
         self.lin_rbf_0.reset_parameters()
         self.lin.reset_parameters()
         glorot_orthogonal(self.lin_rbf_1.weight, scale=2.0)
 
-    def forward(self, x, emb, i, j):
+    def forward(self, x, emb, i, j, Q=None, S=None, batch=None):
         rbf, _, _ = emb
         x = self.emb(x)
+        # Charge and Spin Embedding
+        if Q is not None and S is not None:
+            num_batch = batch.max().item() + 1
+            if num_batch > 1:
+                electronic_mask = F.one_hot(batch).to(dtype=x.dtype, device=x.device).transpose(-1, -2)
+            q = self.charge_embedding(x, Q, num_batch, batch, electronic_mask)
+            s = self.spin_embedding(x, S, num_batch, batch, electronic_mask)
+            x = x + q + s
         rbf0 = self.act(self.lin_rbf_0(rbf))
         e1 = self.act(self.lin(torch.cat([x[i], x[j], rbf0], dim=-1)))
         e2 = self.lin_rbf_1(rbf) * e1
@@ -403,7 +428,7 @@ class SphereNet(torch.nn.Module):
         else:
             return dist, angle, i, j, idx_kj, idx_ji
 
-    def forward(self, z, pos, batch):
+    def forward(self, z, pos, batch, Q=None, S=None):
         if self.energy_and_force:
             pos.requires_grad_()
         edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
@@ -415,7 +440,7 @@ class SphereNet(torch.nn.Module):
         emb = self.emb(dist, angle, torsion, idx_kj)
 
         # Initialize edge, node, graph features
-        e = self.init_e(z, emb, i, j)
+        e = self.init_e(z, emb, i, j, Q, S, batch)
         v = self.init_v(e, i)
         u = self.init_u(
             torch.zeros_like(scatter(v, batch, dim=0)), v, batch

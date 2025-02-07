@@ -161,7 +161,7 @@ def mol_to_graph_data_obj_simple_3D(mol, pure_atomic_num=False):
 
     data = Data(
         x=x,
-        positions=positions,
+        pos=positions,
         edge_index=edge_index,
         edge_attr=edge_attr,
     )

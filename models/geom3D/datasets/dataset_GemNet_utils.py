@@ -12,7 +12,7 @@ def get_id_data_single(data, cutoff, int_cutoff, index_keys, triplets_only):
     adj_matrices = []
     adj_matrices_int = []
 
-    R = data.positions
+    R = data.pos
 
     D_ij = np.linalg.norm(R[:, None, :] - R[None, :, :], axis=-1)
     adj_mat = sp.csr_matrix(D_ij <= cutoff)
@@ -135,7 +135,7 @@ def get_id_data_list(data_list, cutoff, int_cutoff, index_keys, triplets_only):
     adj_matrices_int = []
     for data in data_list:
         N = len(data.x)  
-        R = data.positions
+        R = data.pos
 
         D_ij = np.linalg.norm(R[:, None, :] - R[None, :, :], axis=-1)
         # get adjacency matrix for embeddings
@@ -259,7 +259,7 @@ def get_id_data_list_for_material(data_list, index_keys):
     adj_matrices_int = []
     for data in data_list:
         N = len(data.x)
-        R = data.positions
+        R = data.pos
         edge_index = data.edge_index.numpy()
         M = len(edge_index[0])
 
