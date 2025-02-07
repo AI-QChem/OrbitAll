@@ -182,4 +182,5 @@ def main():
     #         mae=test_mae_total / test_size,
     #     )
     
-    
+if __name__ == "__main__":
+    main()
