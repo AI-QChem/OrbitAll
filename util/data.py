@@ -103,7 +103,7 @@ class MolFeature(Data):
     
         
 class MolDataset(Dataset):
-    def __init__(self, config, mode="train", name=None, load_file=False):
+    def __init__(self, config, mode="train", name=None, features=[], load_file=False):
         self.config = config
         if name is None:
             if "name" in self.config:
@@ -126,7 +126,7 @@ class MolDataset(Dataset):
         self.output_unit = self.config["output_unit"]
         self.geom_unit = self.config["geom_unit"]
         
-        self.features = []
+        self.features = features
         if load_file:
             self._from_files(self.datafiles)
         
