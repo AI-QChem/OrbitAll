@@ -1,8 +1,8 @@
 {
-    "run_name": "qm9star_125k_homo",
-    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "run_name": "schnet_qm9star_test",
+    "save_dir": "./train_results/qm9star/schnet_qm9star_test",
     "load_checkpoint": false,
-    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "checkpoint_dir": "./train_results/qm9star/schnet_qm9star_test/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
@@ -22,7 +22,7 @@
     
     "data": {
         "datafiles": [
-          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+          "/u/bkang1/project_bkang1/OrbSpin-baselines/data/qm9star_subset.hdf5"
         ],
         "train_size": 16000,
         "val_size": 1000,

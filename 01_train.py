@@ -15,7 +15,6 @@ from util.utilities import (
     get_world_size,
     get_rank,
     is_main_process,
-    Normalizer,
 )
 
 from util.trainer import MolTrainer
@@ -68,8 +67,8 @@ def main():
     """ Load Datset """
     # 3. Load dataset
     
-    train_dataset = MolDataset(args.data, mode="train")
-    val_dataset = MolDataset(args.data, mode="val")
+    train_dataset = MolDataset(args.data, mode="train", name="train", load_file=True)
+    val_dataset = MolDataset(args.data, mode="val", name="val", load_file=True)
     if "subsets" in args.data:
         val_datasets = [
             val_dataset.get_subset(
@@ -77,6 +76,7 @@ def main():
                 name=f"val_{subset["name"]}"
             ) for subset in args.data["subsets"]
         ]
+        val_datasets = [dset for dset in val_datasets if len(dset) > 0]
     else:
         val_datasets = [val_dataset]
     
