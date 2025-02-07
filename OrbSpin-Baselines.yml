@@ -34,6 +34,7 @@ dependencies:
       - lie-learn
       - opt-einsum-fx
       - transformers
+      - atom3d
 
   # Multiprocessing & performance tuning
   - cython
