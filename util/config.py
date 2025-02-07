@@ -26,10 +26,10 @@ def setup_args():
     
     args = parser.parse_args()
     
-    if args.config_file is None:
+    if args.config_file is not None:
         config = json.load(open(args.config_file, "r"))
         for k, v in config.items():
-            if not hasattr(args, k) or getattr(args, k) is None:
+            if (hasattr(args, k) and getattr(args, k) is None) or (not hasattr(args, k)):
                 setattr(args, k, v)
     
     if args.save_dir is None:

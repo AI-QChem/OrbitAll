@@ -5,13 +5,13 @@ import logging
 from e3nn import o3
 from e3nn.nn import Gate, NormActivation
 
-from Geom3D.models.NequIP.data import AtomicDataDict
-from Geom3D.models.NequIP.nn import (
+from ..data import AtomicDataDict
+from ..nn import (
     GraphModuleMixin,
     InteractionBlock,
 )
-from Geom3D.models.NequIP.nn.nonlinearities import ShiftedSoftPlus
-from Geom3D.models.NequIP.utils.tp_utils import tp_path_exists
+from ..nn.nonlinearities import ShiftedSoftPlus
+from ..utils.tp_utils import tp_path_exists
 
 
 acts = {

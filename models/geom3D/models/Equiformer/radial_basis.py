@@ -4,7 +4,7 @@ import math
 import numpy as np
 import torch
 from scipy.special import binom
-from Geom3D.models.SchNet import GaussianSmearing
+from ..SchNet import GaussianSmearing
 
 
 class PolynomialEnvelope(torch.nn.Module):

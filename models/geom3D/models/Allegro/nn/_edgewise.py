@@ -2,10 +2,10 @@ from typing import Optional
 import math
 
 import torch
-from Geom3D.models.NequIP.utils import scatter
+from ...NequIP.utils import scatter
 
-from Geom3D.models.NequIP.data import AtomicDataDict
-from Geom3D.models.NequIP.nn import GraphModuleMixin
+from ...NequIP.data import AtomicDataDict
+from ...NequIP.nn import GraphModuleMixin
 
 from .. import _keys
 

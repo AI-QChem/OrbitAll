@@ -3,14 +3,14 @@ from typing import Optional, Dict, Callable
 
 import torch
 
-from Geom3D.models.NequIP.utils import scatter
+from ..utils import scatter
 
 from e3nn import o3
 from e3nn.nn import FullyConnectedNet
 from e3nn.o3 import TensorProduct, Linear, FullyConnectedTensorProduct
 
-from Geom3D.models.NequIP.data import AtomicDataDict
-from Geom3D.models.NequIP.nn.nonlinearities import ShiftedSoftPlus
+from ..data import AtomicDataDict
+from ..nn.nonlinearities import ShiftedSoftPlus
 from ._graph_mixin import GraphModuleMixin
 
 

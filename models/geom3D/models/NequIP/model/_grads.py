@@ -1,7 +1,7 @@
-from Geom3D.models.NequIP.nn import GraphModuleMixin, GradientOutput
-from Geom3D.models.NequIP.nn import PartialForceOutput as PartialForceOutputModule
-from Geom3D.models.NequIP.nn import StressOutput as StressOutputModule
-from Geom3D.models.NequIP.data import AtomicDataDict
+from ..nn import GraphModuleMixin, GradientOutput
+from ..nn import PartialForceOutput as PartialForceOutputModule
+from ..nn import StressOutput as StressOutputModule
+from ..data import AtomicDataDict
 
 
 def ForceOutput(model: GraphModuleMixin) -> GradientOutput:

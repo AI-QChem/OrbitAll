@@ -6,9 +6,9 @@ import torch.nn.functional as F
 
 from e3nn.o3 import Linear
 
-from Geom3D.models.NequIP.data import AtomicDataDict
-from Geom3D.models.NequIP.data.transforms import TypeMapper
-from Geom3D.models.NequIP.utils import scatter
+from ..data import AtomicDataDict
+from ..data.transforms import TypeMapper
+from ..utils import scatter
 from ._graph_mixin import GraphModuleMixin
 
 from ...Spookynet_utils.electronic_embedding import ElectronicEmbedding

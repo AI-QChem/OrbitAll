@@ -9,9 +9,9 @@ from e3nn.util.jit import compile_mode
 from e3nn.util.codegen import CodeGenMixin
 from e3nn.math import normalize2mom
 
-from Geom3D.models.NequIP.data import AtomicDataDict
-from Geom3D.models.NequIP.nn import GraphModuleMixin
-from Geom3D.models.NequIP.nn.nonlinearities import ShiftedSoftPlus
+from ...NequIP.data import AtomicDataDict
+from ...NequIP.nn import GraphModuleMixin
+from ...NequIP.nn.nonlinearities import ShiftedSoftPlus
 
 
 @compile_mode("script")

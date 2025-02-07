@@ -4,7 +4,7 @@ import torch
 import torch.nn as nn
 
 from .multihead_attention import MultiheadAttention
-from Geom3D.models.TransformerM.modules import DropPath, FairseqDropout, LayerNorm, quant_noise, utils
+from ..modules import DropPath, FairseqDropout, LayerNorm, quant_noise, utils
 
 
 class TransformerMEncoderLayer(nn.Module):
