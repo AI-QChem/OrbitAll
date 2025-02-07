@@ -109,9 +109,13 @@ class Logger:
             file_handler.setFormatter(formatter)
             self.logger.addHandler(file_handler)
         else:
-            print("#################################################")
-            print("CURRENTLY IN DEBUG MODE. NO LOGGING WILL BE DONE.")
-            print("#################################################")
+            print("###############################################################")
+            print("###############################################################")
+            print("###                                                         ###")
+            print("###    CURRENTLY IN DEBUG MODE. NO LOGGING WILL BE DONE.    ###")
+            print("###                                                         ###")
+            print("###############################################################")
+            print("###############################################################")
 
     def log(self, *arg):
         if self.quiet or not is_main_process():
@@ -124,10 +128,6 @@ class Logger:
         if not self.debug:
             self.logger.info(res)
         print(res)
-    
-    def update_epoch(self, epoch):
-        self.epoch = epoch
-        self.log("Epoch ", epoch)
 
             
 class TrainLogger(Logger):
@@ -147,7 +147,7 @@ class TrainLogger(Logger):
     ):
         super().__init__(name, log_path=log_path, quiet=quiet, debug=debug)
         self.use_wandb = use_wandb
-        if use_wandb and not debug:
+        if use_wandb and not debug and is_main_process():
             import wandb
             self.wandb_run = wandb.init(
                 project=project_name,
