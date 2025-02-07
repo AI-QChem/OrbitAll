@@ -26,15 +26,14 @@ def setup_args():
     
     args = parser.parse_args()
     
-    if args.save_dir is None:
-        raise ValueError("save_dir is not set")
-    
     if args.config_file is None:
         config = json.load(open(args.config_file, "r"))
         for k, v in config.items():
             if not hasattr(args, k):
                 setattr(args, k, v)
     
+    if args.save_dir is None:
+        raise ValueError("save_dir is not set")
     if args.train_size:
         args.data["train_size"] = args.train_size
     if args.val_size:
