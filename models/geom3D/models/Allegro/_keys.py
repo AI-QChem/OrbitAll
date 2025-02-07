@@ -7,7 +7,7 @@ if sys.version_info[1] >= 8:
 else:
     from typing_extensions import Final
 
-from Geom3D.models.NequIP.data import register_fields
+from ..NequIP.data import register_fields
 
 EDGE_ENERGY: Final[str] = "edge_energy"
 EDGE_FEATURES: Final[str] = "edge_features"
