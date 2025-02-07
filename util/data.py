@@ -170,7 +170,7 @@ class MolDataset(Dataset):
         new_feats = []
         
         # geometry in bohr
-        pos_scale = get_unit_conversion("bohr", self.geom_unit)
+        geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
         
         mol_ids = file[self.mode].keys()
@@ -181,7 +181,7 @@ class MolDataset(Dataset):
                 molfeat = MolFeature(
                     name=f"{mol}_{geo}",
                     z=torch.LongTensor(feat["atomic_numbers"][()]),
-                    pos=torch.FloatTensor(feat["geometry_bohr"][()]) * pos_scale,
+                    pos=torch.FloatTensor(feat["geometry_bohr"][()]) * geom_scale,
                     charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
                     spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
                     label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
@@ -298,7 +298,7 @@ class OrbSpinDataset(MolDataset):
         if self.show_tqdm:
             samples = tqdm(samples)
         
-        pos_scale = get_unit_conversion("bohr", self.geom_unit)
+        geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
         
         new_feats = []
@@ -317,7 +317,7 @@ class OrbSpinDataset(MolDataset):
             molfeat = MolFeature(
                 name=f"{mol}_{geo}",
                 z=torch.LongTensor(feat["atomic_numbers"][()]),
-                pos=torch.FloatTensor(feat["geometry_bohr"][()]) * pos_scale,
+                pos=torch.FloatTensor(feat["geometry_bohr"][()]) * geom_scale,
                 charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
                 spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
                 label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,

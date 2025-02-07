@@ -233,9 +233,9 @@ class SpookyNet(nn.Module):
 
         # declare modules and parameters
         # element specific energy and charge bias
-        self.register_parameter(
-            "element_bias", nn.Parameter(torch.Tensor(self.Zmax, 2))
-        )
+        # self.register_parameter(
+        #     "element_bias", nn.Parameter(torch.Tensor(self.Zmax, 2))
+        # )
 
         # embeddings
         self.nuclear_embedding = NuclearEmbedding(

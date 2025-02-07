@@ -88,27 +88,6 @@ def get_unit_conversion(unit_in, unit_out):
         print("Unsupported unit: ", unit_in)
         raise
 
-class Normalizer:
-    def __init__(self, mean, std, eps=1e-5):
-        self.mean = mean
-        self.std = std
-        self.eps = eps
-        
-    def transform(self, x):
-        return (x - self.mean) / (self.std + self.eps)
-    
-    def inverse_transform(self, x):
-        return x * (self.std + self.eps) + self.mean
-    
-    @staticmethod
-    def from_dataset(dataset):
-        labels = torch.zeros(len(dataset))
-        for i, feat in enumerate(dataset):
-            labels[i] = feat.label
-        mean = labels.mean()
-        std = labels.std()
-        return Normalizer(mean, std)
-
 class Logger:
     def __init__(
         self,
