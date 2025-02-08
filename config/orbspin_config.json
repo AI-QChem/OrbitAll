@@ -1,8 +1,8 @@
 {
-    "run_name": "qm9star_125k_homo",
-    "save_dir": "./train_results/qm9star/qm9star_homo_125k",
+    "run_name": "orbspin_qm9star_subset",
+    "save_dir": "./train_results/orbspin/qm9star_subset",
     "load_checkpoint": false,
-    "checkpoint_dir": "./train_results/qm9star/qm9star_homo_125k/checkpoint.pth",
+    "checkpoint_dir": "",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
@@ -21,13 +21,19 @@
     "normalize_label": false,
     
     "data": {
-        "datafiles": [
-          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        "train_datafiles": [
+          "./data/qm9star_subset.hdf5"
         ],
-        "train_size": 16000,
-        "val_size": 1000,
-        "test_size": 20000,
-        "batch_size": 64,
+        "val_datafiles": [
+          "./data/qm9star_subset.hdf5"
+        ],
+        "test_datafiles": [
+          "./data/qm9star_subset.hdf5"
+        ],
+        "train_size": 100,
+        "val_size": 10,
+        "test_size": 100,
+        "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "mhartree",
@@ -77,7 +83,7 @@
             {
                 "metric": "epoch",
                 "condition": "geq",
-                "value": 300
+                "value": 10
             }
         ]
     },

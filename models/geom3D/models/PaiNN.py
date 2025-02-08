@@ -217,6 +217,7 @@ class PaiNN(nn.Module):
             self.n_interactions,
             shared_interactions,
         )
+        self.output_layers = self.create_output_layers()
         return
 
     def create_output_layers(self):
@@ -286,6 +287,8 @@ class PaiNN(nn.Module):
 
         q = q.squeeze(1)
         h = q
+        
+        h = self.output_layers(h)
         
         h = scatter(h, batch, dim=0, reduce=self.readout)
         if return_vector and return_latent:

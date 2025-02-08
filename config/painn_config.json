@@ -21,16 +21,22 @@
     "normalize_label": true,
 
     "data": {
-        "datafiles": [
-          ""
+        "train_datafiles": [
+          "./data/preprocessed_train_4000.pt"
         ],
-        "train_size": 1024,
-        "val_size": 128,
-        "test_size": 512,
+        "val_datafiles": [
+          "./data/preprocessed_val_400.pt"
+        ],
+        "test_datafiles": [
+          "./data/preprocessed_test_4000.pt"
+        ],
+        "train_size": 4000,
+        "val_size": 400,
+        "test_size": 4000,
         "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
-        "output_unit": "hartree",
+        "output_unit": "eV",
         "subsets": [
             {"spin": 0, "charge": 0, "name": "neutral"},
             {"spin": 1, "charge": 0, "name": "radical"},
@@ -71,6 +77,11 @@
                 "metric": "training_time",
                 "condition": "greater",
                 "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 500
             }
         ]
     },

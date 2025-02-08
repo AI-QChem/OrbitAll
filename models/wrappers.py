@@ -103,7 +103,7 @@ class SpookyNetWrapper(ModelWrapper):
             use_dipole=False,
             num_batch=len(data.charge),
             batch_seg=data.batch_seg
-        )
+        )[0].unsqueeze(-1)
         
 class OrbSpinWrapper(ModelWrapper):
     def __init__(self, config):
@@ -125,7 +125,7 @@ class EquiformerV2Wrapper(ModelWrapper):
         self.model = EquiformerV2_QM9(None, None, None, **kwargs)
 
     def _forward_batch_to_model(self, data):
-        return self.model(data)
+        return self.model(data).unsqueeze(-1)
 
 class NequIPWrapper(ModelWrapper):
     pass
