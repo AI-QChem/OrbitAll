@@ -81,7 +81,7 @@ class MoleculeDataset3DTorsionAngle(InMemoryDataset):
         data_list = []        
         for idx in tqdm(range(len(self.preprcessed_dataset))):
             data = self.preprcessed_dataset.get(idx)
-            positions = data.positions
+            positions = data.pos
             super_edge_index, super_edge_angle = [], []
             N = len(data.x)
             

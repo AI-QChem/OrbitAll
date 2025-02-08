@@ -10,8 +10,7 @@ __pycache__/
 
 *.hdf5
 data/
-models/equiformer_v2/datasets/qm9/
-models/torchmd-net/build/
-
 train_results/
 wandb/
+models/equiformer_v2/datasets/qm9/
+models/torchmd-net/build/

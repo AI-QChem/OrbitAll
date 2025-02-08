@@ -75,7 +75,7 @@ class MoleculeDataset3DRadius(InMemoryDataset):
         data.edge_index = edge_idx
         data.edge_attr = edge_attr
         data.x = data.x[idx_nondrop]
-        data.positions = data.positions[idx_nondrop]
+        data.pos = data.pos[idx_nondrop]
         data.__num_nodes__ = data.x.size()[0]
 
         radius_edge_index, _ = subgraph(
@@ -111,8 +111,8 @@ class MoleculeDataset3DRadius(InMemoryDataset):
             data = self.subgraph(data)
 
         if self.remove_center:
-            center = data.positions.mean(dim=0)
-            data.positions -= center
+            center = data.pos.mean(dim=0)
+            data.pos -= center
 
         return data
 
@@ -152,7 +152,7 @@ class MoleculeDataset3DRadius(InMemoryDataset):
         data_list = []        
         for i in tqdm(range(len(self.preprcessed_dataset))):
             data = self.preprcessed_dataset.get(i)
-            radius_edge_index = radius_graph(data.positions, r=self.radius, loop=False)
+            radius_edge_index = radius_graph(data.pos, r=self.radius, loop=False)
             data.radius_edge_index = radius_edge_index
             data_list.append(data)
 
