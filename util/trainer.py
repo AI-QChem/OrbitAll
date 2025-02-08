@@ -6,7 +6,8 @@ from sklearn.linear_model import LinearRegression
 from .utilities import (
     save_on_master,
     TrainLogger,
-    get_unit_conversion
+    get_unit_conversion,
+    is_main_process
 )
 from .optim import get_optimizer, get_scheduler, get_metric_fn
 import os
@@ -35,8 +36,10 @@ class MolTrainer:
                 self.config.run_name,
                 debug=True, # automatically goes debugging mode
                 loss_type=self.config.optim["loss_type"],
+                log_path=os.path.join(self.config.save_dir, "train.log"),
                 in_unit=self.config.data["output_unit"],
                 out_units=self.config.mae_disp_units,
+                quiet=(not is_main_process())
             )
         else:
             self.logger = logger
@@ -144,14 +147,14 @@ class MolTrainer:
             pred = self.model(batch)
             y = batch.get_label()
             loss = self.loss_fn(y, pred)
+            with torch.no_grad():
+                mae = self.mae_fn(y, pred)
             loss.backward()
             if self.max_gradient_norm is not None:
                 torch.nn.utils.clip_grad_norm_(
                     self.model.parameters(), self.max_gradient_norm
                 )
             self.optimizer.step()
-            with torch.no_grad():
-                mae = self.mae_fn(y, pred)
             
             train_loss += loss.detach().cpu().item()
             train_mae += mae.detach().cpu().item()

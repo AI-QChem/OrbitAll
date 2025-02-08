@@ -1,8 +1,8 @@
 {
-    "run_name": "dimenetpp_qm9star_radical_125k",
-    "save_dir": "./train_results/qm9star/dimenetpp_qm9star_radical_125k",
+    "run_name": "dimenetpp_qm9star_4000",
+    "save_dir": "./train_results/dimenetpp/qm9star_4000",
     "load_checkpoint": false,
-    "checkpoint_dir": "./train_results/qm9star/dimenetpp_qm9star_radical_125k/checkpoint.pth",
+    "checkpoint_dir": "./train_results/dimenetpp/qm9star_4000/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
@@ -18,16 +18,22 @@
     "possible_elements": [1, 6, 7, 8, 9],
     "charge_shift": true,
     "elementwise_shift": true,
-    "normalize_label": false,
+    "normalize_label": true,
     
     "data": {
-        "datafiles": [
-          "/u/bkang1/project_bkang1/orbnet_spin/data/qm9star/qm9star_radical_chunk00_125k.hdf5"
+        "train_datafiles": [
+          "./data/preprocessed_train_4000.pt"
         ],
-        "train_size": 16000,
-        "val_size": 1000,
-        "test_size": 20000,
-        "batch_size": 32,
+        "val_datafiles": [
+          "./data/preprocessed_val_400.pt"
+        ],
+        "test_datafiles": [
+          "./data/preprocessed_test_4000.pt"
+        ],
+        "train_size": 4000,
+        "val_size": 400,
+        "test_size": 4000,
+        "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "eV",
@@ -70,6 +76,11 @@
                 "metric": "n_steps",
                 "condition": "geq",
                 "value": 3000000
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 500
             }
         ]
     },

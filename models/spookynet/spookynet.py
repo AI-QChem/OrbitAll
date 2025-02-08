@@ -358,7 +358,7 @@ class SpookyNet(nn.Module):
     def reset_parameters(self) -> None:
         """ Initialize parameters randomly. """
         nn.init.orthogonal_(self.output.weight)
-        nn.init.zeros_(self.element_bias)
+        # nn.init.zeros_(self.element_bias)
 
     def set_lr_cutoff(self, lr_cutoff: Optional[float] = None) -> None:
         """
@@ -744,16 +744,16 @@ class SpookyNet(nn.Module):
                     )
                 )
             f += y  # accumulate module output to features
-
+        out = self.output(f)
         # predict atomic energy and partial charge and add bias terms
-        if self.element_bias.device.type == "cpu":  # indexing is faster on CPUs
-            out = self.output(f) + self.element_bias[Z]
-        else:  # gathering is faster on GPUs
-            out = self.output(f) + torch.gather(
-                self.element_bias,
-                0,
-                Z.view(-1, 1).expand(-1, self.element_bias.shape[-1]),
-            )
+        # if self.element_bias.device.type == "cpu":  # indexing is faster on CPUs
+        #     out = self.output(f) + self.element_bias[Z]
+        # else:  # gathering is faster on GPUs
+        #     out = self.output(f) + torch.gather(
+        #         self.element_bias,
+        #         0,
+        #         Z.view(-1, 1).expand(-1, self.element_bias.shape[-1]),
+        #     )
         ea = out.narrow(-1, 0, 1).squeeze(-1)  # atomic energy
         qa = out.narrow(-1, 1, 1).squeeze(-1)  # partial charge
 

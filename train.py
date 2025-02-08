@@ -41,6 +41,7 @@ def main():
         entity_name=ENTITY_NAME,
         project_name=PROJECT_NAME,
         run_name=args.run_name,
+        log_path=os.path.join(args.save_dir, "train.log"),
         wandb_config=args,
         loss_type=args.optim["loss_type"],
         in_unit=args.data["output_unit"],
@@ -126,6 +127,9 @@ def main():
     if args.elementwise_shift or args.charge_shift:
         trainer.fit_shifts(train_dataset)
         trainer.load_shifts()
+    
+    trainer.to(device)
+    
     if args.distributed:
         trainer.distribute(args.local_rank)
     
@@ -133,7 +137,6 @@ def main():
     for val_loader in val_loaders:
         trainer.register_loader(val_loader, mode="val")
     
-    trainer.to(device)
     trainer.fit(log=True)
 
     """ Test """
@@ -166,14 +169,17 @@ def main():
         ) for dset in test_datasets
     ]
 
-    best_model = torch.load(os.path.join(args.save_dir, "best_model.pth"))
+    inference_model_path = os.path.join(args.save_dir, "best_model.pth")
+    if not os.path.exists(inference_model_path):
+        inference_model_path = os.path.join(args.save_dir, "checkpoint.pth")
+    best_model = torch.load(inference_model_path)
     trainer.to("cpu")
     trainer.model.load_state_dict(best_model["model_state_dict"])
     trainer.to(device)
     logger.log("\nBest Model Test Result:")
     trainer.evaluate_multiple_loaders(test_loaders, mode="test")
 
-    if args.use_wandb:
+    if args.use_wandb and not args.debug and is_main_process():
         trainer.wandb_run.log({
             "final_model_n_params": trainer.n_params,
             "final_model_training_time": trainer.training_time,
