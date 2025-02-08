@@ -176,6 +176,7 @@ class MolTrainer:
         
         train_time = default_timer() - t1
         self.training_time += train_time
+        self.save_checkpoint(os.path.join(self.config.save_dir, "checkpoint.pth"))
         if log:
             self.logger.log("Step Time: {:.3f}\n".format(train_time))
         
@@ -222,7 +223,7 @@ class MolTrainer:
         self.val_loss = eval_loss_total
         if eval_loss_total < self.min_val_loss:
             self.min_val_loss = eval_loss_total
-            self.save_checkpoint(self.config.save_dir)
+            self.save_checkpoint(os.path.join(self.config.save_dir, "best_model.pth"))
         
         if mode == "val":
             self.step("val")
@@ -409,7 +410,7 @@ class MolTrainer:
                     self.stop_training = True
                     break
     
-    def save_checkpoint(self, save_dir):
+    def save_checkpoint(self, filepath):
         checkpoint = {
             "epoch": self.epoch,
             "model_state_dict": self.model.cpu().state_dict(),
@@ -418,9 +419,7 @@ class MolTrainer:
             "training_time": self.training_time,
             "n_params": self.n_params,
         }
-        if not os.path.exists(save_dir):
-            os.makedirs(save_dir)
-        save_on_master(checkpoint, os.path.join(save_dir, f"checkpoint.pth"))
+        save_on_master(checkpoint, filepath)
         self.model = self.model.to(self.device)
     
     @property
