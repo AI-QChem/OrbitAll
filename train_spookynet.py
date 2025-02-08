@@ -89,6 +89,7 @@ def main():
         entity_name=ENTITY_NAME,
         project_name=PROJECT_NAME,
         run_name=args.run_name,
+        log_path=os.path.join(args.save_dir, "train.log"),
         wandb_config=args,
         loss_type=args.optim["loss_type"],
         in_unit=args.data["output_unit"],

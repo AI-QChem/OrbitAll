@@ -6,7 +6,8 @@ from sklearn.linear_model import LinearRegression
 from .utilities import (
     save_on_master,
     TrainLogger,
-    get_unit_conversion
+    get_unit_conversion,
+    is_main_process
 )
 from .optim import get_optimizer, get_scheduler, get_metric_fn
 import os
@@ -35,8 +36,10 @@ class MolTrainer:
                 self.config.run_name,
                 debug=True, # automatically goes debugging mode
                 loss_type=self.config.optim["loss_type"],
+                log_path=os.path.join(self.config.save_dir, "train.log"),
                 in_unit=self.config.data["output_unit"],
                 out_units=self.config.mae_disp_units,
+                quiet=(not is_main_process())
             )
         else:
             self.logger = logger
