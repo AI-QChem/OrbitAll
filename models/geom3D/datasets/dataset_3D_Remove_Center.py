@@ -52,7 +52,7 @@ class MoleculeDataset3DRemoveCenter(InMemoryDataset):
             data[key] = item[s]
 
         if self.remove_center:
-            center = data.positions.mean(dim=0)
-            data.positions -= center
+            center = data.pos.mean(dim=0)
+            data.pos -= center
 
         return data
