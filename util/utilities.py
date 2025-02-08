@@ -138,6 +138,7 @@ class TrainLogger(Logger):
         quiet=False,
         debug=False,
         use_wandb=False,
+        entity_name=None,
         project_name=None,
         run_name=None,
         wandb_config=None,
@@ -153,6 +154,7 @@ class TrainLogger(Logger):
                 project=project_name,
                 name=run_name,
                 config=wandb_config,
+                entity=entity_name,
             )
 
         self.loss_type = loss_type
