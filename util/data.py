@@ -152,11 +152,11 @@ class MolDataset(Dataset):
                 feat.edge_index = radius_graph(feat.pos, r=cutoff)
     
     def _from_files(self, file_paths):
+        # TODO: make this more efficient
         for file_path in file_paths:
             new_feats = []
             if file_path.endswith(".pt"):
-                new_feats = torch.load(file_path)
-                new_feats = [MolFeature.from_dict(feat) for feat in new_feats]
+                new_feats = self._from_pt(file_path)
             elif file_path.endswith(".hdf5"):
                 new_feats = self._from_hdf5(file_path)
             else:
@@ -166,6 +166,21 @@ class MolDataset(Dataset):
         if len(self.features) > self.size:
             np.random.shuffle(self.features)
             self.features = self.features[:self.size]
+    
+    def _from_pt(self, file_path):
+        dataset = torch.load(file_path)
+        assert dataset["mode"] == self.mode, "Modes must match: {} != {}".format(dataset["mode"], self.mode)
+        geom_scale = get_unit_conversion(dataset["geom_unit"], self.geom_unit)
+        label_scale = get_unit_conversion(dataset["label_unit"], self.output_unit)
+        
+        new_feats = []
+        
+        for feat in dataset["data"]:
+            feat["pos"] *= geom_scale
+            feat["label"] *= label_scale
+            new_feats.append(MolFeature.from_dict(feat))
+        
+        return new_feats
             
     def _from_hdf5(self, file_path):
         file = h5py.File(file_path, "r")
@@ -268,11 +283,11 @@ class OrbSpinDataset(MolDataset):
     
     def _from_files(self, file_paths):
         suffix = [f.split(".")[-1] for f in file_paths]
+        new_feats = []
         if any(s == "pt" for s in suffix):
             assert len(file_paths) == 1, "Only one .pt file is allowed"
             file_path = file_paths[0]
-            new_feats = torch.load(file_path)
-            new_feats = [MolFeature.from_dict(feat) for feat in new_feats]
+            new_feats = self._from_pt(file_path)
             assert len(new_feats) == self.size, "Number of features in .pt file must match the size of the dataset"
             self.features = new_feats
         elif any(s == "hdf5" for s in suffix):
@@ -281,6 +296,7 @@ class OrbSpinDataset(MolDataset):
             self.features = new_feats
         else:
             raise ValueError("Invalid file extension.")
+    
     
     def _from_hdf5s(self, file_paths):
         files = []
@@ -345,6 +361,7 @@ class OrbSpinDataset(MolDataset):
     def batcher(self, feats):
         batched = MolFeature(
             name=[f.name for f in feats],
+            z=torch.concat([f.z for f in feats], dim=0),
             # pos=torch.stack([f.pos for f in features], dim=0),
             charge=torch.concat([f.charge for f in feats], dim=0),
             spin=torch.concat([f.spin for f in feats], dim=0),

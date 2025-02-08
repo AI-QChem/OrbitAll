@@ -21,7 +21,56 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "orbspin_baseline"
+PROJECT_NAME = "orbspin-baselines"
+ENTITY_NAME = "orbspin"
+
+def _get_neighborlists(nats):
+    idx = torch.arange(nats, dtype=torch.int64)
+    idx_i = idx.view(-1, 1).expand(-1, nats).reshape(-1)
+    idx_j = idx.view(1, -1).expand(nats, -1).reshape(-1)
+    # exclude self-interactions
+    idx_i_res = idx_i[idx_i != idx_j]
+    idx_j_res = idx_j[idx_i != idx_j]
+    return idx_i_res, idx_j_res
+
+def spookynet_collate(features):
+    nmol = len(features)
+    head = 0
+    for i in range(nmol):
+        nat = features[i].nats
+        batch_seg_mol = torch.tensor(
+            [i for _ in range(nat)],
+            dtype=torch.int64
+        )
+        if i == 0:
+            z = features[i].z
+            charge = features[i].charge
+            spin = features[i].spin
+            pos = features[i].pos
+            idx_i = features[i].idx_i
+            idx_j = features[i].idx_j
+            label = features[i].label
+            batch_seg = batch_seg_mol
+        else:
+            z = torch.cat([z, features[i].z])
+            charge = torch.cat([charge, features[i].charge])
+            spin = torch.cat([spin, features[i].spin])
+            pos = torch.cat([pos, features[i].pos])
+            idx_i = torch.cat([idx_i, features[i].idx_i + head])
+            idx_j = torch.cat([idx_j, features[i].idx_j + head])
+            label = torch.cat([label, features[i].label])
+            batch_seg = torch.cat([batch_seg, batch_seg_mol])
+        head += nat
+    return MolFeature(
+        z=z, charge=charge, spin=spin, pos=pos,
+        label=label, idx_i=idx_i, idx_j=idx_j, batch_seg=batch_seg
+    )
+    
+def postprocess_dataset_spookynet(dataset):
+    for data in dataset:
+        idx_i, idx_j = _get_neighborlists(data.nats)
+        data.idx_i = idx_i
+        data.idx_j = idx_j
 
 def main():
     
@@ -37,6 +86,7 @@ def main():
         __name__,
         debug=args.debug,
         use_wandb=args.use_wandb,
+        entity_name=ENTITY_NAME,
         project_name=PROJECT_NAME,
         run_name=args.run_name,
         wandb_config=args,
@@ -69,6 +119,8 @@ def main():
     
     train_dataset = MolDataset(args.data, mode="train", name="train", load_file=True)
     val_dataset = MolDataset(args.data, mode="val", name="val", load_file=True)
+    postprocess_dataset_spookynet(train_dataset)
+    postprocess_dataset_spookynet(val_dataset)
     if "subsets" in args.data:
         val_datasets = [
             val_dataset.get_subset(
@@ -90,7 +142,7 @@ def main():
     train_loader = DataLoader(
         train_dataset,
         batch_size=args.data["batch_size"],
-        collate_fn=train_dataset.batcher,
+        collate_fn=spookynet_collate,
         shuffle=True if not args.distributed else False,
         sampler=sampler_train if args.distributed else None,
         num_workers=args.num_workers,
@@ -101,7 +153,7 @@ def main():
         DataLoader(
             dset,
             batch_size=args.data["batch_size"],
-            collate_fn=dset.batcher,
+            collate_fn=spookynet_collate,
             shuffle=False,
             num_workers=args.num_workers,
             pin_memory=True,
@@ -133,54 +185,50 @@ def main():
     
     trainer.to(device)
     trainer.fit(log=True)
+
+    """ Test """
+    # 5. Test
+    if not is_main_process():
+        return
+
+    del train_dataset, val_dataset
+    test_dataset = MolDataset(args.data, mode="test", name="test", load_file=True)
+    postprocess_dataset_spookynet(test_dataset)
+    if "subsets" in args.data:
+        test_datasets = [
+            test_dataset.get_subset(
+                lambda x: x.spin == subset["spin"] and x.charge == subset["charge"],
+                name="test_" + subset["name"]
+            ) for subset in args.data["subsets"]
+        ]
+        test_datasets = [dset for dset in test_datasets if len(dset) > 0]
+    else:
+        test_datasets = [test_dataset]
     
-    """ Test Model """
-    # 4. Test model
-    # test_dataset = MolDataset(args.data, mode="test")
-    # if "subsets" in args.data:
-    #     test_datasets = [
-    #         test_dataset.get_subset(lambda x: x.spin == s and x.charge == q)
-    #         for s, q in args.data["subsets"]
-    #     ]
-    # else:
-    #     test_datasets = [test_dataset]
-    # test_loaders = [
-    #     DataLoader(
-    #         dset,
-    #         batch_size=args.data["batch_size"],
-    #         collate_fn=dset.batcher,
-    #         shuffle=False,
-    #         num_workers=args.num_workers,
-    #         pin_memory=True,
-    #         drop_last=False
-    #     ) for dset in test_datasets
-    # ]
-    
-    # model.cpu()
-    # checkpoint = torch.load(os.path.join(args.save_dir, "checkpoint.pth"))
-    # model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-    # model.to(device)
-    
-    # logger.log("\nBest Model Test Result:")
-    # test_loss_total = 0
-    # test_mae_total = 0
-    # test_size = 0
-    # for test_loader in test_loaders:
-    #     test_loss, test_mae = trainer.evaluate(test_loader, show_tqdm=args.show_tqdm)
-    #     logger.log_result(
-    #         test_loader.dataset.name,
-    #         test_loss / len(test_loader.dataset),
-    #         mae=test_mae / len(test_loader.dataset),
-    #     )
-    #     test_loss_total += test_loss
-    #     test_mae_total += test_mae
-    #     test_size += len(test_loader.dataset)
-    # if len(test_loaders) > 1:
-    #     logger.log_result(
-    #         "test_all",
-    #         test_loss_total / test_size,
-    #         mae=test_mae_total / test_size,
-    #     )
-    
+    test_loaders = [
+        DataLoader(
+            dset,
+            batch_size=args.data["batch_size"],
+            collate_fn=spookynet_collate,
+            shuffle=False,
+            num_workers=args.num_workers,
+            pin_memory=True,
+            drop_last=False
+        ) for dset in test_datasets
+    ]
+
+    best_model = torch.load(os.path.join(args.save_dir, "best_model.pth"))
+    trainer.to("cpu")
+    trainer.model.load_state_dict(best_model["model_state_dict"])
+    trainer.to(device)
+    logger.log("\nBest Model Test Result:")
+    trainer.evaluate_multiple_loaders(test_loaders, mode="test")
+
+    if args.use_wandb:
+        trainer.wandb_run.log({
+            "final_model_n_params": trainer.n_params,
+            "final_model_training_time": trainer.training_time,
+        })
+
 if __name__ == "__main__":
     main()
