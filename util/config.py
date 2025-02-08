@@ -15,7 +15,6 @@ def setup_args():
     parser.add_argument("--show-tqdm", type=bool, default=None)
     
     parser.add_argument("--num-workers", type=int, default=0)
-    parser.add_argument("--distributed", type=bool, default=None)
     parser.add_argument("--forces", type=bool, default=None)
     parser.add_argument("--openshell", type=bool, default=None)
     parser.add_argument("--debug", type=bool, default=None)
@@ -23,6 +22,9 @@ def setup_args():
     parser.add_argument("--elementwise-shift", type=bool, default=None)
     parser.add_argument("--normalize-label", type=bool, default=None)
     
+    parser.add_argument("--distributed", type=bool, default=None)
+    parser.add_argument("--local-rank", type=int, default=None)
+    parser.add_argument("--world-size", type=int, default=None)
     # data
     parser.add_argument("--train-size", type=int, default=None)
     parser.add_argument("--val-size", type=int, default=None)

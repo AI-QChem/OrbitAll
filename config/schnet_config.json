@@ -9,7 +9,7 @@
     "use_wandb": true,
     "show_tqdm": false,
     
-    "distributed": false,
+    "distributed": true,
     "forces": false,
     "openshell": true,
     "debug": true,

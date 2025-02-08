@@ -41,6 +41,7 @@ def main():
         entity_name=ENTITY_NAME,
         project_name=PROJECT_NAME,
         run_name=args.run_name,
+        log_path=os.path.join(args.save_dir, "train.log"),
         wandb_config=args,
         loss_type=args.optim["loss_type"],
         in_unit=args.data["output_unit"],
@@ -126,6 +127,9 @@ def main():
     if args.elementwise_shift or args.charge_shift:
         trainer.fit_shifts(train_dataset)
         trainer.load_shifts()
+    
+    trainer.to(device)
+    
     if args.distributed:
         trainer.distribute(args.local_rank)
     
@@ -133,7 +137,6 @@ def main():
     for val_loader in val_loaders:
         trainer.register_loader(val_loader, mode="val")
     
-    trainer.to(device)
     trainer.fit(log=True)
 
     """ Test """

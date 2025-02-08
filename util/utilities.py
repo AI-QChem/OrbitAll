@@ -108,7 +108,7 @@ class Logger:
             file_handler.setLevel(logging.INFO)
             file_handler.setFormatter(formatter)
             self.logger.addHandler(file_handler)
-        else:
+        elif not quiet and is_main_process():
             print("###############################################################")
             print("###############################################################")
             print("###                                                         ###")
