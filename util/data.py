@@ -113,7 +113,7 @@ class MolDataset(Dataset):
                 name = "unnamed"
         self.name = name
         self.mode = mode
-        self.datafiles = self.config["datafiles"]
+        self.datafiles = self.config[f"{self.mode}_datafiles"]
         if mode == "train":
             self.size = self.config["train_size"]
         elif mode == "val":
@@ -213,7 +213,7 @@ class MolDataset(Dataset):
     def get_subset(self, filter_fn, name=None):
         if name is None:
             name = self.name
-        return MolDataset(
+        return self.__class__(
             self.config,
             mode=self.mode,
             name=name,
@@ -233,7 +233,7 @@ class MolDataset(Dataset):
         charge = torch.concat([f.charge for f in feats], dim=0)
         spin = torch.concat([f.spin for f in feats], dim=0)
         label = torch.stack([f.label for f in feats], dim=0)
-        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).to(torch.int64)
+        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long()
         
         edge_index = None
         if feats[0].edge_index is not None:
@@ -257,12 +257,9 @@ class MolDataset(Dataset):
         return batched
 
 class OrbSpinDataset(MolDataset):
-    def __init__(self, config, mode="train", name=None, load_file=False, show_tqdm=False):
-        super().__init__(config, mode, name, load_file=False)
+    def __init__(self, config, mode="train", name=None, features=None, load_file=False, show_tqdm=False):
+        super().__init__(config, mode, name=name, features=features, load_file=False)
         self.show_tqdm = show_tqdm
-        if load_file:
-            self._from_files(self.datafiles)
-        
         from models.orbspin.models import o3
         from models.orbspin.config import AOConfig
         self.graphgen = o3.GraphLoader(AOConfig(
@@ -280,6 +277,10 @@ class OrbSpinDataset(MolDataset):
             8: "O",
             9: "F",
         }
+        
+        if load_file:
+            self._from_files(self.datafiles)
+        
     
     def _from_files(self, file_paths):
         suffix = [f.split(".")[-1] for f in file_paths]
@@ -367,6 +368,7 @@ class OrbSpinDataset(MolDataset):
             spin=torch.concat([f.spin for f in feats], dim=0),
             label=torch.stack([f.label for f in feats], dim=0),
             lr_vl=VerletList.batch([f.lr_vl for f in feats]),
+            batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long(),
         )
         batched.batched = True
         return batched

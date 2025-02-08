@@ -166,14 +166,17 @@ def main():
         ) for dset in test_datasets
     ]
 
-    best_model = torch.load(os.path.join(args.save_dir, "best_model.pth"))
+    inference_model_path = os.path.join(args.save_dir, "best_model.pth")
+    if not os.path.exists(inference_model_path):
+        inference_model_path = os.path.join(args.save_dir, "checkpoint.pth")
+    best_model = torch.load(inference_model_path)
     trainer.to("cpu")
     trainer.model.load_state_dict(best_model["model_state_dict"])
     trainer.to(device)
     logger.log("\nBest Model Test Result:")
     trainer.evaluate_multiple_loaders(test_loaders, mode="test")
 
-    if args.use_wandb:
+    if args.use_wandb and not args.debug and is_main_process():
         trainer.wandb_run.log({
             "final_model_n_params": trainer.n_params,
             "final_model_training_time": trainer.training_time,

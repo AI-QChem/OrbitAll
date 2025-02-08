@@ -144,14 +144,14 @@ class MolTrainer:
             pred = self.model(batch)
             y = batch.get_label()
             loss = self.loss_fn(y, pred)
+            with torch.no_grad():
+                mae = self.mae_fn(y, pred)
             loss.backward()
             if self.max_gradient_norm is not None:
                 torch.nn.utils.clip_grad_norm_(
                     self.model.parameters(), self.max_gradient_norm
                 )
             self.optimizer.step()
-            with torch.no_grad():
-                mae = self.mae_fn(y, pred)
             
             train_loss += loss.detach().cpu().item()
             train_mae += mae.detach().cpu().item()
