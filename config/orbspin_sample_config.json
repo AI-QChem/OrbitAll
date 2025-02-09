@@ -34,7 +34,7 @@
         "train_size": 100,
         "val_size": 10,
         "test_size": 100,
-        "batch_size": 100,
+        "batch_size": 64,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "base_label_unit": "hartree",

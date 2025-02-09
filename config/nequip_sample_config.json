@@ -12,7 +12,7 @@
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": true,
+    "debug": false,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],

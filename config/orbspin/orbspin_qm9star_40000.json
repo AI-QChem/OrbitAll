@@ -1,54 +1,91 @@
 {
-    "run_name": "orbspin_qm9star_subset",
-    "save_dir": "./train_results/orbspin/qm9star_subset",
+    "run_name": "orbspin_qm9star_40000",
+    "save_dir": "./train_results/orbspin/orbspin_qm9star_40000",
     "load_checkpoint": true,
-    "checkpoint_dir": "./train_results/orbspin/qm9star_subset/checkpoint.pth",
+    "checkpoint_dir": "./train_results/orbspin/orbspin_qm9star_40000/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
     "use_wandb": true,
     "show_tqdm": false,
-    
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": true,
-    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
-
-    "possible_elements": [1, 6, 7, 8, 9],
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
     "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": false,
     "delta_learning": true,
-
     "data": {
         "train_datafiles": [
-          "./data/orbspin_preprocessed_train_4000.pt"
+            "./data/orbspin_preprocessed/orbspin_preprocessed_train_40000.pt"
         ],
         "val_datafiles": [
-          "./data/orbspin_preprocessed_val_400.pt"
+            "./data/orbspin_preprocessed/orbspin_preprocessed_val_4000.pt"
         ],
         "test_datafiles": [
-          "./data/orbspin_preprocessed_test_4000.pt"
+            "./data/orbspin_preprocessed/orbspin_preprocessed_test_75280.pt"
         ],
-        "train_size": 4000,
-        "val_size": 400,
-        "test_size": 4000,
-        "batch_size": 100,
+        "train_size": 40000,
+        "val_size": 4000,
+        "test_size": 75280,
+        "batch_size": 64,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "base_label_unit": "hartree",
         "output_unit": "mhartree",
         "geom_unit": "bohr",
         "subsets": [
-            {"spin": 0, "charge": 0, "name": "neutral"},
-            {"spin": 1, "charge": 0, "name": "radical"},
-            {"spin": 0, "charge": 1, "name": "cation"},
-            {"spin": 0, "charge": -1, "name": "anion"}
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
         ],
-        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H"
+        ],
         "ndim": 6,
-        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H"
+        ],
         "edim": 6,
         "edge_cutoffs": {
             "F_a": 12.0,
@@ -60,12 +97,11 @@
             "D": 12.0
         }
     },
-    
     "optim": {
         "optimizer": {
             "name": "torch_adam",
             "lr": 0.0005,
-            "eps": 1e-4
+            "eps": 0.0001
         },
         "lr_scheduler": {
             "name": "linear_warmup_cosine_annealing",
@@ -89,12 +125,25 @@
             }
         ]
     },
-
     "model": {
         "name": "OrbSpin",
-        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H"
+        ],
         "ndim": 6,
-        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H"
+        ],
         "edim": 6,
         "edge_cutoffs": {
             "F_a": 12.0,
