@@ -1,8 +1,8 @@
 {
     "run_name": "orbspin_qm9star_subset",
     "save_dir": "./train_results/orbspin/qm9star_subset",
-    "load_checkpoint": false,
-    "checkpoint_dir": "",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/orbspin/qm9star_subset/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
@@ -12,11 +12,11 @@
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": true,
+    "debug": false,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
-    "charge_shift": true,
+    "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": false,
     
@@ -83,7 +83,7 @@
             {
                 "metric": "epoch",
                 "condition": "geq",
-                "value": 10
+                "value": 300
             }
         ]
     },

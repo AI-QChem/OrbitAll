@@ -59,12 +59,12 @@ class MolTrainer:
         
         if args.load_checkpoint:
             assert args.checkpoint_dir is not None, "checkpoint_dir is not set."
-            checkpoint = torch.load(args.checkpoint_dir)
-            self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-            self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-            self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
-            self.epoch = checkpoint["epoch"]
-            self.training_time = checkpoint["training_time"]
+            if os.path.exists(args.checkpoint_dir):
+                checkpoint = torch.load(args.checkpoint_dir)
+                self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+                self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+                self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+                self.load_state_dict(checkpoint["trainer_state_dict"])
             
         if args.load_pretrained:
             assert args.pretrained_dir is not None, "pretrained_dir is not set."
@@ -419,11 +419,32 @@ class MolTrainer:
             "model_state_dict": self.model.cpu().state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
             "scheduler_state_dict": self.scheduler.state_dict(),
-            "training_time": self.training_time,
-            "n_params": self.n_params,
+            "trainer_state_dict": self.state_dict(),
         }
         save_on_master(checkpoint, filepath)
         self.model = self.model.to(self.device)
+    
+    def state_dict(self):
+        return {
+            "epoch": self.epoch,
+            "n_steps": self.n_steps,
+            "training_time": self.training_time,
+            "n_params": self.n_params,
+            "val_loss": self.val_loss,
+            "min_val_loss": self.min_val_loss,
+            "count_for_scheduler_step": self.count_for_scheduler_step,
+            "count_for_val_step": self.count_for_val_step,
+        }
+    
+    def load_state_dict(self, state_dict):
+        self.epoch = state_dict["epoch"]
+        self.n_steps = state_dict["n_steps"]
+        self.training_time = state_dict["training_time"]
+        self.n_params = state_dict["n_params"]
+        self.val_loss = state_dict["val_loss"]
+        self.min_val_loss = state_dict["min_val_loss"]
+        self.count_for_scheduler_step = state_dict["count_for_scheduler_step"]
+        self.count_for_val_step = state_dict["count_for_val_step"]
     
     @property
     def lr(self):

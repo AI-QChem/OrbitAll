@@ -1,7 +1,7 @@
 {
     "run_name": "equiformerv2_qm9star_4000",
     "save_dir": "./train_results/equiformerv2/qm9star_4000",
-    "load_checkpoint": false,
+    "load_checkpoint": true,
     "checkpoint_dir": "./train_results/equiformerv2/qm9star_4000/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
@@ -12,11 +12,11 @@
     "distributed": true,
     "forces": false,
     "openshell": true,
-    "debug": true,
+    "debug": false,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
-    "charge_shift": true,
+    "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": true,
 
@@ -71,7 +71,7 @@
             {
                 "metric": "epoch",
                 "condition": "geq",
-                "value": 500
+                "value": 300
             }
         ]
     },

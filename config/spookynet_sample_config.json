@@ -1,8 +1,8 @@
 {
     "run_name": "spookynet_qm9star_subset",
     "save_dir": "./train_results/spookynet/qm9star_subset",
-    "load_checkpoint": false,
-    "checkpoint_dir": "",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/spookynet/qm9star_subset/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
@@ -12,11 +12,11 @@
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": true,
+    "debug": false,
     "mae_disp_units": ["eV", "mhartree", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
-    "charge_shift": true,
+    "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": true,
     
@@ -75,11 +75,6 @@
                 "metric": "training_time",
                 "condition": "greater",
                 "value": 604800
-            },
-            {
-                "metric": "epoch",
-                "condition": "geq",
-                "value": 500
             }
         ]
     },

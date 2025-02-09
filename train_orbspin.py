@@ -184,5 +184,8 @@ def main():
             "final_model_training_time": trainer.training_time,
         })
 
+    with open(os.path.join(args.save_dir, "done"), "w") as f:
+        f.write("done")
+    
 if __name__ == "__main__":
     main()

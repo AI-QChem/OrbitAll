@@ -128,4 +128,10 @@ class EquiformerV2Wrapper(ModelWrapper):
         return self.model(data).unsqueeze(-1)
 
 class NequIPWrapper(ModelWrapper):
-    pass
+    def __init__(self, **kwargs):
+        from .geom3D.models.NequIP.model import model_from_config
+        super(NequIPWrapper, self).__init__()
+        self.model = model_from_config(config=kwargs, initialize=True)
+
+    def _forward_batch_to_model(self, data):
+        return self.model(data)
