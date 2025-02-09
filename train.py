@@ -70,8 +70,20 @@ def main():
     """ Load Datset """
     # 3. Load dataset
     
-    train_dataset = MolDataset(args.data, mode="train", name="train", load_file=True)
-    val_dataset = MolDataset(args.data, mode="val", name="val", load_file=True)
+    train_dataset = MolDataset(
+        args.data,
+        mode="train",
+        name="train",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
+    val_dataset = MolDataset(
+        args.data,
+        mode="val",
+        name="val",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
     if "subsets" in args.data:
         val_datasets = [
             val_dataset.get_subset(
@@ -145,7 +157,13 @@ def main():
         return
 
     del train_dataset, val_dataset
-    test_dataset = MolDataset(args.data, mode="test", name="test", load_file=True)
+    test_dataset = MolDataset(
+        args.data,
+        mode="test",
+        name="test",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
     if "subsets" in args.data:
         test_datasets = [
             test_dataset.get_subset(

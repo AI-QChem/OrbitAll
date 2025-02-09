@@ -19,6 +19,7 @@ class MolFeature(Data):
         charge=torch.tensor([0]),
         spin=torch.tensor([0]),
         label=None,
+        base_label=None,
         batch=None,
         edge_index=None,
         **kwargs,
@@ -30,13 +31,17 @@ class MolFeature(Data):
         self.charge = charge
         self.spin = spin
         self.label = label
+        self.base_label = base_label
         self.batch = batch
         self.edge_index = edge_index
         for key, value in kwargs.items():
             setattr(self, key, value)
     
-    def get_label(self):
-        return self.label
+    def get_label(self, delta_learning=False):
+        if delta_learning:
+            return self.label - self.base_label
+        else:
+            return self.label
     
     def to(self, device):
         for key, value in self.to_dict().items():
@@ -103,7 +108,15 @@ class MolFeature(Data):
     
         
 class MolDataset(Dataset):
-    def __init__(self, config, mode="train", name=None, features=None, load_file=False):
+    def __init__(
+        self,
+        config,
+        mode="train",
+        name=None,
+        features=None,
+        load_file=False,
+        delta_learning=False
+    ):
         super().__init__()
         self.config = config
         if name is None:
@@ -113,6 +126,7 @@ class MolDataset(Dataset):
                 name = "unnamed"
         self.name = name
         self.mode = mode
+        self.delta_learning = delta_learning
         self.datafiles = self.config[f"{self.mode}_datafiles"]
         if mode == "train":
             self.size = self.config["train_size"]
@@ -126,6 +140,10 @@ class MolDataset(Dataset):
         self.label_unit = self.config["label_unit"]
         self.output_unit = self.config["output_unit"]
         self.geom_unit = self.config["geom_unit"]
+        if delta_learning and "base_label_unit" in self.config:
+            self.base_label_unit = self.config["base_label_unit"]
+        else:
+            self.base_label_unit = self.config["label_unit"]
         self.features = []
         
         if features is not None:
@@ -172,12 +190,16 @@ class MolDataset(Dataset):
         assert dataset["mode"] == self.mode, "Modes must match: {} != {}".format(dataset["mode"], self.mode)
         geom_scale = get_unit_conversion(dataset["geom_unit"], self.geom_unit)
         label_scale = get_unit_conversion(dataset["label_unit"], self.output_unit)
+        if self.delta_learning:
+            base_label_scale = get_unit_conversion(dataset["label_unit"], self.base_label_unit)
         
         new_feats = []
         
         for feat in dataset["data"]:
             feat["pos"] *= geom_scale
             feat["label"] *= label_scale
+            if self.delta_learning:
+                feat["base_label"] *= base_label_scale
             new_feats.append(MolFeature.from_dict(feat))
         
         return new_feats
@@ -191,6 +213,8 @@ class MolDataset(Dataset):
         # geometry in bohr
         geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
+        if self.delta_learning:
+            base_label_scale = get_unit_conversion(self.base_label_unit, self.base_label_unit)
         
         mol_ids = file[self.mode].keys()
         for mol in mol_ids:
@@ -204,6 +228,7 @@ class MolDataset(Dataset):
                     charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
                     spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
                     label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
+                    base_label=torch.FloatTensor([feat[self.config["base_label"]][()]]) * base_label_scale if self.delta_learning else None,
                 )
                 new_feats.append(molfeat)
         
@@ -218,7 +243,8 @@ class MolDataset(Dataset):
             mode=self.mode,
             name=name,
             features=[feat for feat in self.features if filter_fn(feat)],
-            load_file=False
+            load_file=False,
+            delta_learning=self.delta_learning
         )
     
     def save_to_dict(self, file_path=None):
@@ -243,6 +269,11 @@ class MolDataset(Dataset):
                 edge_index = torch.cat([edge_index, f.edge_index + head], dim=1)
                 head += len(f.z)
         
+        if self.delta_learning:
+            base_label = torch.stack([f.base_label for f in feats], dim=0)
+        else:
+            base_label = None
+        
         batched = MolFeature(
             name=name,
             z=z,
@@ -250,6 +281,7 @@ class MolDataset(Dataset):
             charge=charge,
             spin=spin,
             label=label,
+            base_label=base_label,
             batch=batch,
             edge_index=edge_index
         )
@@ -257,8 +289,17 @@ class MolDataset(Dataset):
         return batched
 
 class OrbSpinDataset(MolDataset):
-    def __init__(self, config, mode="train", name=None, features=None, load_file=False, show_tqdm=False):
-        super().__init__(config, mode, name=name, features=features, load_file=False)
+    def __init__(
+        self,
+        config,
+        mode="train",
+        name=None,
+        features=None,
+        load_file=False,
+        show_tqdm=False,
+        delta_learning=False
+    ):
+        super().__init__(config, mode, name=name, features=features, load_file=False, delta_learning=delta_learning)
         self.show_tqdm = show_tqdm
         from models.orbspin.models import o3
         from models.orbspin.config import AOConfig
@@ -321,6 +362,8 @@ class OrbSpinDataset(MolDataset):
         
         geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
+        if self.delta_learning:
+            base_label_scale = get_unit_conversion(self.base_label_unit, self.base_label_unit)
         
         new_feats = []
         
@@ -342,6 +385,7 @@ class OrbSpinDataset(MolDataset):
                 charge=torch.FloatTensor([feat["charge"][()]]) if "charge" in feat else torch.FloatTensor([0]),
                 spin=torch.FloatTensor([feat["net_spin"][()]]) if "net_spin" in feat else torch.FloatTensor([0]),
                 label=torch.FloatTensor([feat[self.config["label"]][()]]) * label_scale,
+                base_label=torch.FloatTensor([feat[self.config["base_label"]][()]]) * base_label_scale if self.delta_learning else None,
                 symbols=[self.sym_dict[z] for z in feat["atomic_numbers"][()]],
                 feat_2body=feat_2body,
             )
@@ -360,6 +404,10 @@ class OrbSpinDataset(MolDataset):
         return new_feats
 
     def batcher(self, feats):
+        if self.delta_learning:
+            base_label = torch.stack([f.base_label for f in feats], dim=0)
+        else:
+            base_label = None
         batched = MolFeature(
             name=[f.name for f in feats],
             z=torch.concat([f.z for f in feats], dim=0),
@@ -369,6 +417,7 @@ class OrbSpinDataset(MolDataset):
             label=torch.stack([f.label for f in feats], dim=0),
             lr_vl=VerletList.batch([f.lr_vl for f in feats]),
             batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long(),
+            base_label=base_label
         )
         batched.batched = True
         return batched

@@ -12,13 +12,14 @@
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": false,
+    "debug": true,
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
     "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": true,
+    "delta_learning": false,
     
     "data": {
         "train_datafiles": [
@@ -33,7 +34,7 @@
         "train_size": 4000,
         "val_size": 400,
         "test_size": 4000,
-        "batch_size": 100,
+        "batch_size": 64,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "eV",
@@ -44,38 +45,41 @@
             {"spin": 0, "charge": -1, "name": "anion"}
         ],
         "geom_unit": "angstrom",
-        "cutoff": 5.0,
+        "cutoff": 4.0,
         "prepare_edges": true
     },
 
     "optim": {
         "optimizer": {
             "name": "torch_adam",
-            "lr": 0.001,
+            "lr": 0.005,
             "amsgrad": true
         },
         "lr_scheduler": {
-            "name": "linear_warmup_exponential_decay",
-            "warmup_epoch": 3000,
-            "gamma": 0.9999988487081163
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.8,
+            "patience": 50,
+            "threshold": 0.0
         },
-        "ema": {
-            "decay": 0.999
-        },
-        "loss_type": "l1",
-        "step_scheduler_every": "1 batch",
-        "notify_scheduler": "none",
+        "loss_type": "mse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
         "val_every": "1 epoch",
         "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-6
+            },
             {
                 "metric": "training_time",
                 "condition": "greater",
                 "value": 604800
             },
             {
-                "metric": "n_steps",
+                "metric": "epoch",
                 "condition": "geq",
-                "value": 3000000
+                "value": 1000000
             }
         ]
     },

@@ -19,7 +19,8 @@
     "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": false,
-    
+    "delta_learning": true,
+
     "data": {
         "train_datafiles": [
           "./data/qm9star_subset.hdf5"
@@ -36,6 +37,7 @@
         "batch_size": 100,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
+        "base_label_unit": "hartree",
         "output_unit": "mhartree",
         "geom_unit": "bohr",
         "subsets": [

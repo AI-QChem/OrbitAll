@@ -21,6 +21,7 @@ def setup_args():
     parser.add_argument("--charge-shift", type=bool, default=None)
     parser.add_argument("--elementwise-shift", type=bool, default=None)
     parser.add_argument("--normalize-label", type=bool, default=None)
+    parser.add_argument("--delta-learning", type=bool, default=None)
     
     parser.add_argument("--distributed", type=bool, default=None)
     parser.add_argument("--local-rank", type=int, default=None)

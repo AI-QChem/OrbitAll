@@ -134,4 +134,11 @@ class NequIPWrapper(ModelWrapper):
         self.model = model_from_config(config=kwargs, initialize=True)
 
     def _forward_batch_to_model(self, data):
-        return self.model(data)
+        return self.model({
+            "edge_index": data.edge_index,
+            "pos": data.pos,
+            "atom_types": data.z,
+            "charge": data.charge,
+            "spin": data.spin,
+            "batch": data.batch,
+        })["total_energy"]

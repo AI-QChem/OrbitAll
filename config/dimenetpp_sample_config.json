@@ -19,6 +19,7 @@
     "charge_shift": false,
     "elementwise_shift": true,
     "normalize_label": true,
+    "delta_learning": false,
     
     "data": {
         "train_datafiles": [

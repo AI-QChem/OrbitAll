@@ -294,7 +294,7 @@ def load_callable(obj: Union[str, Callable], prefix: Optional[str] = None) -> Ca
     elif isinstance(obj, str):
         print("obj", obj)
         print("prefix", prefix)
-        prefix = "Geom3D.models.{}".format(prefix)
+        prefix = "models.geom3D.models.{}".format(prefix)
         print("prefix", prefix)
         if "." not in obj:
             # It's an unqualified name

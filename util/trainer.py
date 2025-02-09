@@ -77,6 +77,7 @@ class MolTrainer:
         
         self.distributed = False
         self.stop_training = False
+        self.delta_learning = self.config.delta_learning
         
         self.max_gradient_norm = None
         if "max_gradient_norm" in self.config.optim:
@@ -145,7 +146,7 @@ class MolTrainer:
             
             batch = batch.to(self.device)
             pred = self.model(batch)
-            y = batch.get_label()
+            y = batch.get_label(delta_learning=self.delta_learning)
             loss = self.loss_fn(y, pred)
             with torch.no_grad():
                 mae = self.mae_fn(y, pred)
@@ -196,7 +197,7 @@ class MolTrainer:
             batch = batch.to(self.device)
             with torch.no_grad():
                 pred = self.model(batch)
-                y = batch.get_label()
+                y = batch.get_label(delta_learning=self.delta_learning)
                 loss = self.loss_fn(y, pred)
                 mae = self.mae_fn(y, pred)
                 
@@ -309,7 +310,7 @@ class MolTrainer:
         
         for i in range(n_mols):
             mol_feat = dataset[i]
-            label = mol_feat.get_label().item()
+            label = mol_feat.get_label(delta_learning=self.delta_learning).item()
             labels.append(label)
             n_els = []
             for el in p_els:
@@ -434,6 +435,7 @@ class MolTrainer:
             "min_val_loss": self.min_val_loss,
             "count_for_scheduler_step": self.count_for_scheduler_step,
             "count_for_val_step": self.count_for_val_step,
+            "delta_learning": self.delta_learning,
         }
     
     def load_state_dict(self, state_dict):
@@ -445,6 +447,7 @@ class MolTrainer:
         self.min_val_loss = state_dict["min_val_loss"]
         self.count_for_scheduler_step = state_dict["count_for_scheduler_step"]
         self.count_for_val_step = state_dict["count_for_val_step"]
+        self.delta_learning = state_dict["delta_learning"]
     
     @property
     def lr(self):
