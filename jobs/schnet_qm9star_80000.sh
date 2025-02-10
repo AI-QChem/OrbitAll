@@ -19,4 +19,4 @@
 mkdir -p train_results/schnet/schnet_qm9star_80000
 cp config/schnet/schnet_qm9star_80000.json train_results/schnet/schnet_qm9star_80000/
 
-srun python -m torch.distributed.launch --nproc_per_node=1 scripts/train.py --config-file config/schnet/schnet_qm9star_80000.json
+srun python -m torch.distributed.launch --nproc_per_node=1 train.py --config-file config/schnet/schnet_qm9star_80000.json

@@ -19,4 +19,4 @@
 mkdir -p train_results/dimenetpp/dimenetpp_qm9star_4000
 cp config/dimenetpp/dimenetpp_qm9star_4000.json train_results/dimenetpp/dimenetpp_qm9star_4000/
 
-srun python scripts/train.py --config-file config/dimenetpp/dimenetpp_qm9star_4000.json
+srun python train.py --config-file config/dimenetpp/dimenetpp_qm9star_4000.json

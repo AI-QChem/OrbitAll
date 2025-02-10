@@ -19,4 +19,4 @@
 mkdir -p train_results/schnet/schnet_qm9star_20000
 cp config/schnet/schnet_qm9star_20000.json train_results/schnet/schnet_qm9star_20000/
 
-srun python scripts/train.py --config-file config/schnet/schnet_qm9star_20000.json
+srun python train.py --config-file config/schnet/schnet_qm9star_20000.json

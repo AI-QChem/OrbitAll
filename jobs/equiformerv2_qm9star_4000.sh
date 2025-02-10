@@ -19,4 +19,4 @@
 mkdir -p train_results/equiformerv2/equiformerv2_qm9star_4000
 cp config/equiformerv2/equiformerv2_qm9star_4000.json train_results/equiformerv2/equiformerv2_qm9star_4000/
 
-srun python scripts/train.py --config-file config/equiformerv2/equiformerv2_qm9star_4000.json
+srun python train.py --config-file config/equiformerv2/equiformerv2_qm9star_4000.json
