@@ -19,4 +19,4 @@
 mkdir -p train_results/painn/painn_qm9star_10000
 cp config/painn/painn_qm9star_10000.json train_results/painn/painn_qm9star_10000/
 
-srun python train.py --config-file config/painn/painn_qm9star_10000.json
+srun python scripts/train.py --config-file config/painn/painn_qm9star_10000.json

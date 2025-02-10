@@ -19,4 +19,4 @@
 mkdir -p train_results/spookynet/spookynet_qm9star_20000
 cp config/spookynet/spookynet_qm9star_20000.json train_results/spookynet/spookynet_qm9star_20000/
 
-srun python train_spookynet.py --config-file config/spookynet/spookynet_qm9star_20000.json
+srun python scripts/train_spookynet.py --config-file config/spookynet/spookynet_qm9star_20000.json

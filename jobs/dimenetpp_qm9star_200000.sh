@@ -19,4 +19,4 @@
 mkdir -p train_results/dimenetpp/dimenetpp_qm9star_200000
 cp config/dimenetpp/dimenetpp_qm9star_200000.json train_results/dimenetpp/dimenetpp_qm9star_200000/
 
-srun python -m torch.distributed.launch --nproc_per_node=1 train.py --config-file config/dimenetpp/dimenetpp_qm9star_200000.json
+srun python -m torch.distributed.launch --nproc_per_node=1 scripts/train.py --config-file config/dimenetpp/dimenetpp_qm9star_200000.json
