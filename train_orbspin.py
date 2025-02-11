@@ -21,7 +21,7 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "orbspin-baselines"
+PROJECT_NAME = "orbspin-baselines-dbc"
 ENTITY_NAME = "orbspin"
 
 def main():
@@ -188,7 +188,7 @@ def main():
     trainer.evaluate_multiple_loaders(test_loaders, mode="test")
 
     if args.use_wandb and not args.debug and is_main_process():
-        trainer.wandb_run.log({
+        logger.wandb_run.log({
             "final_model_n_params": trainer.n_params,
             "final_model_training_time": trainer.training_time,
         })
