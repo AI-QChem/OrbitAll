@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from torch_scatter import scatter
 
 from .PaiNN_utils import Dense, scatter_add, replicate_module, GaussianRBF, CosineCutoff, build_mlp
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 class PaiNNInteraction(nn.Module):

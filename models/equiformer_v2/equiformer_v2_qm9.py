@@ -46,7 +46,7 @@ from .transformer_block import (
 )
 from .input_block import EdgeDegreeEmbedding
 
-from Geom3D.models.Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 _RESCALE = True
 _USE_BIAS = True

@@ -13,7 +13,7 @@ from torch_sparse import SparseTensor
 import torch.nn.functional as F
 
 from .DimeNet_utils import bessel_basis, real_sph_harm
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 def swish(x):

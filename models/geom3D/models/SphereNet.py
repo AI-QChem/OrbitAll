@@ -13,7 +13,7 @@ from torch_sparse import SparseTensor
 
 from .DimeNet import ResidualLayer
 from .SphereNet_utils import angle_emb, dist_emb, torsion_emb
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

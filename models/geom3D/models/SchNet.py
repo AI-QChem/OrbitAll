@@ -12,7 +12,7 @@ from torch_geometric.data.makedirs import makedirs
 from torch_geometric.nn import MessagePassing, radius_graph
 from torch_scatter import scatter
 
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 class SchNet(torch.nn.Module):
