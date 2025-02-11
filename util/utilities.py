@@ -189,7 +189,7 @@ class TrainLogger(Logger):
                 "epoch": self.epoch,
                 "{} Loss ({})".format(name, self.loss_type): loss,
                 "{} MAE: ".format(name): mae,
-            })
+            }, step=self.epoch, commit=False)
 
 
 def count_params(model):
