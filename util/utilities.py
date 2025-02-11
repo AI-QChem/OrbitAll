@@ -188,7 +188,7 @@ class TrainLogger(Logger):
             self.wandb_run.log({
                 "epoch": self.epoch,
                 "{} Loss ({})".format(name, self.loss_type): loss,
-                "{} MAE: ".format(name): mae,
+                "{} MAE (meV): ".format(name): mae * get_unit_conversion(self.in_unit, "meV"),
             }, step=self.epoch, commit=False)
 
 
