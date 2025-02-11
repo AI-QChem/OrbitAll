@@ -46,7 +46,7 @@ from .transformer_block import (
 )
 from .input_block import EdgeDegreeEmbedding
 
-from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
+from ..spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 _RESCALE = True
 _USE_BIAS = True
@@ -379,10 +379,8 @@ class EquiformerV2_QM9(BaseModel):
         self.device = data.pos.device
 
         # atomic_numbers = data.atomic_numbers.long()
-        # atomic_numbers = data.z.long()
-        atomic_numbers = data.x.long()
+        atomic_numbers = data.z.long()
         num_atoms = len(atomic_numbers)
-        pos = data.pos
 
         (
             edge_index,
