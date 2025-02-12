@@ -100,6 +100,7 @@ class Logger:
         self.debug = debug
 
         self.logger = logging.getLogger(name)
+        self.logger.propagate = False  # Prevents log duplication (for NequIP)
         self.logger.setLevel(logging.INFO)
         formatter = logging.Formatter("%(message)s")
 

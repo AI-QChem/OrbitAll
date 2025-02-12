@@ -11,7 +11,7 @@
     "distributed": false,
     "forces": false,
     "openshell": true,
-    "debug": true,
+    "debug": false,
     "mae_disp_units": [
         "mhartree",
         "meV",
