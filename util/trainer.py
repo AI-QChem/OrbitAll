@@ -59,12 +59,12 @@ class MolTrainer:
         
         if args.load_checkpoint:
             assert args.checkpoint_dir is not None, "checkpoint_dir is not set."
-            checkpoint = torch.load(args.checkpoint_dir)
-            self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
-            self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
-            self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
-            self.epoch = checkpoint["epoch"]
-            self.training_time = checkpoint["training_time"]
+            if os.path.exists(args.checkpoint_dir):
+                checkpoint = torch.load(args.checkpoint_dir)
+                self.model.load_state_dict(checkpoint["model_state_dict"], strict=False)
+                self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+                self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+                self.load_state_dict(checkpoint["trainer_state_dict"])
             
         if args.load_pretrained:
             assert args.pretrained_dir is not None, "pretrained_dir is not set."
@@ -77,6 +77,7 @@ class MolTrainer:
         
         self.distributed = False
         self.stop_training = False
+        self.delta_learning = self.config.delta_learning
         
         self.max_gradient_norm = None
         if "max_gradient_norm" in self.config.optim:
@@ -111,6 +112,11 @@ class MolTrainer:
         self.device = device
         if self.ema_model is not None:
             self.ema_model.to(device)
+        for state in self.optimizer.state.values():
+            for k, v in state.items():
+                if isinstance(v, torch.Tensor):
+                    state[k] = v.to(self.device)
+        
     
     def register_loader(self, loader, mode="train"):
         if mode == "train":
@@ -145,7 +151,7 @@ class MolTrainer:
             
             batch = batch.to(self.device)
             pred = self.model(batch)
-            y = batch.get_label()
+            y = batch.get_label(delta_learning=self.delta_learning)
             loss = self.loss_fn(y, pred)
             with torch.no_grad():
                 mae = self.mae_fn(y, pred)
@@ -171,8 +177,8 @@ class MolTrainer:
         if log:
             self.logger.log_result(
                 "train",
-                train_loss / len(loader.dataset),
-                mae=train_mae / len(loader.dataset),
+                train_loss / len(loader),
+                mae=train_mae / len(loader),
             )
         
         self.step("epoch")
@@ -196,7 +202,7 @@ class MolTrainer:
             batch = batch.to(self.device)
             with torch.no_grad():
                 pred = self.model(batch)
-                y = batch.get_label()
+                y = batch.get_label(delta_learning=self.delta_learning)
                 loss = self.loss_fn(y, pred)
                 mae = self.mae_fn(y, pred)
                 
@@ -208,8 +214,8 @@ class MolTrainer:
         if log:
             self.logger.log_result(
                 loader.dataset.name,
-                eval_loss / len(loader.dataset),
-                mae=eval_mae / len(loader.dataset),
+                eval_loss / len(loader),
+                mae=eval_mae / len(loader),
             )
         return eval_loss, eval_mae
     
@@ -221,7 +227,7 @@ class MolTrainer:
             eval_loss, eval_mae = self.evaluate(loader, mode=mode, log=log)
             eval_loss_total += eval_loss
             eval_mae_total += eval_mae
-            eval_size += len(loader.dataset)
+            eval_size += len(loader)
         
         self.val_loss = eval_loss_total
         if eval_loss_total < self.min_val_loss:
@@ -309,7 +315,7 @@ class MolTrainer:
         
         for i in range(n_mols):
             mol_feat = dataset[i]
-            label = mol_feat.get_label().item()
+            label = mol_feat.get_label(delta_learning=self.delta_learning).item()
             labels.append(label)
             n_els = []
             for el in p_els:
@@ -419,11 +425,34 @@ class MolTrainer:
             "model_state_dict": self.model.cpu().state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
             "scheduler_state_dict": self.scheduler.state_dict(),
-            "training_time": self.training_time,
-            "n_params": self.n_params,
+            "trainer_state_dict": self.state_dict(),
         }
         save_on_master(checkpoint, filepath)
         self.model = self.model.to(self.device)
+    
+    def state_dict(self):
+        return {
+            "epoch": self.epoch,
+            "n_steps": self.n_steps,
+            "training_time": self.training_time,
+            "n_params": self.n_params,
+            "val_loss": self.val_loss,
+            "min_val_loss": self.min_val_loss,
+            "count_for_scheduler_step": self.count_for_scheduler_step,
+            "count_for_val_step": self.count_for_val_step,
+            "delta_learning": self.delta_learning,
+        }
+    
+    def load_state_dict(self, state_dict):
+        self.epoch = state_dict["epoch"]
+        self.n_steps = state_dict["n_steps"]
+        self.training_time = state_dict["training_time"]
+        # self.n_params = state_dict["n_params"]
+        self.val_loss = state_dict["val_loss"]
+        self.min_val_loss = state_dict["min_val_loss"]
+        self.count_for_scheduler_step = state_dict["count_for_scheduler_step"]
+        self.count_for_val_step = state_dict["count_for_val_step"]
+        self.delta_learning = state_dict["delta_learning"]
     
     @property
     def lr(self):

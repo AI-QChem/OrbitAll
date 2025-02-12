@@ -1,5 +1,5 @@
 def get_model(args):
-    model_name = args.model.pop("name").lower()
+    model_name = args.model["name"].lower()
     if model_name in ["orbspin", "orbnet_equi", "orbnetequi"]:
         from models.wrappers import OrbSpinWrapper
         from models.orbspin.config import AOConfig
@@ -13,10 +13,9 @@ def get_model(args):
     elif model_name == "painn":
         from models.wrappers import PaiNNWrapper
         model = PaiNNWrapper(**args.model)
-    elif model_name == "allegro":
-        model = None
-        # from models.geom3D.models.Allegro.model import model_from_config
-        # model = model_from_config(config=args.model, initialize=True)
+    elif model_name == "nequip":
+        from models.wrappers import NequIPWrapper
+        model = NequIPWrapper(**args.model)
     elif model_name in ["dimenetpp", "dimenetplusplus", "dimenet++"]:
         from models.wrappers import DimeNetPlusPlusWrapper
         model = DimeNetPlusPlusWrapper(**args.model)

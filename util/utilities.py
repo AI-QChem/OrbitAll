@@ -100,6 +100,7 @@ class Logger:
         self.debug = debug
 
         self.logger = logging.getLogger(name)
+        self.logger.propagate = False  # Prevents log duplication (for NequIP)
         self.logger.setLevel(logging.INFO)
         formatter = logging.Formatter("%(message)s")
 
@@ -188,8 +189,8 @@ class TrainLogger(Logger):
             self.wandb_run.log({
                 "epoch": self.epoch,
                 "{} Loss ({})".format(name, self.loss_type): loss,
-                "{} MAE: ".format(name): mae,
-            })
+                "{} MAE (meV): ".format(name): mae * get_unit_conversion(self.in_unit, "meV"),
+            }, step=self.epoch, commit=False)
 
 
 def count_params(model):

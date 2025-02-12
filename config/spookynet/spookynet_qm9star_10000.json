@@ -1,0 +1,110 @@
+{
+    "run_name": "spookynet_qm9star_10000",
+    "save_dir": "./train_results/spookynet/spookynet_qm9star_10000",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/spookynet/spookynet_qm9star_10000/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
+    "charge_shift": false,
+    "elementwise_shift": true,
+    "normalize_label": true,
+    "delta_learning": false,
+    "data": {
+        "train_datafiles": [
+            "./data/preprocessed/preprocessed_train_10000.pt"
+        ],
+        "val_datafiles": [
+            "./data/preprocessed/preprocessed_val_1000.pt"
+        ],
+        "test_datafiles": [
+            "./data/preprocessed/preprocessed_test_75280.pt"
+        ],
+        "train_size": 10000,
+        "val_size": 1000,
+        "test_size": 75280,
+        "batch_size": 100,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
+        ],
+        "geom_unit": "angstrom"
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.001,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 25,
+            "threshold": 0.0
+        },
+        "ema": {
+            "decay": 0.999
+        },
+        "loss_type": "rmse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-05
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
+    },
+    "model": {
+        "name": "SpookyNet",
+        "num_features": 128,
+        "num_modules": 6,
+        "Zmax": 87
+    }
+}

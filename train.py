@@ -7,7 +7,7 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from util.data import MolDataset, MolFeature
+from util.data import MolDataset, OrbSpinDataset, SpookyNetDataset
 from util.utilities import (
     TrainLogger,
     get_unit_conversion,
@@ -21,7 +21,7 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "orbspin-baselines"
+PROJECT_NAME = "orbspin-baselines-dbc"
 ENTITY_NAME = "orbspin"
 
 def main():
@@ -33,6 +33,9 @@ def main():
 
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]
+        
+    if args.save_dir is None:
+        raise ValueError("save_dir is not set")
     
     logger = TrainLogger(
         __name__,
@@ -47,9 +50,8 @@ def main():
         in_unit=args.data["output_unit"],
         out_units=args.mae_disp_units,
     )
-    
-    if args.save_dir is None:
-        raise ValueError("save_dir is not set")
+
+
     
     if args.distributed:
         torch.cuda.set_device(args.local_rank)
@@ -69,9 +71,27 @@ def main():
     
     """ Load Datset """
     # 3. Load dataset
-    
-    train_dataset = MolDataset(args.data, mode="train", name="train", load_file=True)
-    val_dataset = MolDataset(args.data, mode="val", name="val", load_file=True)
+    if args.model["name"] == "OrbSpin":
+        DatasetClass = OrbSpinDataset
+    elif args.model["name"] == "SpookyNet":
+        DatasetClass = SpookyNetDataset
+    else:
+        DatasetClass = MolDataset
+
+    train_dataset = DatasetClass(
+        args,
+        mode="train",
+        name="train",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
+    val_dataset = DatasetClass(
+        args,
+        mode="val",
+        name="val",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
     if "subsets" in args.data:
         val_datasets = [
             val_dataset.get_subset(
@@ -145,7 +165,13 @@ def main():
         return
 
     del train_dataset, val_dataset
-    test_dataset = MolDataset(args.data, mode="test", name="test", load_file=True)
+    test_dataset = DatasetClass(
+        args,
+        mode="test",
+        name="test",
+        load_file=True,
+        delta_learning=args.delta_learning
+    )
     if "subsets" in args.data:
         test_datasets = [
             test_dataset.get_subset(
@@ -180,10 +206,13 @@ def main():
     trainer.evaluate_multiple_loaders(test_loaders, mode="test")
 
     if args.use_wandb and not args.debug and is_main_process():
-        trainer.wandb_run.log({
+        logger.wandb_run.log({
             "final_model_n_params": trainer.n_params,
             "final_model_training_time": trainer.training_time,
         })
-
+    
+    with open(os.path.join(args.save_dir, "done"), "w") as f:
+        f.write("done")
+        
 if __name__ == "__main__":
     main()

@@ -1,3 +1,11 @@
+# Original file from Geom3D (https://github.com/chao1224/Geom3D)
+# Copyright (c) 2023 Shengchao Liu - Licensed under MIT (see models/geom3D/LICENSE)
+#
+# Modifications by Maurice D. Hanisch - 2025
+# - Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 '''
 credit to https://github.com/atomistic-machine-learning/SchNetpack/blob/dev/src/SchNetpack/representation/PaiNN.py
 '''
@@ -9,7 +17,7 @@ import torch.nn.functional as F
 from torch_scatter import scatter
 
 from .PaiNN_utils import Dense, scatter_add, replicate_module, GaussianRBF, CosineCutoff, build_mlp
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 class PaiNNInteraction(nn.Module):

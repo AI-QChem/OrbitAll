@@ -1,3 +1,11 @@
+# Original file from Geom3D (https://github.com/chao1224/Geom3D)
+# Copyright (c) 2023 Shengchao Liu - Licensed under MIT (see models/geom3D/LICENSE)
+#
+# Modifications by Maurice D. Hanisch - 2025
+# - Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 import logging
 from typing import Optional, List
 
@@ -11,7 +19,7 @@ from ..data.transforms import TypeMapper
 from ..utils import scatter
 from ._graph_mixin import GraphModuleMixin
 
-from ...Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from .....spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 class AtomwiseOperation(GraphModuleMixin, torch.nn.Module):

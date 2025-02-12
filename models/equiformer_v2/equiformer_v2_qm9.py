@@ -1,3 +1,12 @@
+# Original code from equiformer_v2 (https://github.com/atomicarchitects/equiformer_v2)
+# Copyright (c) 2023 Yi-Lun Liao - Licensed under MIT (see models/equiformer_v2/LICENSE)
+#
+# Modifications by Beom Seok Kang and Maurice D. Hanisch - 2025
+# - BSK: Make model compatible with the QM9 dataset
+# - MDH: Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 import logging
 import time
 import math
@@ -46,7 +55,7 @@ from .transformer_block import (
 )
 from .input_block import EdgeDegreeEmbedding
 
-from Geom3D.models.Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ..spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 _RESCALE = True
 _USE_BIAS = True
@@ -379,10 +388,8 @@ class EquiformerV2_QM9(BaseModel):
         self.device = data.pos.device
 
         # atomic_numbers = data.atomic_numbers.long()
-        # atomic_numbers = data.z.long()
-        atomic_numbers = data.x.long()
+        atomic_numbers = data.z.long()
         num_atoms = len(atomic_numbers)
-        pos = data.pos
 
         (
             edge_index,

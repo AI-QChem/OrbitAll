@@ -1,0 +1,142 @@
+{
+    "run_name": "equiformerv2_qm9star_10000",
+    "save_dir": "./train_results/equiformerv2/equiformerv2_qm9star_10000",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/equiformerv2/equiformerv2_qm9star_10000/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
+    "charge_shift": false,
+    "elementwise_shift": true,
+    "normalize_label": true,
+    "delta_learning": false,
+    "data": {
+        "train_datafiles": [
+            "./data/preprocessed/preprocessed_train_10000.pt"
+        ],
+        "val_datafiles": [
+            "./data/preprocessed/preprocessed_val_1000.pt"
+        ],
+        "test_datafiles": [
+            "./data/preprocessed/preprocessed_test_75280.pt"
+        ],
+        "train_size": 10000,
+        "val_size": 1000,
+        "test_size": 75280,
+        "batch_size": 64,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
+        ],
+        "geom_unit": "angstrom",
+        "cutoff": 5.0
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adamW",
+            "lr": 0.00015
+        },
+        "lr_scheduler": {
+            "name": "linear_warmup_cosine_annealing",
+            "max_epoch": 300,
+            "warmup_epoch": 5,
+            "eta_min": 1.5e-06
+        },
+        "loss_type": "smoothl1",
+        "step_scheduler_every": "1 epoch",
+        "notify_scheduler": "none",
+        "val_every": "1 epoch",
+        "stopping_conditions": [
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 300
+            }
+        ]
+    },
+    "model": {
+        "name": "EquiformerV2",
+        "use_pbc": false,
+        "regress_forces": false,
+        "otf_graph": true,
+        "max_neighbors": 500,
+        "max_radius": 5.0,
+        "max_num_elements": 90,
+        "num_layers": 5,
+        "sphere_channels": 96,
+        "attn_hidden_channels": 48,
+        "num_heads": 4,
+        "attn_alpha_channels": 64,
+        "attn_value_channels": 24,
+        "ffn_hidden_channels": 96,
+        "norm_type": "layer_norm_sh",
+        "lmax_list": [
+            4
+        ],
+        "mmax_list": [
+            4
+        ],
+        "grid_resolution": 18,
+        "num_sphere_samples": 128,
+        "edge_channels": 64,
+        "use_atom_edge_embedding": true,
+        "share_atom_edge_embedding": false,
+        "distance_function": "gaussian",
+        "num_distance_basis": 512,
+        "attn_activation": "silu",
+        "use_s2_act_attn": false,
+        "use_attn_renorm": true,
+        "ffn_activation": "silu",
+        "use_gate_act": false,
+        "use_grid_mlp": true,
+        "use_sep_s2_act": true,
+        "alpha_drop": 0.0,
+        "drop_path_rate": 0.0,
+        "proj_drop": 0.0,
+        "weight_init": "uniform"
+    }
+}

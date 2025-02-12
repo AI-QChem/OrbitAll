@@ -1,3 +1,11 @@
+# Original file from Geom3D (https://github.com/chao1224/Geom3D)
+# Copyright (c) 2023 Shengchao Liu - Licensed under MIT (see models/geom3D/LICENSE)
+#
+# Modifications by Maurice D. Hanisch - 2025
+# - Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 import os
 import os.path as osp
 from math import pi as PI
@@ -13,7 +21,7 @@ from torch_sparse import SparseTensor
 import torch.nn.functional as F
 
 from .DimeNet_utils import bessel_basis, real_sph_harm
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 def swish(x):

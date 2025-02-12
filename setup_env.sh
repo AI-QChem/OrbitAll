@@ -91,7 +91,7 @@ pip install numpy scipy pandas scikit-learn h5py
 pip install ase biopython rdkit selfies
 
 # Deep Learning & Optimization
-pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers atom3d lightning
+pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers atom3d lightning ema-pytorch torch-gauge
 
 # Multiprocessing & Performance
 pip install cython joblib
@@ -117,29 +117,9 @@ pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jup
 # Miscellaneous Dependencies
 pip install tqdm pydantic pydantic-core pyparsing requests urllib3
 
-echo -e "${CYAN}\nStep 9: Installing the models...${NC}"
-cd models/Geom3D-priv
+cd models/equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
 pip install -e .
-cd ../equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
-pip install -e .
-cd ../..
-pip install -e .
-cd ../torchmd-net
-pip install -e .
-cd ../..
+cd ../../../..
 
-echo -e "\n===================================="
-echo -e "${CYAN}Verifying installation of models...${NC}"
-python -c "
-try:
-    import Geom3D
-    import nets
-    import torchmdnet
-    print('${GREEN}All models installed successfully.${NC}')
-except ImportError as e:
-    print('${RED}Error importing models:${NC}', e)
-    exit(1)
-"
-echo -e "===================================="
 
 echo -e "${GREEN}\nInstallation complete!${NC}"

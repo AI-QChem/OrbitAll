@@ -1,3 +1,11 @@
+# Original file from Geom3D (https://github.com/chao1224/Geom3D)
+# Copyright (c) 2023 Shengchao Liu - Licensed under MIT (see models/geom3D/LICENSE)
+#
+# Modifications by Maurice D. Hanisch - 2025
+# - Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 from math import pi as PI
 from math import sqrt
 
@@ -13,7 +21,7 @@ from torch_sparse import SparseTensor
 
 from .DimeNet import ResidualLayer
 from .SphereNet_utils import angle_emb, dist_emb, torsion_emb
-from .Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from ...spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
