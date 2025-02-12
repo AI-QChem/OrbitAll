@@ -11,7 +11,7 @@ from ..data.transforms import TypeMapper
 from ..utils import scatter
 from ._graph_mixin import GraphModuleMixin
 
-from ...Spookynet_utils.electronic_embedding import ElectronicEmbedding
+from .....spookynet.modules.electronic_embedding import ElectronicEmbedding
 
 
 class AtomwiseOperation(GraphModuleMixin, torch.nn.Module):
