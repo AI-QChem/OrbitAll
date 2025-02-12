@@ -22,9 +22,24 @@ echo -e "${CYAN}\nStep 3: Detecting system CUDA version...${NC}"
 # Detect CUDA version from nvcc if available
 if command -v nvcc &> /dev/null; then
     CUDA_VERSION=$(nvcc --version | grep "release" | awk '{print $5}' | cut -d',' -f1)
-    echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION${NC}"
+    echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION (found in PATH).${NC}"
+    
+elif module load cuda &> /dev/null; then
+    echo -e "${CYAN}nvcc not found in PATH. Attempting to load CUDA module...${NC}"
+    
+    if command -v nvcc &> /dev/null; then
+        CUDA_VERSION=$(nvcc --version | grep "release" | awk '{print $5}' | cut -d',' -f1)
+        echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION (loaded via module).${NC}"
+    else
+        echo -e "${RED}CUDA module was loaded, but nvcc is still not found. Something might be misconfigured.${NC}"
+        echo -e "${RED}Check if the CUDA module is correctly set up or manually add CUDA to your PATH.${NC}"
+        exit 1
+    fi
+
 else
-    echo -e "${RED}CUDA is not installed or not in PATH. Exiting...${NC}"
+    echo -e "${RED}CUDA is not installed, not in PATH, and no CUDA module is available.${NC}"
+    echo -e "${RED}Ensure that CUDA is installed or try loading it manually with 'module load cuda'.${NC}"
+    echo -e "${RED}If using a cluster, contact your system administrator to verify CUDA availability.${NC}"
     exit 1
 fi
 
