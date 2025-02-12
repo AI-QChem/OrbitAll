@@ -1,3 +1,11 @@
+# Original file from Geom3D (https://github.com/chao1224/Geom3D)
+# Copyright (c) 2023 Shengchao Liu - Licensed under MIT (see models/geom3D/LICENSE)
+#
+# Modifications by Maurice D. Hanisch - 2025
+# - Added spin and charge embeddings inspired by SpookyNet (https://github.com/OUnke/SpookyNet)
+#
+# This file remains under the original MIT license.
+
 import os
 import os.path as osp
 from math import pi as PI
