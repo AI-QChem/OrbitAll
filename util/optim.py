@@ -77,11 +77,11 @@ def rmse(y, pred):
 def get_metric_fn(type):
     type = type.lower()
     if type in ["l1", "mae"]:
-        return nn.L1Loss(reduction="sum")
+        return nn.L1Loss(reduction="mean")
     elif type == "mse":
-        return nn.MSELoss(reduction="sum")
+        return nn.MSELoss(reduction="mean")
     elif type == "smoothl1":
-        return nn.SmoothL1Loss(reduction="sum")
+        return nn.SmoothL1Loss(reduction="mean")
     elif type == "rmse":
         return rmse
     else:

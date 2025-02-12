@@ -172,8 +172,8 @@ class MolTrainer:
         if log:
             self.logger.log_result(
                 "train",
-                train_loss / len(loader.dataset),
-                mae=train_mae / len(loader.dataset),
+                train_loss / len(loader),
+                mae=train_mae / len(loader),
             )
         
         self.step("epoch")
@@ -209,8 +209,8 @@ class MolTrainer:
         if log:
             self.logger.log_result(
                 loader.dataset.name,
-                eval_loss / len(loader.dataset),
-                mae=eval_mae / len(loader.dataset),
+                eval_loss / len(loader),
+                mae=eval_mae / len(loader),
             )
         return eval_loss, eval_mae
     
@@ -222,7 +222,7 @@ class MolTrainer:
             eval_loss, eval_mae = self.evaluate(loader, mode=mode, log=log)
             eval_loss_total += eval_loss
             eval_mae_total += eval_mae
-            eval_size += len(loader.dataset)
+            eval_size += len(loader)
         
         self.val_loss = eval_loss_total
         if eval_loss_total < self.min_val_loss:
