@@ -1,18 +1,26 @@
-_pycache__/
+# Byte-compiled and cache files
+__pycache__/
+*.pyc
+
+# Build artifacts and compiled files
+*.so
+*.o
+
+# Python packaging artifacts
 **/*.egg-info/
 *.egg
-*.pyc
-*.so
-*.o 
 
-__pycache__/
-
-
+# Machine learning and training artifacts
 *.hdf5
-data/
 train_results/
 wandb/
+
+# Ignore only the root-level data/ folder
+/data/
+
+# Specific dataset and build directories
 models/equiformer_v2/datasets/qm9/
 models/torchmd-net/build/
 
+# Pytest cache
 .pytest_cache/
