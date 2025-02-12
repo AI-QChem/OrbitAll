@@ -6,8 +6,9 @@ from torch_scatter import scatter
 from .shifts import ElementShift, ChargeShift, Normalizer
 
 class ModelWrapper(nn.Module):
-    def __init__(self):
+    def __init__(self, kwargs={}):
         super(ModelWrapper, self).__init__()
+        kwargs.pop("name", None)  # Remove model name from the model config
         self.elementwise_shift = None
         self.charge_shift = None
         self.normalizer = None
@@ -41,7 +42,7 @@ class ModelWrapper(nn.Module):
 class DimeNetPlusPlusWrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .geom3D.models.DimeNetPlusPlus import DimeNetPlusPlus
-        super(DimeNetPlusPlusWrapper, self).__init__()
+        super(DimeNetPlusPlusWrapper, self).__init__(kwargs)
         self.model = DimeNetPlusPlus(**kwargs)
 
     def _forward_batch_to_model(self, data):
@@ -57,7 +58,7 @@ class DimeNetPlusPlusWrapper(ModelWrapper):
 class SchNetWrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .geom3D.models.SchNet import SchNet
-        super(SchNetWrapper, self).__init__()
+        super(SchNetWrapper, self).__init__(kwargs)
         self.model = SchNet(**kwargs)
 
     def _forward_batch_to_model(self, data):
@@ -72,7 +73,7 @@ class SchNetWrapper(ModelWrapper):
 class PaiNNWrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .geom3D.models.PaiNN import PaiNN
-        super(PaiNNWrapper, self).__init__()
+        super(PaiNNWrapper, self).__init__(kwargs)
         self.model = PaiNN(**kwargs)
 
     def _forward_batch_to_model(self, data):
@@ -88,7 +89,7 @@ class PaiNNWrapper(ModelWrapper):
 class SpookyNetWrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .spookynet.spookynet import SpookyNet
-        super(SpookyNetWrapper, self).__init__()
+        super(SpookyNetWrapper, self).__init__(kwargs)
         self.model = SpookyNet(**kwargs).to(torch.float32)
 
     def _forward_batch_to_model(self, data):
@@ -121,7 +122,7 @@ class OrbSpinWrapper(ModelWrapper):
 class EquiformerV2Wrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .equiformer_v2.equiformer_v2_qm9 import EquiformerV2_QM9
-        super(EquiformerV2Wrapper, self).__init__()
+        super(EquiformerV2Wrapper, self).__init__(kwargs)
         self.model = EquiformerV2_QM9(None, None, None, **kwargs)
 
     def _forward_batch_to_model(self, data):
@@ -130,7 +131,7 @@ class EquiformerV2Wrapper(ModelWrapper):
 class NequIPWrapper(ModelWrapper):
     def __init__(self, **kwargs):
         from .geom3D.models.NequIP.model import model_from_config
-        super(NequIPWrapper, self).__init__()
+        super(NequIPWrapper, self).__init__(kwargs)
         self.model = model_from_config(config=kwargs, initialize=True)
 
     def _forward_batch_to_model(self, data):

@@ -110,7 +110,7 @@ class MolFeature(Data):
 class MolDataset(Dataset):
     def __init__(
         self,
-        config,
+        job_config,
         mode="train",
         name=None,
         features=None,
@@ -118,7 +118,9 @@ class MolDataset(Dataset):
         delta_learning=False
     ):
         super().__init__()
-        self.config = config
+        self.job_config = job_config
+        self.config = job_config.data
+        self.model_name = job_config.model["name"]  
         if name is None:
             if "name" in self.config:
                 name = self.config["name"]
@@ -239,7 +241,7 @@ class MolDataset(Dataset):
         if name is None:
             name = self.name
         return self.__class__(
-            self.config,
+            self.job_config,
             mode=self.mode,
             name=name,
             features=[feat for feat in self.features if filter_fn(feat)],
@@ -273,6 +275,10 @@ class MolDataset(Dataset):
             base_label = torch.stack([f.base_label for f in feats], dim=0)
         else:
             base_label = None
+
+        if self.model_name == "NequIP":
+            label = label.double()
+            base_label = base_label.double() if base_label is not None else None
         
         batched = MolFeature(
             name=name,
@@ -287,11 +293,63 @@ class MolDataset(Dataset):
         )
         batched.batched = True
         return batched
+    
+class SpookyNetDataset(MolDataset):
+    def __init__(self, job_config, mode="train", name=None, features=None, load_file=False, delta_learning=False):
+        super().__init__(job_config, mode, name=name, features=features, load_file=load_file, delta_learning=delta_learning)
+        self._postprocess_dataset_spookynet()
+
+    def _postprocess_dataset_spookynet(self):
+        for feat in self.features:
+            idx_i, idx_j = self._get_neighborlists(feat.nats)
+            feat.idx_i = idx_i
+            feat.idx_j = idx_j
+
+    @staticmethod
+    def _get_neighborlists(nats):
+        idx = torch.arange(nats, dtype=torch.int64)
+        idx_i = idx.view(-1, 1).expand(-1, nats).reshape(-1)
+        idx_j = idx.view(1, -1).expand(nats, -1).reshape(-1)
+        mask = idx_i != idx_j  # Ensure same mask for both
+        return idx_i[mask], idx_j[mask]
+
+    def batcher(self, feats):
+        nmol = len(feats)
+        head = 0
+        for i in range(nmol):
+            nat = feats[i].nats
+            batch_seg_mol = torch.tensor(
+                [i for _ in range(nat)],
+                dtype=torch.int64
+            )
+            if i == 0:
+                z = feats[i].z
+                charge = feats[i].charge
+                spin = feats[i].spin
+                pos = feats[i].pos
+                idx_i = feats[i].idx_i
+                idx_j = feats[i].idx_j
+                label = feats[i].label
+                batch_seg = batch_seg_mol
+            else:
+                z = torch.cat([z, feats[i].z])
+                charge = torch.cat([charge, feats[i].charge])
+                spin = torch.cat([spin, feats[i].spin])
+                pos = torch.cat([pos, feats[i].pos])
+                idx_i = torch.cat([idx_i, feats[i].idx_i + head])
+                idx_j = torch.cat([idx_j, feats[i].idx_j + head])
+                label = torch.cat([label, feats[i].label])
+                batch_seg = torch.cat([batch_seg, batch_seg_mol])
+            head += nat
+        return MolFeature(
+            z=z, charge=charge, spin=spin, pos=pos,
+            label=label.unsqueeze(-1), idx_i=idx_i, idx_j=idx_j, batch_seg=batch_seg
+        )
 
 class OrbSpinDataset(MolDataset):
     def __init__(
         self,
-        config,
+        job_config,
         mode="train",
         name=None,
         features=None,
@@ -299,16 +357,16 @@ class OrbSpinDataset(MolDataset):
         show_tqdm=False,
         delta_learning=False
     ):
-        super().__init__(config, mode, name=name, features=features, load_file=False, delta_learning=delta_learning)
+        super().__init__(job_config, mode, name=name, features=features, load_file=False, delta_learning=delta_learning)
         self.show_tqdm = show_tqdm
         from models.orbspin.models import o3
         from models.orbspin.config import AOConfig
         self.graphgen = o3.GraphLoader(AOConfig(
-            ndim=config["ndim"],
-            edim=config["edim"],
-            one_body_features=config["one_body_features"],
-            two_body_features=config["two_body_features"],
-            edge_cutoffs=config["edge_cutoffs"],
+            ndim=job_config.data["ndim"],
+            edim=job_config.data["edim"],
+            one_body_features=job_config.data["one_body_features"],
+            two_body_features=job_config.data["two_body_features"],
+            edge_cutoffs=job_config.data["edge_cutoffs"],
         ), load_onebody=False)
         
         self.sym_dict = {

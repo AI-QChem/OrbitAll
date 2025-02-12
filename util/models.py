@@ -1,5 +1,5 @@
 def get_model(args):
-    model_name = args.model.pop("name").lower()
+    model_name = args.model["name"].lower()
     if model_name in ["orbspin", "orbnet_equi", "orbnetequi"]:
         from models.wrappers import OrbSpinWrapper
         from models.orbspin.config import AOConfig
