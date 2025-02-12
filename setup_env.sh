@@ -127,7 +127,7 @@ pip install wandb sentry-sdk
 pip install flake8 pytest psutil cffi pybind11 setuptools wheel
 
 # Development & Interactive Computing
-pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jupyter_client jupyter_core
+pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jupyter_client jupyter_core pytest
 
 # Miscellaneous Dependencies
 pip install tqdm pydantic pydantic-core pyparsing requests urllib3
