@@ -112,6 +112,11 @@ class MolTrainer:
         self.device = device
         if self.ema_model is not None:
             self.ema_model.to(device)
+        for state in self.optimizer.state.values():
+            for k, v in state.items():
+                if isinstance(v, torch.Tensor):
+                    state[k] = v.to(self.device)
+        
     
     def register_loader(self, loader, mode="train"):
         if mode == "train":
@@ -442,7 +447,7 @@ class MolTrainer:
         self.epoch = state_dict["epoch"]
         self.n_steps = state_dict["n_steps"]
         self.training_time = state_dict["training_time"]
-        self.n_params = state_dict["n_params"]
+        # self.n_params = state_dict["n_params"]
         self.val_loss = state_dict["val_loss"]
         self.min_val_loss = state_dict["min_val_loss"]
         self.count_for_scheduler_step = state_dict["count_for_scheduler_step"]
