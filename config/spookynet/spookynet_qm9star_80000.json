@@ -13,8 +13,8 @@
     "openshell": true,
     "debug": false,
     "mae_disp_units": [
-        "eV",
         "mhartree",
+        "meV",
         "kcal/mol"
     ],
     "possible_elements": [
