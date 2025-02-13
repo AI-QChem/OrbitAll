@@ -26,7 +26,6 @@ def test_train_model(model_fixture):
             self.get_label = lambda delta_learning: torch.rand(self.num_molecules, 1, dtype=torch.float32)
             
             self.edge_index = self._batch_radius_graph(cutoff)
-            self.radius_edge_index = self.edge_index
             self.idx_i, self.idx_j = self._batch_neighborlists()
 
         def _batch_neighborlists(self):

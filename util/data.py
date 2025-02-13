@@ -97,15 +97,6 @@ class MolFeature(Data):
     @batch_seg.setter
     def batch_seg(self, value):
         self.batch = value
-    
-    @property
-    def radius_edge_index(self):
-        return self.edge_index
-    
-    @radius_edge_index.setter
-    def radius_edge_index(self, value):
-        self.edge_index = value
-    
         
 class MolDataset(Dataset):
     def __init__(

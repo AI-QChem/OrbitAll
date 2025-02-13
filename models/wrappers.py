@@ -50,9 +50,9 @@ class DimeNetPlusPlusWrapper(ModelWrapper):
             data.z,
             data.pos,
             data.batch,
+            edge_index=data.edge_index,
             Q=data.charge,
             S=data.spin,
-            edge_index=data.edge_index,
         )
 
 class SchNetWrapper(ModelWrapper):
@@ -66,6 +66,7 @@ class SchNetWrapper(ModelWrapper):
             data.z,
             data.pos,
             data.batch,
+            edge_index=data.edge_index,
             Q=data.charge,
             S=data.spin,
         )
@@ -80,7 +81,7 @@ class PaiNNWrapper(ModelWrapper):
         return self.model(
             data.z,
             data.pos,
-            data.radius_edge_index,
+            data.edge_index,
             data.batch,
             Q=data.charge,
             S=data.spin,
