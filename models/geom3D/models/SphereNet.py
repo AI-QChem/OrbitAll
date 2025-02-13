@@ -436,10 +436,11 @@ class SphereNet(torch.nn.Module):
         else:
             return dist, angle, i, j, idx_kj, idx_ji
 
-    def forward(self, z, pos, batch, Q=None, S=None):
+    def forward(self, z, pos, batch, edge_index=None, Q=None, S=None):
         if self.energy_and_force:
             pos.requires_grad_()
-        edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
+        if edge_index is None:
+            edge_index = radius_graph(pos, r=self.cutoff, batch=batch)
         num_nodes = z.size(0)
         dist, angle, torsion, i, j, idx_kj, idx_ji = self.triplets(
             pos, edge_index, num_nodes, use_torsion=True
