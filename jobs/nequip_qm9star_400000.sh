@@ -19,4 +19,4 @@
 mkdir -p train_results/nequip/nequip_qm9star_400000
 cp config/nequip/nequip_qm9star_400000.json train_results/nequip/nequip_qm9star_400000/
 
-srun python -m torch.distributed.launch --nproc_per_node=1 train_nequip.py --config-file config/nequip/nequip_qm9star_400000.json
+srun python -m torch.distributed.launch --nproc_per_node=1 train.py --config-file config/nequip/nequip_qm9star_400000.json

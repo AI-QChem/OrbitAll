@@ -19,4 +19,4 @@
 mkdir -p train_results/orbspin/orbspin_qm9star_40000
 cp config/orbspin/orbspin_qm9star_40000.json train_results/orbspin/orbspin_qm9star_40000/
 
-srun python train_orbspin.py --config-file config/orbspin/orbspin_qm9star_40000.json
+srun python train.py --config-file config/orbspin/orbspin_qm9star_40000.json

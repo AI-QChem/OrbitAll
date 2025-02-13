@@ -1,8 +1,8 @@
 {
     "run_name": "qm9star_125k_painn",
-    "save_dir": "./train_results/qm9star/qm9star_painn_125k",
+    "save_dir": "./train_results/painn/qm9star_subset",
     "load_checkpoint": true,
-    "checkpoint_dir": "./train_results/qm9star/qm9star_painn_125k/checkpoint.pth",
+    "checkpoint_dir": "./train_results/painn/qm9star_subset/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,

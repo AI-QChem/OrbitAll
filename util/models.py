@@ -22,6 +22,9 @@ def get_model(args):
     elif model_name == "spookynet":
         from models.wrappers import SpookyNetWrapper
         model = SpookyNetWrapper(**args.model)
+    elif model_name == "spherenet":
+        from models.wrappers import SphereNetWrapper
+        model = SphereNetWrapper(**args.model)
     else:
         raise ValueError(f"Unknown model: {args.model}.")
     

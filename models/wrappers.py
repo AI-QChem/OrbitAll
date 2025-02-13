@@ -144,3 +144,19 @@ class NequIPWrapper(ModelWrapper):
             "spin": data.spin,
             "batch": data.batch,
         })["total_energy"]
+    
+class SphereNetWrapper(ModelWrapper):
+    def __init__(self, **kwargs):
+        from .geom3D.models.SphereNet import SphereNet
+        super(SphereNetWrapper, self).__init__(kwargs)
+        self.model = SphereNet(**kwargs)
+
+    def _forward_batch_to_model(self, data):
+        return self.model(
+            data.z,
+            data.pos,
+            data.batch,
+            edge_index=data.edge_index,
+            Q=data.charge,
+            S=data.spin,
+        )

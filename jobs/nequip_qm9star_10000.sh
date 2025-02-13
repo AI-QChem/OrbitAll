@@ -19,4 +19,4 @@
 mkdir -p train_results/nequip/nequip_qm9star_10000
 cp config/nequip/nequip_qm9star_10000.json train_results/nequip/nequip_qm9star_10000/
 
-srun python train_nequip.py --config-file config/nequip/nequip_qm9star_10000.json
+srun python train.py --config-file config/nequip/nequip_qm9star_10000.json
