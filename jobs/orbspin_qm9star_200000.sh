@@ -7,7 +7,7 @@
 #SBATCH --ntasks-per-node=1  # could be 1 for py-torch
 #SBATCH --cpus-per-task=64   # spread out to use 1 core per numa, set to 64 if tasks is 1
 #SBATCH --constraint="scratch"
-#SBATCH --gpus-per-node=1
+#SBATCH --gpus-per-node=4
 #SBATCH --gpu-bind=closest   # select a cpu close to gpu on pci bus topology
 #SBATCH --account=bdiw-delta-gpu    # <- match to a "Project" returned by the "accounts" command
 #SBATCH --exclusive  # dedicated node for this job
@@ -19,4 +19,4 @@
 mkdir -p train_results/orbspin/orbspin_qm9star_200000
 cp config/orbspin/orbspin_qm9star_200000.json train_results/orbspin/orbspin_qm9star_200000/
 
-srun python -m torch.distributed.launch --nproc_per_node=1 train.py --config-file config/orbspin/orbspin_qm9star_200000.json
+srun python -m torch.distributed.launch --nproc_per_node=4 train.py --config-file config/orbspin/orbspin_qm9star_200000.json
