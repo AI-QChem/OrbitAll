@@ -127,7 +127,11 @@ class EquiformerV2Wrapper(ModelWrapper):
         self.model = EquiformerV2_QM9(None, None, None, **kwargs)
 
     def _forward_batch_to_model(self, data):
-        return self.model(data).unsqueeze(-1)
+        return self.model(
+            data,
+            Q=data.charge,
+            S=data.spin,
+        ).unsqueeze(-1)
 
 class NequIPWrapper(ModelWrapper):
     def __init__(self, **kwargs):
