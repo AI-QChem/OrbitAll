@@ -22,71 +22,42 @@ def save_on_master(*args, **kwargs):
     if is_main_process():
         torch.save(*args, **kwargs)
 
-conversion_dict = {
-        "hartree": {
-            "mhartree": 1000.0,
-            "mev": 27211.396641308,
-            "kcal/mol": 627.503,
-            "ev": 27.211396641308
-        },
-        "mhartree": {
-            "mev": 27.211396641308,
-            "kcal/mol": 0.627503,
-            "hartree": 0.001,
-            "ev": 0.027211396641308
-        },
-        "kcal/mol": {
-            "hartree": 1 / 627.503,
-            "mhartree": 1000.0,
-        },
-        "ev": {
-            "hartree": 1 / 27.211396641308,
-            "mhartree": 1 / 27.211396641308 * 1000.0,
-            "kcal/mol": 23.06054,
-            "mev": 1000.0,
-        },
-        "mev": {
-            "hartree": 1 / 27.211396641308,
-            "mhartree": 1 / 27.211396641308 * 1000.0,
-            "kcal/mol": 23.06054,
-            "ev": 1.0,
-        },
-        "debye": {
-            "mdebye": 1000.0
-        },
-        "elementary_charge*bohr": {
-            "mdebye": 2541.74627628,
-            "debye": 2.54174627628
-        },
-        "hartree/bohr": {
-            "kcal/mol/bohr": 627.503,
-            "mhartree/bohr": 1000.0
-        },
-        "mhartree/bohr": {
-            "kcal/mol/a": 0.001 * 0.529177,
-            "mev/a": 51.422086190832,
-        },
-        "kcal/mol/angstrom": {
-            "kcal/mol/bohr": 0.529177,
-            "hartree/bohr": 0.529177 / 627.503,
-        },
-        "bohr": {
-            "angstrom": 0.529177
-        },
-        "angstrom": {
-            "bohr": 1 / 0.529177
-        },
+def get_unit_conversion(unit_in, unit_out):
+    base_conversion_dict = {
+        "hartree": {"mhartree": 1000.0, 
+                    "chartree": 100.0,
+                    "meV": 27211.396641308, 
+                    "kcal/mol": 627.503},
+        "elementary_charge*bohr": {"mdebye": 2541.74627628,
+                                   "debye": 2541.74627628 / 1000.0},
+        "kcal/mol/angstrom": {"kcal/mol/bohr": 0.529177, 
+                              "hartree/bohr": 0.529177 / 627.503, 
+                              "mhartree/bohr": 0.529177 * 1000.0 / 627.503,
+                              "mhartree/angstrom": 1000.0 / 627.503,
+                              "chartree/angstrom": 100.0 / 627.503,
+                              "meV/angstrom": 43.36,
+                              "meV/bohr": 43.36 * 0.529177},
+        "bohr": {"angstrom": 0.529177},
     }
 
-def get_unit_conversion(unit_in, unit_out):
-    if unit_in == unit_out:
-        return 1.0
-    try:
-        scale = conversion_dict[unit_in.lower()][unit_out.lower()]
-        return scale
-    except KeyError:
-        print("Unsupported unit: ", unit_in)
-        raise
+    base_unit_in, base_unit_out = None, None
+    for base_unit, conversions in base_conversion_dict.items():
+        if unit_in in conversions or unit_in == base_unit:
+            base_unit_in = base_unit
+        if unit_out in conversions or unit_out == base_unit:
+            base_unit_out = base_unit
+
+    if base_unit_in is None:
+        raise ValueError(f"Unit '{unit_in}' is not supported.")
+    if base_unit_out is None:
+        raise ValueError(f"Unit '{unit_out}' is not supported.")
+    if base_unit_in != base_unit_out:
+        raise ValueError(f"Cannot convert between '{unit_in}' and '{unit_out}'. They belong to different physical quantities.")
+    
+    to_base = 1.0 if unit_in == base_unit_in else 1 / base_conversion_dict[base_unit_in][unit_in]
+    from_base = 1.0 if unit_out == base_unit_out else base_conversion_dict[base_unit_out][unit_out]
+
+    return to_base * from_base
 
 class Logger:
     def __init__(
