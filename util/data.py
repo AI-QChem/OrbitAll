@@ -184,7 +184,7 @@ class MolDataset(Dataset):
         geom_scale = get_unit_conversion(dataset["geom_unit"], self.geom_unit)
         label_scale = get_unit_conversion(dataset["label_unit"], self.output_unit)
         if self.delta_learning:
-            base_label_scale = get_unit_conversion(dataset["label_unit"], self.base_label_unit)
+            base_label_scale = get_unit_conversion(dataset["label_unit"], self.output_unit)
         
         new_feats = []
         
