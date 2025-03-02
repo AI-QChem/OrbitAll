@@ -207,7 +207,7 @@ class MolDataset(Dataset):
         geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
         if self.delta_learning:
-            base_label_scale = get_unit_conversion(self.base_label_unit, self.base_label_unit)
+            base_label_scale = get_unit_conversion(self.base_label_unit, self.output_unit)
         
         mol_ids = file[self.mode].keys()
         for mol in mol_ids:
@@ -412,7 +412,7 @@ class OrbSpinDataset(MolDataset):
         geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
         if self.delta_learning:
-            base_label_scale = get_unit_conversion(self.base_label_unit, self.base_label_unit)
+            base_label_scale = get_unit_conversion(self.base_label_unit, self.output_unit)
         
         new_feats = []
         
