@@ -246,14 +246,8 @@ class MolDataset(Dataset):
         torch.save([feat.to_dict() for feat in self.features], file_path)
     
     def batcher(self, feats):
-        name = [f.name for f in feats]
-        z = torch.concat([f.z for f in feats], dim=0)
-        pos = torch.concat([f.pos for f in feats], dim=0)
-        charge = torch.concat([f.charge for f in feats], dim=0)
-        spin = torch.concat([f.spin for f in feats], dim=0)
-        label = torch.stack([f.label for f in feats], dim=0)
-        batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long()
-        
+        if len(feats) == 1:
+            return feats[0]
         edge_index = None
         if feats[0].edge_index is not None:
             head = 0
@@ -262,24 +256,22 @@ class MolDataset(Dataset):
                 edge_index = torch.cat([edge_index, f.edge_index + head], dim=1)
                 head += len(f.z)
         
-        if self.delta_learning:
-            base_label = torch.stack([f.base_label for f in feats], dim=0)
-        else:
-            base_label = None
+        label = torch.stack([f.label for f in feats], dim=0)
+        base_label = torch.stack([f.base_label for f in feats], dim=0) if self.delta_learning else None
 
         if self.model_name == "NequIP":
             label = label.double()
             base_label = base_label.double() if base_label is not None else None
         
         batched = MolFeature(
-            name=name,
-            z=z,
-            pos=pos,
-            charge=charge,
-            spin=spin,
+            name=[f.name for f in feats],
+            z=torch.concat([f.z for f in feats], dim=0),
+            pos=torch.concat([f.pos for f in feats], dim=0),
+            charge=torch.concat([f.charge for f in feats], dim=0),
+            spin=torch.concat([f.spin for f in feats], dim=0),
+            batch=torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long(),
             label=label,
             base_label=base_label,
-            batch=batch,
             edge_index=edge_index
         )
         batched.batched = True
@@ -303,40 +295,34 @@ class SpookyNetDataset(MolDataset):
         idx_j = idx.view(1, -1).expand(nats, -1).reshape(-1)
         mask = idx_i != idx_j  # Ensure same mask for both
         return idx_i[mask], idx_j[mask]
+    
 
     def batcher(self, feats):
-        nmol = len(feats)
-        head = 0
-        for i in range(nmol):
-            nat = feats[i].nats
+        base_batch = super().batcher(feats)
+
+        for i, feat in enumerate(feats):
+            nat = feat.nats
             batch_seg_mol = torch.tensor(
                 [i for _ in range(nat)],
                 dtype=torch.int64
             )
             if i == 0:
-                z = feats[i].z
-                charge = feats[i].charge
-                spin = feats[i].spin
-                pos = feats[i].pos
-                idx_i = feats[i].idx_i
-                idx_j = feats[i].idx_j
-                label = feats[i].label
+                idx_i = feat.idx_i
+                idx_j = feat.idx_j
                 batch_seg = batch_seg_mol
             else:
-                z = torch.cat([z, feats[i].z])
-                charge = torch.cat([charge, feats[i].charge])
-                spin = torch.cat([spin, feats[i].spin])
-                pos = torch.cat([pos, feats[i].pos])
-                idx_i = torch.cat([idx_i, feats[i].idx_i + head])
-                idx_j = torch.cat([idx_j, feats[i].idx_j + head])
-                label = torch.cat([label, feats[i].label])
+                idx_i = torch.cat([idx_i, feat.idx_i + nat * i])
+                idx_j = torch.cat([idx_j, feat.idx_j + nat * i])
                 batch_seg = torch.cat([batch_seg, batch_seg_mol])
             head += nat
-        return MolFeature(
-            z=z, charge=charge, spin=spin, pos=pos,
-            label=label.unsqueeze(-1), idx_i=idx_i, idx_j=idx_j, batch_seg=batch_seg
-        )
+        
+        base_batch.idx_i = idx_i
+        base_batch.idx_j = idx_j
+        base_batch.batch_seg = batch_seg
+        del base_batch.batch, base_batch.edge_index # Remove unnecessary attributes
+        return base_batch
 
+    
 class OrbSpinDataset(MolDataset):
     def __init__(
         self,
@@ -453,20 +439,6 @@ class OrbSpinDataset(MolDataset):
         return new_feats
 
     def batcher(self, feats):
-        if self.delta_learning:
-            base_label = torch.stack([f.base_label for f in feats], dim=0)
-        else:
-            base_label = None
-        batched = MolFeature(
-            name=[f.name for f in feats],
-            z=torch.concat([f.z for f in feats], dim=0),
-            # pos=torch.stack([f.pos for f in features], dim=0),
-            charge=torch.concat([f.charge for f in feats], dim=0),
-            spin=torch.concat([f.spin for f in feats], dim=0),
-            label=torch.stack([f.label for f in feats], dim=0),
-            lr_vl=VerletList.batch([f.lr_vl for f in feats]),
-            batch = torch.concat([torch.ones(len(f.z)) * i for i, f in enumerate(feats)]).long(),
-            base_label=base_label
-        )
-        batched.batched = True
-        return batched
+        base_batch = super().batcher(feats)
+        base_batch.lr_vl = VerletList.batch([f.lr_vl for f in feats])
+        return base_batch
