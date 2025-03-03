@@ -21,7 +21,7 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "orbspin-baselines-dbc"
+PROJECT_NAME = "orbspin-baselines-verify"
 ENTITY_NAME = "orbspin"
 
 def main():
@@ -51,6 +51,9 @@ def main():
         out_units=args.mae_disp_units,
     )
 
+    logger.log("="*5 + "CONFIG" + "="*5 + "\n")
+    for key, value in vars(args).items():
+        logger.log(f"{key}: {value}")
 
     
     if args.distributed:
@@ -60,7 +63,7 @@ def main():
         device = torch.device(f"cuda:{args.local_rank}")
     else:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    logger.log("Device:", device)
+    logger.log("\nDevice:", device)
     
     """ Create Model & Metric """
     # 2. Create model & Metric
@@ -136,10 +139,10 @@ def main():
         train_loader = tqdm(train_loader)
         val_loaders = [tqdm(val_loader) for val_loader in val_loaders]
     
-    logger.log("Train size: ", len(train_loader.dataset))
+    logger.log("\nTrain size: ", len(train_loader.dataset))
     for val_loader in val_loaders:
         logger.log("{} val size: {}".format(val_loader.dataset.name, len(val_loader.dataset)))
-    
+    logger.log("\n"+"="*5 + "TRAINING" + "="*5 + "\n")
     
     """ Train """
     # 4. Train
