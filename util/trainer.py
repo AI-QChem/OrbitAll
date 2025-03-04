@@ -46,7 +46,10 @@ class MolTrainer:
         
         self.count_for_scheduler_step = 0
         self.count_for_val_step = 0
-        
+
+        if args.distributed:  
+            self.distribute(args.local_rank)
+    
         self.optimizer = get_optimizer(self.model, self.config.optim["optimizer"])
         self.scheduler = get_scheduler(self.optimizer, self.config.optim["lr_scheduler"])
         self.loss_fn = get_metric_fn(self.config.optim["loss_type"])
@@ -152,9 +155,14 @@ class MolTrainer:
             batch = batch.to(self.device)
             pred = self.model(batch)
             y = batch.get_label(delta_learning=self.delta_learning)
+            if self.config.normalize_label:
+                y = self.model.normalizer.transform(y)
+                
             loss = self.loss_fn(y, pred)
             with torch.no_grad():
-                mae = self.mae_fn(y, pred)
+                y_mae = self.normalizer.inverse_transform(y) if self.config.normalize_label else y
+                pred_mae = self.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
+                mae = self.mae_fn(y_mae, pred_mae)
             loss.backward()
             if self.max_gradient_norm is not None:
                 torch.nn.utils.clip_grad_norm_(
@@ -203,8 +211,13 @@ class MolTrainer:
             with torch.no_grad():
                 pred = self.model(batch)
                 y = batch.get_label(delta_learning=self.delta_learning)
+                if self.config.normalize_label:
+                    y = self.model.normalizer.transform(y)
                 loss = self.loss_fn(y, pred)
-                mae = self.mae_fn(y, pred)
+                
+                y_mae = self.normalizer.inverse_transform(y) if self.config.normalize_label else y
+                pred_mae = self.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
+                mae = self.mae_fn(y_mae, pred_mae)
                 
             eval_loss += loss.detach().cpu().item()
             eval_mae += mae.detach().cpu().item()

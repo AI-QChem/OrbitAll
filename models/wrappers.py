@@ -9,33 +9,43 @@ class ModelWrapper(nn.Module):
     def __init__(self, kwargs={}):
         super(ModelWrapper, self).__init__()
         kwargs.pop("name", None)  # Remove model name from the model config
-        self.elementwise_shift = None
-        self.charge_shift = None
-        self.normalizer = None
+        self.model_config = {
+            "name": kwargs.pop("model_name", None),
+            "elementwise_shift": kwargs.pop("elementwise_shift", None),
+            "charge_shift": kwargs.pop("charge_shift", None),
+            "normalize_label": kwargs.pop("normalize_label", None),
+        }
+        self.elementwise_shift = ElementShift(freeze=True) if self.model_config["elementwise_shift"] else None
+        self.max_charge = 3 # Default max charge allowing for -3 to 3
+        self.charge_shift = ChargeShift(max_charge=self.max_charge, freeze=True) if self.model_config["charge_shift"] else None
+        self.normalizer = None # No need to initialize here since it is not trained
         
     def forward(self, batch):
         pred = self._forward_batch_to_model(batch)
-        if self.normalizer is not None:
-            pred = self.normalizer.inverse_transform(pred)
-        if self.charge_shift is not None:
-            shift = self.charge_shift(batch.charge)
-            pred = shift + pred
-        if self.elementwise_shift is not None:
-            shift = self.elementwise_shift(batch.z)
-            shift = scatter(shift, batch.batch, dim=0, reduce=self.elementwise_shift_reduction)
-            pred = shift + pred
+        if self.model_config["charge_shift"]:
+            shift_c = self.charge_shift(batch.charge)
+            pred += shift_c if not self.model_config["normalize_label"] else shift_c / (self.normalizer.std  + self.normalizer.eps)
+        if self.model_config["elementwise_shift"]:
+            shift_e = self.elementwise_shift(batch.z)
+            shift_e = scatter(shift_e, batch.batch, dim=0, reduce=self.elementwise_shift_reduction)
+            pred += shift_e if not self.model_config["normalize_label"] else shift_e / (self.normalizer.std + self.normalizer.eps)
         return pred
     
     def _forward_batch_to_model(self, batch):
         raise NotImplementedError("Subclass must implement forward method")
     
     def load_elementwise_shift(self, elements, shifts, reduction="sum"):
-        self.elementwise_shift = ElementShift(elements, shifts)
+        pretrained = torch.zeros_like(self.elementwise_shift.shifts.weight, dtype=torch.float64).squeeze()
+        pretrained[elements] = shifts.double()
+        self.elementwise_shift.shifts.load_state_dict({"weight": pretrained.unsqueeze(1)})
         self.elementwise_shift_reduction = reduction
         
-    def load_charge_shift(self, charges, shifts):
-        self.charge_shift = ChargeShift(charges, shifts)
-        
+    def load_charge_shift(self, max_charge, shifts):
+        assert max_charge <= self.max_charge, f"Max charge {max_charge} exceeds limit {self.max_charge}"
+        pretrained = torch.zeros(2 * self.max_charge + 1, dtype=torch.float64)
+        pretrained[self.max_charge - max_charge : self.max_charge - max_charge + len(shifts)] = shifts
+        self.charge_shift.shifts.load_state_dict({"weight": pretrained.unsqueeze(1)})
+
     def load_normalizer(self, mean, std):
         self.normalizer = Normalizer(mean, std)
 

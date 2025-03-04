@@ -38,7 +38,15 @@ def setup_args():
         for k, v in config.items():
             if (hasattr(args, k) and getattr(args, k) is None) or (not hasattr(args, k)):
                 setattr(args, k, v)
-    
+
+    if args.model is not None:
+        if args.elementwise_shift is not None:
+            args.model["elementwise_shift"] = args.elementwise_shift
+        if args.charge_shift is not None:
+            args.model["charge_shift"] = args.charge_shift
+        if args.normalize_label is not None:
+            args.model["normalize_label"] = args.normalize_label
+            
     if args.save_dir is None:
         raise ValueError("save_dir is not set")
     if args.train_size:

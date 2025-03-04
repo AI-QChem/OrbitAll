@@ -47,16 +47,15 @@ class ChargeShift(nn.Module):
     def __init__(
         self,
         max_charge=10,
-        pre_val=torch.zeros(21),
+        pre_val=None,
         freeze=False,
     ):
-        assert len(pre_val) == 2 * max_charge + 1
         super().__init__()
         self.max_charge = max_charge
         pretrained = torch.zeros(2 * max_charge + 1, dtype=torch.float64)
         if pre_val is not None:
             pretrained = pre_val.double()
-        self.shifts = nn.Embedding.from_pretrained(pretrained.unsqueeze(1), freeze=False)
+        self.shifts = nn.Embedding.from_pretrained(pretrained.unsqueeze(1), freeze=freeze)
         
     def forward(self, charge):
         return self.shifts(charge.long() + self.max_charge)
@@ -67,7 +66,6 @@ class ChargeShift(nn.Module):
         pre_val,
         freeze=False,
     ):
-        assert len(pre_val) == 2 * max_charge + 1
         pretrained = pre_val
         self.shifts = nn.Embedding.from_pretrained(pretrained.unsqueeze(1), freeze=freeze)
 

@@ -151,15 +151,11 @@ def main():
         trainer.fit_shifts(train_dataset)
         trainer.load_shifts()
     
-    trainer.to(device)
-    
-    if args.distributed:
-        trainer.distribute(args.local_rank)
-    
     trainer.register_loader(train_loader, mode="train")
     for val_loader in val_loaders:
         trainer.register_loader(val_loader, mode="val")
     
+    trainer.to(device) 
     trainer.fit(log=True)
 
     """ Test """
