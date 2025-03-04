@@ -59,7 +59,7 @@
             "warmup_epoch": 5,
             "eta_min": 0.0000015
         },
-        "loss_type": "smoothl1",
+        "loss_type": "l1",
         "step_scheduler_every": "1 epoch",
         "notify_scheduler": "none",
         "val_every": "1 epoch",

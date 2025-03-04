@@ -64,7 +64,7 @@
         "ema": {
             "decay": 0.999
         },
-        "loss_type": "rmse",
+        "loss_type": "mse",
         "step_scheduler_every": "1 val",
         "notify_scheduler": "val_loss",
         "val_every": "1000 batch",
