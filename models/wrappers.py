@@ -118,8 +118,9 @@ class SpookyNetWrapper(ModelWrapper):
         )[0].unsqueeze(-1)
         
 class OrbSpinWrapper(ModelWrapper):
-    def __init__(self, config):
-        super(OrbSpinWrapper, self).__init__()
+    def __init__(self, config, **kwargs):
+        super(OrbSpinWrapper, self).__init__(kwargs)
+        config.charge_shift = False # TODO: improve this temporary fix
         if config.multitask:
             from .orbspin.models.model import OrbSpinMT
             self.model = OrbSpinMT(config)
