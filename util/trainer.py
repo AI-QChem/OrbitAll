@@ -160,8 +160,8 @@ class MolTrainer:
                 
             loss = self.loss_fn(y, pred)
             with torch.no_grad():
-                y_mae = self.normalizer.inverse_transform(y) if self.config.normalize_label else y
-                pred_mae = self.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
+                y_mae = self.model.normalizer.inverse_transform(y) if self.config.normalize_label else y
+                pred_mae = self.model.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
                 mae = self.mae_fn(y_mae, pred_mae)
             loss.backward()
             if self.max_gradient_norm is not None:
@@ -214,9 +214,9 @@ class MolTrainer:
                 if self.config.normalize_label:
                     y = self.model.normalizer.transform(y)
                 loss = self.loss_fn(y, pred)
-                
-                y_mae = self.normalizer.inverse_transform(y) if self.config.normalize_label else y
-                pred_mae = self.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
+
+                y_mae = self.model.normalizer.inverse_transform(y) if self.config.normalize_label else y
+                pred_mae = self.model.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
                 mae = self.mae_fn(y_mae, pred_mae)
                 
             eval_loss += loss.detach().cpu().item()
