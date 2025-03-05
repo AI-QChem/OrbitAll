@@ -319,7 +319,7 @@ class SpookyNetDataset(MolDataset):
         base_batch.idx_i = idx_i
         base_batch.idx_j = idx_j
         base_batch.batch_seg = batch_seg
-        del base_batch.batch, base_batch.edge_index # Remove unnecessary attributes
+        del base_batch.edge_index # Remove unnecessary attributes
         return base_batch
 
     
