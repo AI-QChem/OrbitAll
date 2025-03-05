@@ -299,7 +299,7 @@ class SpookyNetDataset(MolDataset):
 
     def batcher(self, feats):
         base_batch = super().batcher(feats)
-
+        head = 0
         for i, feat in enumerate(feats):
             nat = feat.nats
             batch_seg_mol = torch.tensor(
@@ -311,8 +311,8 @@ class SpookyNetDataset(MolDataset):
                 idx_j = feat.idx_j
                 batch_seg = batch_seg_mol
             else:
-                idx_i = torch.cat([idx_i, feat.idx_i + nat * i])
-                idx_j = torch.cat([idx_j, feat.idx_j + nat * i])
+                idx_i = torch.cat([idx_i, feat.idx_i + head])
+                idx_j = torch.cat([idx_j, feat.idx_j + head])
                 batch_seg = torch.cat([batch_seg, batch_seg_mol])
             head += nat
         
