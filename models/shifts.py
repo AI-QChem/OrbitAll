@@ -11,8 +11,8 @@ class ElementShift(nn.Module):
         freeze=False,
     ):
         super().__init__()
-        pretrained = torch.zeros(120, dtype=torch.float64)
-        pretrained[pre_idx] = pre_val.double()
+        pretrained = torch.zeros(120, dtype=torch.float32)
+        pretrained[pre_idx] = pre_val
         self.shifts = nn.Embedding.from_pretrained(
             pretrained.unsqueeze(1), freeze=freeze
         )
@@ -28,13 +28,13 @@ class ElementShift(nn.Module):
         freeze=False,
     ):
         if dim is None:
-            pretrained = torch.zeros(120, dtype=torch.float64)
+            pretrained = torch.zeros(120, dtype=torch.float32)
             pretrained[pre_idx] = pre_val
             self.shifts = nn.Embedding.from_pretrained(
                 pretrained.unsqueeze(1), freeze=freeze
             )
         else:
-            pretrained = torch.zeros(120, dim, dtype=torch.float64)
+            pretrained = torch.zeros(120, dim, dtype=torch.float32)
             pretrained[pre_idx] = pre_val
             self.shifts = nn.Embedding.from_pretrained(pretrained, freeze=False)
             
@@ -52,9 +52,9 @@ class ChargeShift(nn.Module):
     ):
         super().__init__()
         self.max_charge = max_charge
-        pretrained = torch.zeros(2 * max_charge + 1, dtype=torch.float64)
+        pretrained = torch.zeros(2 * max_charge + 1, dtype=torch.float32)
         if pre_val is not None:
-            pretrained = pre_val.double()
+            pretrained = pre_val
         self.shifts = nn.Embedding.from_pretrained(pretrained.unsqueeze(1), freeze=freeze)
         
     def forward(self, charge):
@@ -72,8 +72,8 @@ class ChargeShift(nn.Module):
 class Normalizer(nn.Module):
     def __init__(self, mean, std, eps=1e-5):
         super().__init__()
-        self.register_buffer("mean", mean)
-        self.register_buffer("std", std)
+        self.register_buffer("mean", mean.float())
+        self.register_buffer("std", std.float())
         self.register_buffer("eps", torch.tensor(eps))
         
     def transform(self, x):
