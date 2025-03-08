@@ -389,7 +389,7 @@ class OrbSpinDataset(MolDataset):
                     for geo in geo_ids:
                         samples.append((i, mol, geo))
         
-        np.random.shuffle(samples)
+        # np.random.shuffle(samples)
         samples = samples[:self.size]
         
         if self.show_tqdm:
@@ -401,6 +401,8 @@ class OrbSpinDataset(MolDataset):
             base_label_scale = get_unit_conversion(self.base_label_unit, self.output_unit)
         
         new_feats = []
+
+        max_nat = max([files[i][self.mode][mol][geo]["atomic_numbers"].shape[0] for i, mol, geo in samples])
         
         for i, mol, geo in samples:
             feat = files[i][self.mode][mol][geo]
@@ -425,7 +427,7 @@ class OrbSpinDataset(MolDataset):
                 feat_2body=feat_2body,
             )
             try:
-                self.graphgen(molfeat, low_memory=False)
+                self.graphgen(molfeat, low_memory=False, padding_size=max_nat)
             except RuntimeError:
                 mol = mol
                 geo = geo
