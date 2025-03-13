@@ -30,13 +30,13 @@
     "delta_learning": false,
     "data": {
         "train_datafiles": [
-            "./data/preprocessed/preprocessed_train_80000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_80000.pt"
         ],
         "val_datafiles": [
-            "./data/preprocessed/preprocessed_val_8000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_val_8000.pt"
         ],
         "test_datafiles": [
-            "./data/preprocessed/preprocessed_test_75280.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_test_75280.pt"
         ],
         "train_size": 80000,
         "val_size": 8000,
@@ -86,7 +86,7 @@
         "ema": {
             "decay": 0.999
         },
-        "loss_type": "rmse",
+        "loss_type": "mse",
         "step_scheduler_every": "1 val",
         "notify_scheduler": "val_loss",
         "val_every": "1000 batch",

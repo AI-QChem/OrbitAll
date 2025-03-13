@@ -30,13 +30,13 @@
     "delta_learning": true,
     "data": {
         "train_datafiles": [
-            "./data/orbspin_preprocessed/orbspin_preprocessed_train_80000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_80000.pt"
         ],
         "val_datafiles": [
-            "./data/orbspin_preprocessed/orbspin_preprocessed_val_8000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_val_8000.pt"
         ],
         "test_datafiles": [
-            "./data/orbspin_preprocessed/orbspin_preprocessed_test_75280.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_test_75280.pt"
         ],
         "train_size": 80000,
         "val_size": 8000,

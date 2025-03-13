@@ -30,13 +30,13 @@
     "delta_learning": false,
     "data": {
         "train_datafiles": [
-            "./data/preprocessed/preprocessed_train_200000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_200000.pt"
         ],
         "val_datafiles": [
-            "./data/preprocessed/preprocessed_val_20000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_val_20000.pt"
         ],
         "test_datafiles": [
-            "./data/preprocessed/preprocessed_test_75280.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_test_75280.pt"
         ],
         "train_size": 200000,
         "val_size": 20000,
@@ -81,7 +81,7 @@
             "warmup_epoch": 5,
             "eta_min": 1.5e-06
         },
-        "loss_type": "smoothl1",
+        "loss_type": "l1",
         "step_scheduler_every": "1 epoch",
         "notify_scheduler": "none",
         "val_every": "1 epoch",

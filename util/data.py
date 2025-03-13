@@ -169,6 +169,7 @@ class MolDataset(Dataset):
             if file_path.endswith(".pt"):
                 new_feats = self._from_pt(file_path)
             elif file_path.endswith(".hdf5"):
+                raise ValueError("HDF5 files are not supported for MolDataset.")
                 new_feats = self._from_hdf5(file_path)
             else:
                 raise ValueError("Invalid file extension.")
@@ -193,6 +194,8 @@ class MolDataset(Dataset):
             feat["label"] *= label_scale
             if self.delta_learning:
                 feat["base_label"] *= base_label_scale
+            if "lr_vl" in feat:
+                del feat["lr_vl"]
             new_feats.append(MolFeature.from_dict(feat))
         
         return new_feats
@@ -369,6 +372,7 @@ class OrbSpinDataset(MolDataset):
             self.features = new_feats
         elif any(s == "hdf5" for s in suffix):
             assert all(s == "hdf5" for s in suffix), "All files must be .hdf5 files"
+            raise ValueError("HDF5 files are not supported for OrbSpinDataset.")
             new_feats = self._from_hdf5s(file_paths)
             self.features = new_feats
         else:
