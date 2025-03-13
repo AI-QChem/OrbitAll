@@ -85,9 +85,16 @@ def main():
         args,
         mode="train",
         name="train",
-        load_file=True,
+        load_file=True if args.data["train_size"] < 400000 else False,
         delta_learning=args.delta_learning
     )
+
+    if args.data["train_size"] >= 400000: # Load chunks of data
+        new_feats = []
+        for datafile in args.data["train_datafiles"]:
+            new_feats.extend(train_dataset._from_pt(datafile))
+        train_dataset.features = new_feats
+
     val_dataset = DatasetClass(
         args,
         mode="val",
