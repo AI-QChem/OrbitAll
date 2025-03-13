@@ -8,6 +8,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from util.models import get_model
 from util.config import setup_args
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--fast", action="store_true", default=False, help="Run only quick tests"
+    )
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "fast: mark tests as fast")
+
 # Map each model name to its sample config file
 MODEL_CONFIG_MAP = {
     "orbspin": "orbspin_sample_config.json",

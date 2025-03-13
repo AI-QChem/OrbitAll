@@ -41,11 +41,14 @@ def extract_names(file_path):
 
 
 @pytest.mark.parametrize("directory", [DATASET_DIR])
-def test_no_overlap_between_datasets(directory):
+def test_no_overlap_between_datasets(directory, request):
     """
     Test that there is no overlap between the largest test, val, and train datasets.
     If a dataset is missing, it raises a warning instead of failing.
     """
+    if request.config.getoption("--fast"):
+        pytest.skip("Skipping data overlap test in fast mode")
+        
     largest_datasets = get_largest_dataset(directory)
     missing_datasets = [key for key, value in largest_datasets.items() if value is None]
     
