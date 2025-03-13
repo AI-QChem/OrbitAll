@@ -6,10 +6,10 @@ from glob import glob
 import warnings
 
 # Path to the preprocessed dataset directory
-DATASET_DIR = os.path.join(os.path.dirname(__file__), "../data/preprocessed/")
+DATASET_DIR = os.path.join(os.path.dirname(__file__), "../data/orbitall_preprocessed/")
 
 # Regex pattern to extract dataset type and size
-DATASET_PATTERN = re.compile(r'preprocessed_(test|val|train)_(\d+)\.pt')
+DATASET_PATTERN = re.compile(r'orbitall_preprocessed_(test|val|train)_(\d+)\.pt')
 
 def get_largest_dataset(directory):
     dataset_files = glob(os.path.join(directory, "*.pt"))
@@ -30,6 +30,22 @@ def get_largest_dataset(directory):
     return largest_datasets
 
 
+def get_specific_datasets(directory, target_sizes={"test": 75280, "val": 20000, "train": 80000}):
+    dataset_files = glob(os.path.join(directory, "*.pt"))
+    selected_datasets = {"test": None, "val": None, "train": None}
+    
+    for file in dataset_files:
+        match = DATASET_PATTERN.search(file)
+        if match:
+            dataset_type, dataset_size = match.groups()
+            dataset_size = int(dataset_size)
+            
+            if dataset_size == target_sizes.get(dataset_type):
+                selected_datasets[dataset_type] = file
+    
+    return selected_datasets
+
+
 def extract_names(file_path):
     if not file_path:
         return set()
@@ -48,14 +64,17 @@ def test_no_overlap_between_datasets(directory, request):
     """
     if request.config.getoption("--fast"):
         pytest.skip("Skipping data overlap test in fast mode")
-        
-    largest_datasets = get_largest_dataset(directory)
-    missing_datasets = [key for key, value in largest_datasets.items() if value is None]
+    
+    if request.config.getoption("--full"):
+        selected_datasets = get_largest_dataset(directory)
+    else:
+        selected_datasets = get_specific_datasets(directory)
+    missing_datasets = [key for key, value in selected_datasets.items() if value is None]
     
     if missing_datasets:
         warnings.warn(f"Missing dataset(s): {', '.join(missing_datasets)} in directory {directory}", UserWarning)
     
-    available_datasets = {k: v for k, v in largest_datasets.items() if v is not None}
+    available_datasets = {k: v for k, v in selected_datasets.items() if v is not None}
     
     if len(available_datasets) < 2:
         warnings.warn("Not enough datasets available to check for overlap. Skipping test.", UserWarning)
