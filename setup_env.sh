@@ -9,7 +9,7 @@ CYAN='\033[1;36m' # Light blue
 NC='\033[0m' # No color
 
 # Define environment name
-ENV_NAME="baselines"
+ENV_NAME="OrbitAll"
 
 echo -e "${CYAN}\nStep 1: Creating conda environment: $ENV_NAME${NC}"
 conda create -n $ENV_NAME python=3.11 -y
@@ -132,9 +132,29 @@ pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jup
 # Miscellaneous Dependencies
 pip install tqdm pydantic pydantic-core pyparsing requests urllib3
 
+
+echo -e "${CYAN}\nStep 9: Installing torch_gauge from submodule...${NC}"
+if [ ! -d "models/torch-gauge/.git" ]; then
+    echo -e "${CYAN}Initializing models/torch-gauge submodule...${NC}"
+    git submodule update --init --recursive models/torch-gauge
+else
+    echo -e "${RED} issues with models/torch-gauge submodule...${NC}"
+    exit 1
+fi
+
+cd models/torch-gauge
+git checkout gpu_vl
+git pull origin gpu_vl
+pip install -e .
+cd ../..
+
+echo -e "${CYAN}\nStep 10: Installing fairchem...${NC}"
 cd models/equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
 pip install -e .
 cd ../../../..
+
+echo -e "${CYAN}\nStep 11: Testing installation...${NC}"
+pytest tests/ --fast
 
 
 echo -e "${GREEN}\nInstallation complete!${NC}"
