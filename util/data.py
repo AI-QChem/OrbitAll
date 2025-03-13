@@ -261,10 +261,6 @@ class MolDataset(Dataset):
         
         label = torch.stack([f.label for f in feats], dim=0)
         base_label = torch.stack([f.base_label for f in feats], dim=0) if self.delta_learning else None
-
-        # if self.model_name == "NequIP":
-        #     label = label.double()
-        #     base_label = base_label.double() if base_label is not None else None
         
         batched = MolFeature(
             name=[f.name for f in feats],
