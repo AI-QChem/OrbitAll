@@ -28,11 +28,11 @@ class ModelWrapper(nn.Module):
         pred = self._forward_batch_to_model(batch)
         if self.model_config["charge_shift"]:
             shift_c = self.charge_shift(batch.charge)
-            pred += shift_c if not self.model_config["normalize_label"] else shift_c / (self.normalizer.std  + self.normalizer.eps)
+            pred += shift_c
         if self.model_config["elementwise_shift"]:
             shift_e = self.elementwise_shift(batch.z)
             shift_e = scatter(shift_e, batch.batch, dim=0, reduce=self.elementwise_shift_reduction)
-            pred += shift_e if not self.model_config["normalize_label"] else shift_e / (self.normalizer.std + self.normalizer.eps)
+            pred += shift_e
         return pred
     
     def _forward_batch_to_model(self, batch):
@@ -50,8 +50,8 @@ class ModelWrapper(nn.Module):
         pretrained[self.max_charge - max_charge : self.max_charge - max_charge + len(shifts)] = shifts
         self.charge_shift.shifts.load_state_dict({"weight": pretrained.unsqueeze(1)})
 
-    def load_normalizer(self, mean, std):
-        self.normalizer = Normalizer(mean, std)
+    def load_normalizer(self, mean, std, eps):
+        self.normalizer = Normalizer(mean, std, eps)
 
 class DimeNetPlusPlusWrapper(ModelWrapper):
     def __init__(self, **kwargs):

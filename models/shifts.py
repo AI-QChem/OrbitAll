@@ -70,11 +70,11 @@ class ChargeShift(nn.Module):
         self.shifts = nn.Embedding.from_pretrained(pretrained.unsqueeze(1), freeze=freeze)
 
 class Normalizer(nn.Module):
-    def __init__(self, mean, std, eps=1e-5):
+    def __init__(self, mean, std, eps=torch.tensor(1e-5)):
         super().__init__()
         self.register_buffer("mean", mean.float())
         self.register_buffer("std", std.float())
-        self.register_buffer("eps", torch.tensor(eps))
+        self.register_buffer("eps", eps.float())
         
     def transform(self, x):
         return (x - self.mean) / (self.std + self.eps)

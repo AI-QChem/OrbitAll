@@ -267,7 +267,7 @@ class MolTrainer:
         )
         self.distributed = True
         
-    def fit_shifts(self, dataset):
+    def fit_shifts(self, dataset, eps=1e-5):
         shifts_path = os.path.join(self.config.save_dir, "shifts.pth")
         if os.path.exists(shifts_path):
             return
@@ -282,6 +282,16 @@ class MolTrainer:
             y = y
         
         shifts = {"unit": self.config.data["output_unit"]}
+
+        if self.config.normalize_label:
+            mean = np.mean(y)
+            std = np.std(y)
+            shifts["normalizer"] = {
+                "pre_shift_mean": torch.tensor(mean),
+                "pre_shift_std": torch.tensor(std),
+                "eps": torch.tensor(eps), 
+            }
+            y = (y - mean) / (std + eps)
         
         if self.config.elementwise_shift:
             elementwise_linear = LinearRegression(fit_intercept=False)
@@ -307,14 +317,6 @@ class MolTrainer:
                 "max_charge": max_q
             }
             y -= charge_shifts[X_charges + max_q]
-        
-        if self.config.normalize_label:
-            mean = torch.mean(y)
-            std = torch.std(y)
-            shifts["normalizer"] = {
-                "post_shift_mean": mean,
-                "post_shift_std": std
-            }
         
         torch.save(shifts, shifts_path)
     
@@ -351,8 +353,9 @@ class MolTrainer:
         if "normalizer" in shifts:
             if "normalize_label" in self.config and self.config.normalize_label:
                 self.model.load_normalizer(
-                    shifts["normalizer"]["post_shift_mean"] * scale,
-                    shifts["normalizer"]["post_shift_std"] * scale
+                    shifts["normalizer"]["pre_shift_mean"] * scale,
+                    shifts["normalizer"]["pre_shift_std"] * scale,
+                    shifts["normalizer"]["eps"]
                 )
         if "elementwise_shift" in shifts and self.config.elementwise_shift:
             self.model.load_elementwise_shift(
