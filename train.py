@@ -36,6 +36,7 @@ def main():
         
     if args.save_dir is None:
         raise ValueError("save_dir is not set")
+    os.makedirs(args.save_dir, exist_ok=True)
     
     logger = TrainLogger(
         __name__,
