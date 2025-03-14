@@ -30,9 +30,9 @@ class MolFeature(Data):
         self.pos = pos
         self.charge = charge
         self.spin = spin
-        self.label = label if isinstance(label, torch.Tensor) else torch.tensor(label)
+        self.label = label if isinstance(label, torch.Tensor) else torch.tensor(label).unsqueeze(0)
         if base_label is not None:
-            self.base_label = base_label if isinstance(base_label, torch.Tensor) else torch.tensor(base_label)
+            self.base_label = base_label if isinstance(base_label, torch.Tensor) else torch.tensor(base_label).unsqueeze(0)
         else:
             self.base_label = None
         self.batch = batch
