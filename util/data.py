@@ -30,8 +30,11 @@ class MolFeature(Data):
         self.pos = pos
         self.charge = charge
         self.spin = spin
-        self.label = label
-        self.base_label = base_label
+        self.label = label if isinstance(label, torch.Tensor) else torch.tensor(label)
+        if base_label is not None:
+            self.base_label = base_label if isinstance(base_label, torch.Tensor) else torch.tensor(base_label)
+        else:
+            self.base_label = None
         self.batch = batch
         self.edge_index = edge_index
         for key, value in kwargs.items():
