@@ -156,8 +156,11 @@ def main():
     # 4. Train
     
     if args.elementwise_shift or args.charge_shift:
-        trainer.fit_shifts(train_dataset)
-        trainer.load_shifts()
+        if args.load_pretrained or args.load_checkpoint and os.path.exists(args.checkpoint_dir):
+            print("\n Not fitting or loading shifts as it is handled in the model\n")
+        else:
+            trainer.fit_shifts(train_dataset)
+            trainer.load_shifts()
     
     trainer.register_loader(train_loader, mode="train")
     for val_loader in val_loaders:
