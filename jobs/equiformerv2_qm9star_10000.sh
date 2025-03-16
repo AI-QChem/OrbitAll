@@ -1,8 +1,8 @@
 #!/bin/bash
-#SBATCH --job-name="orbspin"
-#SBATCH --output="a.out.%j.%N.out"
+#SBATCH --job-name="equ-10000"
+#SBATCH --output="./train_results/equiformerv2/equiformerv2_qm9star_10000/slurm-%j.out"
 #SBATCH --partition=gpuA100x4
-#SBATCH --mem=50G
+#SBATCH --mem=64G
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1  # could be 1 for py-torch
 #SBATCH --cpus-per-task=16   # spread out to use 1 core per numa, set to 64 if tasks is 1
@@ -13,10 +13,8 @@
 #SBATCH --exclusive  # dedicated node for this job
 #SBATCH --no-requeue
 #SBATCH -t 48:00:00
-#SBATCH -e slurm-%j.err
-#SBATCH -o slurm-%j.out
 
-mkdir -p train_results/equiformerv2/equiformerv2_qm9star_10000
-cp config/equiformerv2/equiformerv2_qm9star_10000.json train_results/equiformerv2/equiformerv2_qm9star_10000/
+mkdir -p ./train_results/equiformerv2/equiformerv2_qm9star_10000
+cp config/equiformerv2/equiformerv2_qm9star_10000.json ./train_results/equiformerv2/equiformerv2_qm9star_10000/
 
 srun python train.py --config-file config/equiformerv2/equiformerv2_qm9star_10000.json

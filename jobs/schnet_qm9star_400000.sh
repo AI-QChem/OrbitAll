@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH --job-name="orbspin"
-#SBATCH --output="a.out.%j.%N.out"
+#SBATCH --job-name="sch-400000"
+#SBATCH --output="./train_results/schnet/schnet_qm9star_400000/slurm-%j.out"
 #SBATCH --partition=gpuA100x4
 #SBATCH --mem=208G
 #SBATCH --nodes=1
@@ -13,10 +13,8 @@
 #SBATCH --exclusive  # dedicated node for this job
 #SBATCH --no-requeue
 #SBATCH -t 48:00:00
-#SBATCH -e slurm-%j.err
-#SBATCH -o slurm-%j.out
 
-mkdir -p train_results/schnet/schnet_qm9star_400000
-cp config/schnet/schnet_qm9star_400000.json train_results/schnet/schnet_qm9star_400000/
+mkdir -p ./train_results/schnet/schnet_qm9star_400000
+cp config/schnet/schnet_qm9star_400000.json ./train_results/schnet/schnet_qm9star_400000/
 
 srun python -m torch.distributed.launch --nproc_per_node=4 train.py --config-file config/schnet/schnet_qm9star_400000.json
