@@ -41,7 +41,7 @@
         "train_size": 40000,
         "val_size": 4000,
         "test_size": 75280,
-        "batch_size": 64,
+        "batch_size": 32,
         "label": "B3LYP_U_0_Ha",
         "label_unit": "hartree",
         "output_unit": "eV",
