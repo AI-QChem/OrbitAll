@@ -7,7 +7,7 @@ val_sizes=("400" "1000" "2000" "4000" "8000" "20000" "20000")  # Corresponding v
 test_size="75280"
 ddp_threshold=500000  # Threshold for DDP
 
-# Parse command-line arguments
+# Parse command-line arguments (ZSH: --models "schnet,dimenetpp" --train_sizes "4000,10000")
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --models)
