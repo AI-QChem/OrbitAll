@@ -182,7 +182,7 @@ class MolDataset(Dataset):
             np.random.shuffle(self.features)
             self.features = self.features[:self.size]
     
-    def _from_pt(self, file_path):
+    def _from_pt(self, file_path, load_lr_vl=False):
         dataset = torch.load(file_path)
         assert dataset["mode"] == self.mode, "Modes must match: {} != {}".format(dataset["mode"], self.mode)
         geom_scale = get_unit_conversion(dataset["geom_unit"], self.geom_unit)
@@ -197,7 +197,7 @@ class MolDataset(Dataset):
             feat["label"] *= label_scale
             if self.delta_learning:
                 feat["base_label"] *= base_label_scale
-            if "lr_vl" in feat:
+            if "lr_vl" in feat and not load_lr_vl:
                 del feat["lr_vl"]
             new_feats.append(MolFeature.from_dict(feat))
         
@@ -366,7 +366,7 @@ class OrbSpinDataset(MolDataset):
         if any(s == "pt" for s in suffix):
             assert len(file_paths) == 1, "Only one .pt file is allowed"
             file_path = file_paths[0]
-            new_feats = self._from_pt(file_path)
+            new_feats = self._from_pt(file_path, load_lr_vl=True)
             assert len(new_feats) == self.size, "Number of features in .pt file must match the size of the dataset"
             self.features = new_feats
         elif any(s == "hdf5" for s in suffix):
