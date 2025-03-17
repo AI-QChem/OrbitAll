@@ -263,11 +263,8 @@ class MolTrainer:
             if self.val_mae < self.min_val_mae - self.ES_delta:
                 self.min_val_mae = self.val_mae
                 self.ES_patience_counter = 0 # Reset early stopping patience counter
-                print(f"\n updating the best validation MAE to {self.min_val_mae}")
             else:
-                print(f"\n validation MAE did not improve from {self.min_val_mae}")
                 self.ES_patience_counter += 1  # Increment patience counter
-                print(f"\n increasing the early stopping patience counter to {self.ES_patience_counter}")
 
             if self.ES_patience_counter >= self.ES_patience:
                 print(f"Early stopping triggered after {self.ES_patience} validations without improvement.")
