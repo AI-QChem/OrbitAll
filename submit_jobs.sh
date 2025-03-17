@@ -42,49 +42,69 @@ get_val_size() {
     exit 1
 }
 
-# Submit jobs
+format_train_sizes() {
+    local formatted_sizes=()
+    for size in "${train_sizes[@]}"; do
+        if (( size >= 1000 )); then
+            formatted_sizes+=("$((size / 1000))k")
+        else
+            formatted_sizes+=("$size")
+        fi
+    done
+    echo "${formatted_sizes[*]}"
+}
+
+# Submit jobs (one SLURM job per model, all train sizes inside)
 for model in "${models[@]}"; do
     script="train.py"
-    preprocessed="orbitall_preprocessed"
+
+    max_gpus=1
+    max_mem=64
+    max_cpus=16
+
+    # Define job script content
+    slurm_command="source ~/.bashrc && conda activate OrbitAll"
 
     for train_size in "${train_sizes[@]}"; do
-        val_size=$(get_val_size "$train_size")
 
-        # Determine DDP and resource allocation
         if [[ "$train_size" -ge "$ddp_threshold" ]]; then
-            gpus=4
-            mem=208
-            cpus=64
-        else
-            gpus=1
-            mem=64
-            cpus=16
+                max_gpus=4
+                max_mem=208
+                max_cpus=64
         fi
+
+        val_size=$(get_val_size "$train_size")
 
         # Define paths
         run_name="${model}_qm9star_${train_size}"
         save_dir="./train_results/${model}/${model}_qm9star_${train_size}"
         config_path="./config/${model}/${model}_qm9star_${train_size}.json"
 
-        # Submit SLURM job with Conda environment activation
-        job_id=$(sbatch --job-name="${model}-${train_size}" \
-            --output="${save_dir}/slurm-%j.out" \
-            --partition=gpuA100x4 \
-            --mem=${mem}G \
-            --nodes=1 \
-            --ntasks-per-node=1 \
-            --cpus-per-task=${cpus} \
-            --constraint="scratch" \
-            --gpus-per-node=${gpus} \
-            --gpu-bind=closest \
-            --account=bdiw-delta-gpu \
-            --exclusive \
-            --no-requeue \
-            -t 48:00:00 \
-            --wrap="source ~/.bashrc && conda activate OrbitAll && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/ && srun python ${script} --config-file ${config_path}" | awk '{print $4}')
-
-        echo "Submitted ${model} with ${train_size} training size (val_size=${val_size}) as Job ID: ${job_id}"
+        # Add training command
+        slurm_command+=" && echo \"Running ${model} with train_size=${train_size}, val_size=${val_size}\""
+        slurm_command+=" && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/"
+        slurm_command+=" && srun python ${script} --config-file ${config_path}"
     done
+
+    # Submit a single SLURM job for this model
+    job_id=$(sbatch --job-name="${model}-train" \
+        --output="./train_results/${model}/slurm-%j.out" \
+        --partition=gpuA100x4 \
+        --mem=${max_mem}G \
+        --nodes=1 \
+        --ntasks-per-node=1 \
+        --cpus-per-task=${max_cpus} \
+        --constraint="scratch" \
+        --gpus-per-node=${max_gpus} \
+        --gpu-bind=closest \
+        --account=bdiw-delta-gpu \
+        --exclusive \
+        --no-requeue \
+        -t 48:00:00 \
+        --wrap="${slurm_command}" | awk '{print $4}')
+
+    formatted_sizes=$(format_train_sizes)
+    echo "Submitted ${model} as Job ID: ${job_id} (Train sizes: [${formatted_sizes}])"
 done
 
-echo "All jobs submitted."
+echo "All model jobs submitted."
