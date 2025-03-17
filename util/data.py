@@ -262,8 +262,9 @@ class MolDataset(Dataset):
                 edge_index = torch.cat([edge_index, f.edge_index + head], dim=1)
                 head += len(f.z)
         
-        label = torch.stack([f.label for f in feats], dim=0)
-        base_label = torch.stack([f.base_label for f in feats], dim=0) if self.delta_learning else None
+        dtype = torch.float32
+        label = torch.stack([f.label for f in feats], dim=0).to(dtype)
+        base_label = torch.stack([f.base_label for f in feats], dim=0).to(dtype) if self.delta_learning else None
         
         batched = MolFeature(
             name=[f.name for f in feats],
