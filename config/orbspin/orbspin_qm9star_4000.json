@@ -24,7 +24,7 @@
         8,
         9
     ],
-    "charge_shift": false,
+    "charge_shift": true,
     "elementwise_shift": true,
     "normalize_label": false,
     "delta_learning": true,

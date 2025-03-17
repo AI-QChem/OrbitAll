@@ -16,7 +16,7 @@
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
-    "charge_shift": false,
+    "charge_shift": true,
     "elementwise_shift": true,
     "normalize_label": true,
     "delta_learning": true,
