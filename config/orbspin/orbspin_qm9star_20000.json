@@ -112,6 +112,8 @@
         "step_scheduler_every": "1 epoch",
         "notify_scheduler": "none",
         "val_every": "1 epoch",
+        "early_stopping_patience": 50,
+        "early_stopping_delta_MAE_meV": 0.5,
         "stopping_conditions": [
             {
                 "metric": "training_time",

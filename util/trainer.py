@@ -88,13 +88,18 @@ class MolTrainer:
 
         if not self.config.optim["step_scheduler_every"].split(" ")[1] in ["batch", "epoch", "val"]:
             raise ValueError(f"Invalid step_scheduler_every: {self.config.optim['step_scheduler_every']}")
+        
         n_sched_steps, sched_unit = self.config.optim["step_scheduler_every"].split(" ")
         self.step_scheduler_every = (int(n_sched_steps), sched_unit)
+
         if not self.config.optim["notify_scheduler"] in ["none", "epoch", "val_loss"]:
             raise ValueError(f"Invalid notify_scheduler: {self.config.optim['notify_scheduler']}")
+        
         self.notify_scheduler = self.config.optim["notify_scheduler"]
+
         if not self.config.optim["val_every"].split(" ")[1] in ["batch", "epoch"]:
             raise ValueError(f"Invalid val_every: {self.config.optim['val_every']}")
+        
         n_val_steps, val_unit = self.config.optim["val_every"].split(" ")
         self.val_every = (int(n_val_steps), val_unit)
         
@@ -102,6 +107,15 @@ class MolTrainer:
         if "stopping_conditions" in self.config.optim:
             self.stopping_conditions = self.config.optim["stopping_conditions"]
         
+        self.ES_patience = self.config.optim.get("early_stopping_patience", None)
+        self.ES_delta = self.config.optim.get("early_stopping_delta_MAE_meV", None) 
+        if self.ES_patience is None or self.ES_delta is None:
+            print("\n Using default early stopping parameters: patience=10, delta=0.5 meV\n")
+            self.ES_patience = 50
+            self.ES_delta = 0.5
+        self.min_val_mae = float("inf")
+        self.ES_patience_counter = 0
+
         self.train_loader = None
         self.val_loaders = []
         self.test_loaders = []
@@ -243,11 +257,26 @@ class MolTrainer:
             eval_size += len(loader)
         
         self.val_loss = eval_loss_total
-        if eval_loss_total < self.min_val_loss:
-            self.min_val_loss = eval_loss_total
-            self.save_checkpoint(os.path.join(self.config.save_dir, "best_model.pth"))
-        
+        self.val_mae = eval_mae_total / eval_size * get_unit_conversion(self.config.data["output_unit"], "meV")
+
         if mode == "val":
+            if self.val_mae < self.min_val_mae - self.ES_delta:
+                self.min_val_mae = self.val_mae
+                self.ES_patience_counter = 0 # Reset early stopping patience counter
+                print(f"\n updating the best validation MAE to {self.min_val_mae}")
+            else:
+                print(f"\n validation MAE did not improve from {self.min_val_mae}")
+                self.ES_patience_counter += 1  # Increment patience counter
+                print(f"\n increasing the early stopping patience counter to {self.ES_patience_counter}")
+
+            if self.ES_patience_counter >= self.ES_patience:
+                print(f"Early stopping triggered after {self.ES_patience} validations without improvement.")
+                self.stop_training = True
+
+            if eval_loss_total < self.min_val_loss: # always saving the best model
+                self.min_val_loss = eval_loss_total
+                self.save_checkpoint(os.path.join(self.config.save_dir, "best_model.pth"))
+            
             self.step("val")
         
         if log:
@@ -401,7 +430,7 @@ class MolTrainer:
                 self.scheduler.step(self.epoch)
             elif self.notify_scheduler == "val_loss":
                 self.scheduler.step(self.val_loss)
-            
+
         # Trigger stopping when the count matches stopping_conditions
         if self.stopping_conditions is not None:
             for condition in self.stopping_conditions:
