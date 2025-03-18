@@ -18,7 +18,8 @@
     "possible_elements": [1, 6, 7, 8, 9],
     "charge_shift": true,
     "elementwise_shift": true,
-    "normalize_label": false,
+    "freeze_shifts": false,
+    "normalize_label": true,
     "delta_learning": true,
 
     "data": {

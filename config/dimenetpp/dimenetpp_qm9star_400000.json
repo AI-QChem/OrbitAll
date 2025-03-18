@@ -26,6 +26,7 @@
     ],
     "charge_shift": true,
     "elementwise_shift": true,
+    "freeze_shifts": false,
     "normalize_label": true,
     "delta_learning": true,
     "data": {
