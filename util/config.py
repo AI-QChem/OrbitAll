@@ -40,10 +40,13 @@ def setup_args():
                 setattr(args, k, v)
 
     if args.model is not None:
+        args.model["freeze_shifts"] = False
         if args.elementwise_shift is not None:
             args.model["elementwise_shift"] = args.elementwise_shift
         if args.charge_shift is not None:
             args.model["charge_shift"] = args.charge_shift
+        if args.freeze_shifts is not None:
+            args.model["freeze_shifts"] = args.freeze_shifts
         if args.normalize_label is not None:
             args.model["normalize_label"] = args.normalize_label
             

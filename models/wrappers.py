@@ -13,14 +13,15 @@ class ModelWrapper(nn.Module):
             "name": kwargs.pop("model_name", None),
             "elementwise_shift": kwargs.pop("elementwise_shift", None),
             "charge_shift": kwargs.pop("charge_shift", None),
+            "freeze_shifts": kwargs.pop("freeze_shifts", None),
             "normalize_label": kwargs.pop("normalize_label", None),
         }
 
         self.elementwise_shift_reduction = "sum"
-        self.elementwise_shift = ElementShift(freeze=False) if self.model_config["elementwise_shift"] else None
+        self.elementwise_shift = ElementShift(freeze=self.model_config["freeze_shifts"]) if self.model_config["elementwise_shift"] else None
 
         self.max_charge = 3 # Default max charge allowing for -3 to 3
-        self.charge_shift = ChargeShift(max_charge=self.max_charge, freeze=False) if self.model_config["charge_shift"] else None
+        self.charge_shift = ChargeShift(max_charge=self.max_charge, freeze=self.model_config["freeze_shifts"]) if self.model_config["charge_shift"] else None
 
         self.normalizer = Normalizer(torch.tensor(0.0), torch.tensor(1.0)) if self.model_config["normalize_label"] else None
         
