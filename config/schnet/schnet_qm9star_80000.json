@@ -90,7 +90,7 @@
         "step_scheduler_every": "1 val",
         "notify_scheduler": "val_loss",
         "val_every": "1000 batch",
-        "early_stopping_patience": 50,
+        "early_stopping_patience": 150,
         "early_stopping_delta_MAE_meV": 0.5,
         "stopping_conditions": [
             {
