@@ -1,13 +1,20 @@
 #!/bin/bash
 
-# Default models and training configurations
+# Default configurations
 default_models=("schnet" "dimenetpp" "painn" "equiformerv2" "nequip" "orbspin" "spookynet" "spherenet")
 default_train_sizes=("4000" "10000" "20000" "40000" "80000" "200000" "400000")
 val_sizes=("400" "1000" "2000" "4000" "8000" "20000" "20000")  # Corresponding val sizes
 test_size="75280"
-ddp_threshold=500000  # Threshold for DDP
+ddp_threshold=500000  # Threshold for DDP (multi-GPU training)
 
-# Parse command-line arguments (ZSH: --models "schnet,dimenetpp" --train_sizes "4000,10000")
+# Default SLURM settings
+partition="gpuA100x4"
+max_cpus=16  # Default number of CPUs
+memory=64  # Default in GB
+time_limit="48:00:00"  # Default Slurm job time
+
+# Parse command-line arguments
+# Example usage: ./submit_jobs.sh --models "schnet,dimenetpp" --train_sizes "4000,10000" --cpus 16 --mem 64 --time 48:00:00 --partition gpuA100x4
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --models)
@@ -16,6 +23,22 @@ while [[ $# -gt 0 ]]; do
             ;;
         --train_sizes)
             IFS=',' read -r -a train_sizes <<< "$2"
+            shift 2
+            ;;
+        --cpus)
+            max_cpus="$2"
+            shift 2
+            ;;
+        --mem)
+            memory="$2"
+            shift 2
+            ;;
+        --time)
+            time_limit="$2"
+            shift 2
+            ;;
+        --partition)
+            partition="$2"
             shift 2
             ;;
         *)
@@ -59,18 +82,15 @@ for model in "${models[@]}"; do
     script="train.py"
 
     max_gpus=1
-    max_mem=64
-    max_cpus=16
 
-    # Define job script content
+    # Build SLURM command
     slurm_command="source ~/.bashrc && conda activate OrbitAll"
 
     for train_size in "${train_sizes[@]}"; do
-
         if [[ "$train_size" -ge "$ddp_threshold" ]]; then
-                max_gpus=4
-                max_mem=208
-                max_cpus=64
+            max_gpus=4
+            memory=208  # Override memory for large jobs
+            max_cpus=64
         fi
 
         val_size=$(get_val_size "$train_size")
@@ -89,8 +109,8 @@ for model in "${models[@]}"; do
     # Submit a single SLURM job for this model
     job_id=$(sbatch --job-name="${model}-train" \
         --output="./train_results/${model}/slurm-%j.out" \
-        --partition=gpuA100x4 \
-        --mem=${max_mem}G \
+        --partition=${partition} \
+        --mem=${memory}G \
         --nodes=1 \
         --ntasks-per-node=1 \
         --cpus-per-task=${max_cpus} \
@@ -100,11 +120,11 @@ for model in "${models[@]}"; do
         --account=bdiw-delta-gpu \
         --exclusive \
         --no-requeue \
-        -t 6:00:00 \
+        -t ${time_limit} \
         --wrap="${slurm_command}" | awk '{print $4}')
 
     formatted_sizes=$(format_train_sizes)
-    echo "Submitted ${model} as Job ID: ${job_id} (Train sizes: [${formatted_sizes}])"
+    echo "Submitted ${model} as Job ID: ${job_id} (Train sizes: [${formatted_sizes}], Partition: ${partition}, CPUs: ${max_cpus}, Mem: ${memory}G, Time: ${time_limit})"
 done
 
 echo "All model jobs submitted."

@@ -10,8 +10,8 @@ interval=300
 while true; do
     echo "Checking job status..."
 
-    # Get currently running jobs from Slurm
-    running_jobs=$(squeue -h -o "%j")
+    # Get currently running jobs in the gpuA100x4 partition
+    running_jobs=$(squeue -h -p gpuA100x4 -o "%j")
 
     for model in "${default_models[@]}"; do
         echo ""
@@ -36,7 +36,7 @@ while true; do
         if [[ ${#missing_sizes[@]} -gt 0 ]]; then
             train_sizes_csv=$(IFS=,; echo "${missing_sizes[*]}")
             echo "Submitting $model for train sizes: $train_sizes_csv"
-            ./submit_jobs.sh --models "$model" --train_sizes "$train_sizes_csv"
+            ./submit_jobs.sh --models "$model" --train_sizes "$train_sizes_csv" --time 06:00:00 --partition gpuA100x4 
         else
             echo "All train sizes for $model are completed."
         fi
