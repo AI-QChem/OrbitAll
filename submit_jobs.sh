@@ -100,7 +100,7 @@ for model in "${models[@]}"; do
         --account=bdiw-delta-gpu \
         --exclusive \
         --no-requeue \
-        -t 48:00:00 \
+        -t 6:00:00 \
         --wrap="${slurm_command}" | awk '{print $4}')
 
     formatted_sizes=$(format_train_sizes)
