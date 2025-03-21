@@ -12,7 +12,9 @@ __pycache__/
 
 # Machine learning and training artifacts
 *.hdf5
-train_results/
+train_results/**
+!train_results/**/
+!train_results/**/done
 wandb/
 
 # Ignore only the root-level data/ folder
