@@ -114,7 +114,6 @@ class MolTrainer:
             self.ES_patience = 50
             self.ES_delta = 0.5
         self.min_val_mae = float("inf")
-        self.ES_patience_counter = 0
 
         self.train_loader = None
         self.val_loaders = []
@@ -260,14 +259,14 @@ class MolTrainer:
         self.val_mae = eval_mae_total / eval_size * get_unit_conversion(self.config.data["output_unit"], "meV")
 
         if mode == "val":
+            epochs_since_last_improve = self.epoch - getattr(self, "best_epoch", self.epoch)
             if self.val_mae < self.min_val_mae - self.ES_delta:
                 self.min_val_mae = self.val_mae
-                self.ES_patience_counter = 0 # Reset early stopping patience counter
-            else:
-                self.ES_patience_counter += 1  # Increment patience counter
+                self.best_epoch = self.epoch
+                epochs_since_last_improve = 0
 
-            if self.ES_patience_counter >= self.ES_patience:
-                print(f"Early stopping triggered after {self.ES_patience} validations without improvement.")
+            if epochs_since_last_improve >= self.ES_patience:
+                print(f"\nEarly stopping triggered after {self.ES_patience} validations without improvement.\n")
                 self.stop_training = True
 
             if eval_loss_total < self.min_val_loss: # always saving the best model
