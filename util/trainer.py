@@ -122,6 +122,9 @@ class MolTrainer:
         self.device = device
         if not os.path.exists(self.config.save_dir):
             os.makedirs(self.config.save_dir)
+
+        # Retrain if NaN loss
+        self.retrain_due_to_nan_loss = False
             
     def to(self, device):
         self.model = self.model.to(device)
@@ -150,6 +153,8 @@ class MolTrainer:
             self.train_epoch(log=log)
             if self.stop_training:
                 break
+            if self.retrain_due_to_nan_loss:
+                break
     
     def train_epoch(self, loader=None, log=True):
         if loader is None:
@@ -172,6 +177,12 @@ class MolTrainer:
                 y = self.model.normalizer.transform(y)
                 
             loss = self.loss_fn(y, pred)
+
+            if torch.isnan(loss):
+                self.retrain_due_to_nan_loss = True
+                print("\n" + "!"*10 + "Loss is NaN. Retraining" + "!"*10 + "\n")
+                break
+        
             with torch.no_grad():
                 y_mae = self.model.normalizer.inverse_transform(y) if self.config.normalize_label else y
                 pred_mae = self.model.normalizer.inverse_transform(pred) if self.config.normalize_label else pred

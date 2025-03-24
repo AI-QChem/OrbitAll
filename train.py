@@ -2,6 +2,7 @@
 Basic training script.
 """
 import os.path
+import gc
 
 import torch
 from torch.utils.data import DataLoader
@@ -168,6 +169,13 @@ def main():
     
     trainer.to(device) 
     trainer.fit(log=True)
+
+    if trainer.retrain_due_to_nan_loss:
+        del model, trainer, train_dataset, val_dataset
+        torch.cuda.empty_cache()
+        gc.collect()
+
+        main()
 
     """ Test """
     # 5. Test
