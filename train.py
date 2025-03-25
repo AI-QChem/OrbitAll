@@ -25,12 +25,15 @@ from util.models import get_model
 PROJECT_NAME = "OrbitAll-Baselines"
 ENTITY_NAME = "orbspin"
 
-def main():
+def main(override_load_checkpoint=False):
     
     """ Parse Arguments & Load Config """
     # 1. Parse arguments & load config
 
     args = setup_args()
+
+    if args.load_checkpoint == True and override_load_checkpoint == True:
+        args.load_checkpoint = False
 
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]
@@ -175,7 +178,7 @@ def main():
         torch.cuda.empty_cache()
         gc.collect()
 
-        main()
+        main(override_load_checkpoint=True)
 
     """ Test """
     # 5. Test
