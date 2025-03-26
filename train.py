@@ -35,6 +35,10 @@ def main(override_load_checkpoint=False):
     if args.load_checkpoint == True and override_load_checkpoint == True:
         args.load_checkpoint = False
 
+    if os.path.exists(os.path.join(args.save_dir, "done")):
+        print(f"\n Training already done for train_size {args.data["train_size"]}. Skipping. \n")
+        return
+
     if args.mae_disp_units is None:
         args.mae_disp_units = ["eV"]
         
