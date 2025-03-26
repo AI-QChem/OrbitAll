@@ -36,7 +36,7 @@ def main(override_load_checkpoint=False):
         args.load_checkpoint = False
 
     if os.path.exists(os.path.join(args.save_dir, "done")):
-        print(f"\n Training already done for train_size {args.data["train_size"]}. Skipping. \n")
+        print(f"\n Training already done for train_size {args.data['train_size']}. Skipping. \n")
         return
 
     if args.mae_disp_units is None:
