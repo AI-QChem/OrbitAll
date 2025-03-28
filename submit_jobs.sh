@@ -49,82 +49,73 @@ get_val_size() {
     exit 1
 }
 
-format_train_sizes() {
-    local formatted_sizes=()
-    for size in "${train_sizes[@]}"; do
-        if (( size >= 1000 )); then
-            formatted_sizes+=("$((size / 1000))k")
-        else
-            formatted_sizes+=("$size")
-        fi
-    done
-    echo "${formatted_sizes[*]}"
+format_k() {
+    (( $1 >= 1000 )) && echo "$(( $1 / 1000 ))k" || echo "$1"
 }
 
 for model in "${models[@]}"; do
-    script="train.py"
-    max_gpus=1
-    slurm_command="source ~/.bashrc && conda activate OrbitAll"
-
-    if [[ -z "$account" ]]; then
-        slurm_command="module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
-        slurm_command+=" && export VIRTUAL_ENV=~/bls && export PATH=$VIRTUAL_ENV/bin:$PATH"
-        slurm_command+=" && export PATH=$PATH:~/bls/lib && export LD_LIBRARY_PATH=~/bls/include:$LD_LIBRARY_PATH"
-        slurm_command+=" && source ~/bls/bin/activate"
-
-        echo python --version
-        echo python -c "import torch; print(torch.__version__)"
-        echo python -c "import torch; print(torch.cuda.is_available())"
-    fi
-
     for train_size in "${train_sizes[@]}"; do
+        val_size=$(get_val_size "$train_size")
+        size_k=$(format_k "$train_size")
+        max_gpus=1
+        mem="${memory}G"
+        cpus="${max_cpus}"
+
         if (( train_size >= ddp_threshold )); then
             max_gpus=4
-            memory=208
-            max_cpus=64
+            mem="208G"
+            cpus=64
         fi
 
-        val_size=$(get_val_size "$train_size")
         run_name="${model}_qm9star_${train_size}"
-        save_dir="./train_results/${model}/${model}_qm9star_${train_size}"
-        config_path="./config/${model}/${model}_qm9star_${train_size}.json"
+        save_dir="./train_results/${model}/${run_name}"
+        config_path="./config/${model}/${run_name}.json"
+        script="train.py"
 
-        slurm_command+=" && echo \"Running ${model} with train_size=${train_size}, val_size=${val_size}\""
-        slurm_command+=" && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/"
-        slurm_command+=" && srun python ${script} --config-file ${config_path}"
-    done
-
-    sbatch_args=(
-        --job-name="${model}-train"
-        --output="./train_results/${model}/slurm-%j.out"
-        --nodes=1
-        --ntasks=1
-        -t "${time_limit}"
-    )
-
-    if [[ -z "$gpu_type" ]]; then 
-        if [[ -z "$account" ]]; then # TACC HPC
-            sbatch_args+=(--partition="${partition}" )
-        else # Delta HPC
-            sbatch_args+=(
-                --mem="${memory}G"
-                --account="${account}"
-                --constraint="scratch" 
-                --partition="${partition}" 
-                --gpus-per-node="${max_gpus}" 
-                --gpu-bind=closest 
-                --exclusive 
-                --no-requeue 
-                --cpus-per-task="${max_cpus}"
-            )
+        if [[ -z "$account" ]]; then
+            slurm_cmd="module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
+            slurm_cmd+=" && export VIRTUAL_ENV=~/bls && export PATH=\$VIRTUAL_ENV/bin:\$PATH"
+            slurm_cmd+=" && export LD_LIBRARY_PATH=~/bls/include:\$LD_LIBRARY_PATH"
+            slurm_cmd+=" && source ~/bls/bin/activate"
+        else
+            slurm_cmd="source ~/.bashrc && conda activate OrbitAll"
         fi
-    else # Caltech HPC
-        sbatch_args+=(--gres="${gpu_type}" --partition="gpu" --cpus-per-task="${max_cpus}" --mem="${memory}G")
-    fi
 
-    job_id=$(sbatch "${sbatch_args[@]}" --wrap="$slurm_command" | awk '{print $4}')
-    formatted_sizes=$(format_train_sizes)
-    echo "Submitted ${model} as Job ID: ${job_id} (Train sizes: [${formatted_sizes}], Partition: ${partition}, CPUs: ${max_cpus}, Mem: ${memory}G, Time: ${time_limit})"
+        slurm_cmd+=" && echo \"Running ${model} with train_size=${train_size}, val_size=${val_size}\""
+        slurm_cmd+=" && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/"
+        slurm_cmd+=" && srun python ${script} --config-file ${config_path}"
+
+        sbatch_args=(
+            --job-name="${model}-${size_k}"
+            --output="./train_results/${model}/slurm-%j.out"
+            --nodes=1
+            --ntasks=1
+            -t "${time_limit}"
+        )
+
+        if [[ -z "$gpu_type" ]]; then
+            if [[ -z "$account" ]]; then
+                sbatch_args+=(--partition="${partition}")
+            else
+                sbatch_args+=(
+                    --mem="${mem}" 
+                    --account="${account}" 
+                    --constraint="scratch" 
+                    --partition="${partition}" 
+                    --gpus-per-node="${max_gpus}" 
+                    --gpu-bind=closest 
+                    --exclusive 
+                    --no-requeue 
+                    --cpus-per-task="${cpus}"
+                )
+            fi
+        else
+            sbatch_args+=(--gres="${gpu_type}" --partition="gpu" --cpus-per-task="${cpus}" --mem="${mem}")
+        fi
+
+        job_id=$(sbatch "${sbatch_args[@]}" --wrap="$slurm_cmd" | awk '{print $4}')
+        echo "Submitted ${model}-${size_k} as Job ID: ${job_id}"
+    done
 done
 
-echo "All model jobs submitted."
+echo "All jobs submitted."
