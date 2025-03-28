@@ -85,6 +85,8 @@ for model in "${models[@]}"; do
         if ! python -c "import torch; print(torch.cuda.is_available())"; then
             echo "CUDA is not available. Exiting."
             exit 1
+        else
+            echo "CUDA is available."
         fi
 
         slurm_cmd+=" && echo \"Running ${model} with train_size=${train_size}, val_size=${val_size}\""
