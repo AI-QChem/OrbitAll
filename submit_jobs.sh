@@ -93,7 +93,6 @@ for model in "${models[@]}"; do
     sbatch_args=(
         --job-name="${model}-train"
         --output="./train_results/${model}/slurm-%j.out"
-        --mem="${memory}G"
         --nodes=1
         --ntasks=1
         -t "${time_limit}"
@@ -104,6 +103,7 @@ for model in "${models[@]}"; do
             sbatch_args+=(--partition="${partition}" )
         else # Delta HPC
             sbatch_args+=(
+                --mem="${memory}G"
                 --account="${account}"
                 --constraint="scratch" 
                 --partition="${partition}" 
@@ -115,7 +115,7 @@ for model in "${models[@]}"; do
             )
         fi
     else # Caltech HPC
-        sbatch_args+=(--gres="${gpu_type}" --partition="gpu" --cpus-per-task="${max_cpus}")
+        sbatch_args+=(--gres="${gpu_type}" --partition="gpu" --cpus-per-task="${max_cpus}" --mem="${memory}G")
     fi
 
     job_id=$(sbatch "${sbatch_args[@]}" --wrap="$slurm_command" | awk '{print $4}')
