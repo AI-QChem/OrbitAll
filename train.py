@@ -101,7 +101,7 @@ def main(override_load_checkpoint=False):
     if args.data["train_size"] >= 400000: # Load chunks of data
         new_feats = []
         for datafile in args.data["train_datafiles"]:
-            new_feats.extend(train_dataset._from_pt(datafile))
+            new_feats.extend(train_dataset._from_pt(datafile, load_lr_vl=True if args.model["name"] == "OrbSpin" else False))
         train_dataset.features = new_feats
 
     val_dataset = DatasetClass(
