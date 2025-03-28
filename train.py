@@ -103,6 +103,10 @@ def main(override_load_checkpoint=False):
         for datafile in args.data["train_datafiles"]:
             new_feats.extend(train_dataset._from_pt(datafile, load_lr_vl=True if args.model["name"] == "OrbSpin" else False))
         train_dataset.features = new_feats
+        if args.data.get("prepare_edges", False):
+            train_dataset._prepare_edges()
+        if args.model["name"] == "SpookyNet":
+            train_dataset._postprocess_dataset_spookynet()
 
     val_dataset = DatasetClass(
         args,
