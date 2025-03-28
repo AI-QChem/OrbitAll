@@ -81,6 +81,12 @@ for model in "${models[@]}"; do
             slurm_cmd="source ~/.bashrc && conda activate OrbitAll"
         fi
 
+        # exit if cuda is not available or if import torch throws an error
+        if ! python -c "import torch; print(torch.cuda.is_available())"; then
+            echo "CUDA is not available. Exiting."
+            exit 1
+        fi
+
         slurm_cmd+=" && echo \"Running ${model} with train_size=${train_size}, val_size=${val_size}\""
         slurm_cmd+=" && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/"
         slurm_cmd+=" && srun python ${script} --config-file ${config_path}"
