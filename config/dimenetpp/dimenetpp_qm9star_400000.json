@@ -31,7 +31,10 @@
     "delta_learning": true,
     "data": {
         "train_datafiles": [
-            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000.pt"
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_cation.pt",
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_anion.pt",
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_neutral.pt",
+            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_radical.pt"
         ],
         "val_datafiles": [
             "./data/orbitall_preprocessed/orbitall_preprocessed_val_20000.pt"
