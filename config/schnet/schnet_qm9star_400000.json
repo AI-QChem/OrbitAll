@@ -8,7 +8,7 @@
     "seed": 42,
     "use_wandb": true,
     "show_tqdm": false,
-    "distributed": true,
+    "distributed": false,
     "forces": false,
     "openshell": true,
     "debug": false,
