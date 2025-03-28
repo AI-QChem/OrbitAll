@@ -39,4 +39,3 @@ from .GPS import GPSModel
 from .AWARE import AWARE
 
 from .MLP import MLP
-from .CNN import CNN
