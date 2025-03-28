@@ -7,15 +7,19 @@ val_sizes=("400" "1000" "2000" "4000" "8000" "20000" "20000")
 test_size="75280"
 ddp_threshold=500000
 
-# Default SLURM settings
+# Default SLURM settings for Delta HPC
 partition="gpuA100x4"
+account="bdiw-delta-gpu"
 max_cpus=16
 memory=64
 time_limit="48:00:00"
 gpu_type=""
 
 # Parse CLI arguments 
-# e.g. ./submit_jobs.sh --models "schnet,dimenetpp" --gres "gpu:h100:1"
+# e.g. 
+#./submit_jobs.sh --models "schnet,dimenetpp" --gres "gpu:h100:1"               # Caltech HPC
+# ./submit_jobs.sh --models "schnet,dimenetpp"                                  # Delta HPC
+# ./submit_jobs.sh --models "schnet,dimenetpp" --account "" --partition "gh"    # TACC HPC
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --models) IFS=',' read -r -a models <<< "$2"; shift 2 ;;
@@ -24,6 +28,7 @@ while [[ $# -gt 0 ]]; do
         --mem) memory="$2"; shift 2 ;;
         --time) time_limit="$2"; shift 2 ;;
         --partition) partition="$2"; shift 2 ;;
+        --account) account="$2"; shift 2 ;;
         --gres) gpu_type="$2"; shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
@@ -61,6 +66,13 @@ for model in "${models[@]}"; do
     max_gpus=1
     slurm_command="source ~/.bashrc && conda activate OrbitAll"
 
+    if [[ -z "$account" ]]; then
+        slurm_command="conda deactivate && module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
+        slurm_command+=" && export VIRTUAL_ENV=~/bls && export PATH=$VIRTUAL_ENV/bin:$PATH"
+        slurm_command+=" && export PATH=$PATH:~/bls/lib && export LD_LIBRARY_PATH=~/bls/include:$LD_LIBRARY_PATH"
+        slurm_command+=" && source ~/bls/bin/activate"
+    fi
+
     for train_size in "${train_sizes[@]}"; do
         if (( train_size >= ddp_threshold )); then
             max_gpus=4
@@ -83,18 +95,27 @@ for model in "${models[@]}"; do
         --output="./train_results/${model}/slurm-%j.out"
         --mem="${memory}G"
         --nodes=1
-        --ntasks-per-node=1
-        --cpus-per-task="${max_cpus}"
-        --gpu-bind=closest
-        --exclusive
-        --no-requeue
+        --ntasks=1
         -t "${time_limit}"
     )
 
-    if [[ -z "$gpu_type" ]]; then # Delta Cluster
-        sbatch_args+=(--account="bdiw-delta-gpu" --constraint="scratch" --partition="${partition}" --gpus-per-node="${max_gpus}")
+    if [[ -z "$gpu_type" ]]; then 
+        if [[ -z "$account" ]]; then # TACC HPC
+            sbatch_args+=(--partition="${partition}" )
+        else # Delta HPC
+            sbatch_args+=(
+                --account="${account}"
+                --constraint="scratch" 
+                --partition="${partition}" 
+                --gpus-per-node="${max_gpus}" 
+                --gpu-bind=closest 
+                --exclusive 
+                --no-requeue 
+                --cpus-per-task="${max_cpus}"
+            )
+        fi
     else # Caltech HPC
-        sbatch_args+=(--gres="${gpu_type}" --partition="gpu")
+        sbatch_args+=(--gres="${gpu_type}" --partition="gpu" --cpus-per-task="${max_cpus}")
     fi
 
     job_id=$(sbatch "${sbatch_args[@]}" --wrap="$slurm_command" | awk '{print $4}')
