@@ -67,7 +67,7 @@ for model in "${models[@]}"; do
     slurm_command="source ~/.bashrc && conda activate OrbitAll"
 
     if [[ -z "$account" ]]; then
-        slurm_command="conda deactivate && module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
+        slurm_command="module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
         slurm_command+=" && export VIRTUAL_ENV=~/bls && export PATH=$VIRTUAL_ENV/bin:$PATH"
         slurm_command+=" && export PATH=$PATH:~/bls/lib && export LD_LIBRARY_PATH=~/bls/include:$LD_LIBRARY_PATH"
         slurm_command+=" && source ~/bls/bin/activate"
