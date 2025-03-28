@@ -71,6 +71,10 @@ for model in "${models[@]}"; do
         slurm_command+=" && export VIRTUAL_ENV=~/bls && export PATH=$VIRTUAL_ENV/bin:$PATH"
         slurm_command+=" && export PATH=$PATH:~/bls/lib && export LD_LIBRARY_PATH=~/bls/include:$LD_LIBRARY_PATH"
         slurm_command+=" && source ~/bls/bin/activate"
+
+        echo python --version
+        echo python -c "import torch; print(torch.__version__)"
+        echo python -c "import torch; print(torch.cuda.is_available())"
     fi
 
     for train_size in "${train_sizes[@]}"; do
