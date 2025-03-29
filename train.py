@@ -32,9 +32,6 @@ def main(override_load_checkpoint=False):
 
     args = setup_args()
 
-    if args.wandb_project is not None:
-        PROJECT_NAME = args.wandb_project
-
     if args.load_checkpoint == True and override_load_checkpoint == True:
         args.load_checkpoint = False
 
@@ -54,7 +51,7 @@ def main(override_load_checkpoint=False):
         debug=args.debug,
         use_wandb=args.use_wandb,
         entity_name=ENTITY_NAME,
-        project_name=PROJECT_NAME,
+        project_name=PROJECT_NAME if args.wandb_project is None else args.wandb_project,
         run_name=args.run_name,
         log_path=os.path.join(args.save_dir, "train.log"),
         wandb_config=args,
