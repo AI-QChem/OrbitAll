@@ -30,6 +30,8 @@ def setup_args():
     parser.add_argument("--train-size", type=int, default=None)
     parser.add_argument("--val-size", type=int, default=None)
     parser.add_argument("--test-size", type=int, default=None)
+
+    parser.add_argument("--wandb-project", type=str, default=None)
     
     args = parser.parse_args()
     
@@ -58,5 +60,11 @@ def setup_args():
         args.data["val_size"] = args.val_size
     if args.test_size:
         args.data["test_size"] = args.test_size
+
+    # Naming modifications
+    old_run_name = args.run_name
+    args.run_name += "_delta" if args.delta_learning else "_direct"
+    args.save_dir = args.save_dir.replace(old_run_name, args.run_name)
+    args.checkpoint_dir = args.checkpoint_dir.replace(old_run_name, args.run_name)
     
     return args

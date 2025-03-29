@@ -32,6 +32,9 @@ def main(override_load_checkpoint=False):
 
     args = setup_args()
 
+    if args.wandb_project is not None:
+        PROJECT_NAME = args.wandb_project
+
     if args.load_checkpoint == True and override_load_checkpoint == True:
         args.load_checkpoint = False
 
