@@ -14,6 +14,7 @@ max_cpus=16
 memory=64
 time_limit="48:00:00"
 gpu_type=""
+delta_learning=""
 
 # Parse CLI arguments 
 # e.g. 
@@ -30,6 +31,7 @@ while [[ $# -gt 0 ]]; do
         --partition) partition="$2"; shift 2 ;;
         --account) account="$2"; shift 2 ;;
         --gres) gpu_type="$2"; shift 2 ;;
+        --delta-learning) delta_learning="$2"; shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -68,9 +70,13 @@ for model in "${models[@]}"; do
         fi
 
         run_name="${model}_qm9star_${train_size}"
-        save_dir="./train_results/${model}/${run_name}"
         config_path="./config/${model}/${run_name}.json"
         script="train.py"
+
+        save_dir="./train_results/${model}/${run_name}"
+        if [[ -n "$delta_learning" && "$delta_learning" == "false" ]]; then
+            save_dir="${save_dir}_direct"
+        fi
 
         if [[ -z "$account" ]]; then
             slurm_cmd="module purge && module load gcc/13.2.0 cuda/12.4 && module load python3"
@@ -85,9 +91,13 @@ for model in "${models[@]}"; do
         slurm_cmd+=" && mkdir -p ${save_dir} && cp ${config_path} ${save_dir}/"
         slurm_cmd+=" && srun python ${script} --config-file ${config_path}"
 
+        if [[ -n "$delta_learning" ]]; then
+            slurm_cmd+=" --delta-learning ${delta_learning}"
+        fi
+
         sbatch_args=(
-            --job-name="${model}-${size_k}"
-            --output="./train_results/${model}/slurm-%j.out"
+            --job-name="${model:0:4}-${size_k}-${delta_learning}"
+            --output="${save_dir}/slurm-%j.out"
             --nodes=1
             --ntasks=1
             -t "${time_limit}"
