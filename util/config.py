@@ -1,29 +1,39 @@
 import argparse
 import json
 
+def str2bool(v):
+    if isinstance(v, bool):
+        return v
+    if v.lower() in ('yes', 'true', 't', '1'):
+        return True
+    elif v.lower() in ('no', 'false', 'f', '0'):
+        return False
+    else:
+        raise argparse.ArgumentTypeError('Boolean value expected.')
+
 def setup_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-file", type=str, default=None)
     parser.add_argument("--run-name", type=str, default=None)
     parser.add_argument("--save-dir", type=str, default=None)
-    parser.add_argument("--load-checkpoint", type=bool, default=None)
+    parser.add_argument("--load-checkpoint", type=str2bool, default=None)
     parser.add_argument("--checkpoint-dir", type=str, default=None)
-    parser.add_argument("--load-pretrained", type=bool, default=None)
+    parser.add_argument("--load-pretrained", type=str2bool, default=None)
     parser.add_argument("--pretrained-dir", type=str, default=None)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--use-wandb", type=bool, default=None)
-    parser.add_argument("--show-tqdm", type=bool, default=None)
+    parser.add_argument("--use-wandb", type=str2bool, default=None)
+    parser.add_argument("--show-tqdm", type=str2bool, default=None)
     
     parser.add_argument("--num-workers", type=int, default=0)
-    parser.add_argument("--forces", type=bool, default=None)
-    parser.add_argument("--openshell", type=bool, default=None)
-    parser.add_argument("--debug", type=bool, default=None)
-    parser.add_argument("--charge-shift", type=bool, default=None)
-    parser.add_argument("--elementwise-shift", type=bool, default=None)
-    parser.add_argument("--normalize-label", type=bool, default=None)
-    parser.add_argument("--delta-learning", type=bool, default=None)
+    parser.add_argument("--forces", type=str2bool, default=None)
+    parser.add_argument("--openshell", type=str2bool, default=None)
+    parser.add_argument("--debug", type=str2bool, default=None)
+    parser.add_argument("--charge-shift", type=str2bool, default=None)
+    parser.add_argument("--elementwise-shift", type=str2bool, default=None)
+    parser.add_argument("--normalize-label", type=str2bool, default=None)
+    parser.add_argument("--delta-learning", type=str2bool, default=None)
     
-    parser.add_argument("--distributed", type=bool, default=None)
+    parser.add_argument("--distributed", type=str2bool, default=None)
     parser.add_argument("--local-rank", type=int, default=None)
     parser.add_argument("--world-size", type=int, default=None)
     # data
@@ -63,8 +73,8 @@ def setup_args():
 
     # Naming modifications
     old_run_name = args.run_name
-    args.run_name += "_delta" if args.delta_learning else "_direct"
+    args.run_name += "_delta" if args.delta_learning == True else "_direct"
     args.save_dir = args.save_dir.replace(old_run_name, args.run_name)
     args.checkpoint_dir = args.checkpoint_dir.replace(old_run_name, args.run_name)
-    
+
     return args
