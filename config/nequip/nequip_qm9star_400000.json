@@ -133,7 +133,7 @@
         "r_max": 4.0,
         "num_layers": 5,
         "chemical_embedding_irreps_out": "64x0e",
-        "l_max": 3,
+        "l_max": 1,
         "parity": true,
         "num_features": 64,
         "nonlinearity_type": "gate",
