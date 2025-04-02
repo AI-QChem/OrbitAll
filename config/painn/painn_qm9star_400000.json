@@ -31,16 +31,13 @@
     "delta_learning": true,
     "data": {
         "train_datafiles": [
-            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_cation.pt",
-            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_anion.pt",
-            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_neutral.pt",
-            "./data/orbitall_preprocessed/orbitall_preprocessed_train_400000_radical.pt"
+            "./data/preprocessed/preprocessed_train_400000.pt"
         ],
         "val_datafiles": [
-            "./data/orbitall_preprocessed/orbitall_preprocessed_val_20000.pt"
+            "./data/preprocessed/preprocessed_val_20000.pt"
         ],
         "test_datafiles": [
-            "./data/orbitall_preprocessed/orbitall_preprocessed_test_75280.pt"
+            "./data/preprocessed/preprocessed_test_75280.pt"
         ],
         "train_size": 400000,
         "val_size": 20000,
