@@ -23,6 +23,7 @@ jobs/
 
 # Ignore only the root-level data/ folder
 data/
+data
 
 # Specific dataset and build directories
 models/equiformer_v2/datasets/qm9/
