@@ -12,6 +12,44 @@ Run the following command to test the environment setup:
 pytest tests
 ```
 
+## Installation for Data Generation (using `qcm_ml.features`)
+
+### 1. Clone `tblite`
+
+We can install tblite anywhere, but let's install it outside.
+
+```bash
+cd ..
+git clone https://github.com/tblite/tblite.git
+cd tblite
+```
+
+### 2. Install using Meson
+
+Make sure you have `meson`, `ninja`, `gcc`, `gfortran`. Set the following local variables,
+
+```bash
+export CC=gcc
+export FC=gfortran
+```
+
+and install using meson
+
+```bash
+meson setup _build --prefix=$HOME/.local -Dpython=true
+meson compile -C _build
+meson test -C _build --print-errorlogs
+meson install -C _build
+```
+
+Then setup the library path. E.g.,
+
+```bash
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/path/to/lib
+```
+
+Now `tblite` will be ready.
+
 ## Citation
 If this repository is useful for your research, please consider citing the relevant works:
 
@@ -57,5 +95,29 @@ If this repository is useful for your research, please consider citing the relev
     booktitle={International Conference on Learning Representations (ICLR)},
     year={2024},
     url={https://openreview.net/forum?id=mCOBKZmrzD}
+}
+```
+
+**GFN1-xTB, spGFN1-xTB:**
+```bibtex
+@article{gfn1_xtb,
+  title={A robust and accurate tight-binding quantum chemical method for structures, vibrational frequencies, and noncovalent interactions of large molecular systems parametrized for all spd-block elements (Z= 1--86)},
+  author={Grimme, Stefan and Bannwarth, Christoph and Shushkov, Philip},
+  journal={Journal of chemical theory and computation},
+  volume={13},
+  number={5},
+  pages={1989--2009},
+  year={2017},
+  publisher={ACS Publications}
+}
+@article{spgfn1_xtb,
+  title={High-throughput screening of spin states for transition metal complexes with spin-polarized extended tight-binding methods},
+  author={Neugebauer, Hagen and B{\"a}dorf, Benedikt and Ehlert, Sebastian and Hansen, Andreas and Grimme, Stefan},
+  journal={Journal of computational chemistry},
+  volume={44},
+  number={27},
+  pages={2120--2129},
+  year={2023},
+  publisher={Wiley Online Library}
 }
 ```

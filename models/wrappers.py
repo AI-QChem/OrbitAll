@@ -122,16 +122,18 @@ class SpookyNetWrapper(ModelWrapper):
             batch_seg=data.batch_seg
         )[0].unsqueeze(-1)
         
-class OrbSpinWrapper(ModelWrapper):
+class OrbitAllWrapper(ModelWrapper):
     def __init__(self, config, **kwargs):
-        super(OrbSpinWrapper, self).__init__(kwargs)
+        super(OrbitAllWrapper, self).__init__(kwargs)
         config.charge_shift = False # TODO: improve this temporary fix
-        if config.multitask:
-            from .orbspin.models.model import OrbSpinMT
-            self.model = OrbSpinMT(config)
-        else:
-            from .orbspin.models.model import OrbSpin
-            self.model = OrbSpin(config)
+        # if config.multitask:
+        #     from .orbitall.models.model import OrbitAllMT
+        #     self.model = OrbitAllMT(config)
+        # else:
+        #     from .orbitall.models.model import OrbitAll
+        #     self.model = OrbitAll(config)
+        from .orbitall.models.model import OrbitAll
+        self.model = OrbitAll(config)
 
     def _forward_batch_to_model(self, data, task_name=None):
         return self.model(data.lr_vl, task_name=task_name)

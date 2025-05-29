@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from util.data import MolDataset, OrbSpinDataset, SpookyNetDataset
+from util.data import MolDataset, OrbitAllDataset, SpookyNetDataset
 from util.utilities import (
     TrainLogger,
     get_unit_conversion,
@@ -84,9 +84,10 @@ def main(override_load_checkpoint=False):
     
     """ Load Datset """
     # 3. Load dataset
-    if args.model["name"] == "OrbSpin":
-        DatasetClass = OrbSpinDataset
-    elif args.model["name"] == "SpookyNet":
+    name_lower = args.model["name"].lower()
+    if name_lower == "orbitall":
+        DatasetClass = OrbitAllDataset
+    elif name_lower == "spookynet":
         DatasetClass = SpookyNetDataset
     else:
         DatasetClass = MolDataset

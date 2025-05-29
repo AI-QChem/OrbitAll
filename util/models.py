@@ -1,9 +1,9 @@
 def get_model(args):
     model_name = args.model["name"].lower()
-    if model_name in ["orbspin", "orbnet_equi", "orbnetequi"]:
-        from models.wrappers import OrbSpinWrapper
-        from models.orbspin.config import AOConfig
-        model = OrbSpinWrapper(AOConfig.parse_obj(args.model), **args.model)
+    if model_name in ["orbitall", "orbnet_equi", "orbnetequi"]:
+        from models.wrappers import OrbitAllWrapper
+        from models.orbitall.config import AOConfig
+        model = OrbitAllWrapper(AOConfig.parse_obj(args.model), **args.model)
     elif model_name in ["equiformer_v2", "equiformerv2"]:
         from models.wrappers import EquiformerV2Wrapper
         model = EquiformerV2Wrapper(**args.model)

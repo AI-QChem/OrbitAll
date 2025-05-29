@@ -326,7 +326,7 @@ class SpookyNetDataset(MolDataset):
         return base_batch
 
     
-class OrbSpinDataset(MolDataset):
+class OrbitAllDataset(MolDataset):
     def __init__(
         self,
         job_config,
@@ -339,8 +339,8 @@ class OrbSpinDataset(MolDataset):
     ):
         super().__init__(job_config, mode, name=name, features=features, load_file=False, delta_learning=delta_learning)
         self.show_tqdm = show_tqdm
-        from models.orbspin.models import o3
-        from models.orbspin.config import AOConfig
+        from models.orbitall.models import o3
+        from models.orbitall.config import AOConfig
         self.graphgen = o3.GraphLoader(AOConfig(
             ndim=job_config.data["ndim"],
             edim=job_config.data["edim"],
@@ -372,7 +372,7 @@ class OrbSpinDataset(MolDataset):
             self.features = new_feats
         elif any(s == "hdf5" for s in suffix):
             assert all(s == "hdf5" for s in suffix), "All files must be .hdf5 files"
-            raise ValueError("HDF5 files are not supported for OrbSpinDataset.")
+            # raise ValueError("HDF5 files are not supported for OrbSpinDataset.")
             new_feats = self._from_hdf5s(file_paths)
             self.features = new_feats
         else:
@@ -396,9 +396,6 @@ class OrbSpinDataset(MolDataset):
         # np.random.shuffle(samples)
         samples = samples[:self.size]
         
-        if self.show_tqdm:
-            samples = tqdm(samples)
-        
         geom_scale = get_unit_conversion("bohr", self.geom_unit)
         label_scale = get_unit_conversion(self.label_unit, self.output_unit)
         if self.delta_learning:
@@ -408,7 +405,7 @@ class OrbSpinDataset(MolDataset):
 
         max_nat = max([files[i][self.mode][mol][geo]["atomic_numbers"].shape[0] for i, mol, geo in samples])
         
-        for i, mol, geo in samples:
+        for i, mol, geo in tqdm(samples):
             feat = files[i][self.mode][mol][geo]
             feat_2body = torch.stack(
                 [
