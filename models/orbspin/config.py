@@ -177,10 +177,10 @@ class AOConfig(BaseModel):
 
     debug: bool = False
     finetune: bool = False
-    multitask: bool = False
+    # multitask: bool = False
     
     # If multitask, specify the tasks here
-    tasks: List[Dict] = []
+    # tasks: List[Dict] = []
     # task = {
     #     "task_name": "task_name",
     #     "decoding_mode": "scalar",

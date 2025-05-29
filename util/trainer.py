@@ -47,8 +47,9 @@ class MolTrainer:
         self.count_for_scheduler_step = 0
         self.count_for_val_step = 0
 
-        if args.distributed:  
-            self.distribute(args.local_rank)
+        # TODO: add distributed training
+        # if args.distributed:  
+        #     self.distribute(args.local_rank)
     
         self.optimizer = get_optimizer(self.model, self.config.optim["optimizer"])
         self.scheduler = get_scheduler(self.optimizer, self.config.optim["lr_scheduler"])
@@ -294,14 +295,14 @@ class MolTrainer:
             )
         return eval_loss_total, eval_mae_total
     
-    def distribute(self, local_rank):
-        self.model = torch.nn.parallel.DistributedDataParallel(
-            self.model,
-            device_ids=[local_rank],
-            output_device=local_rank,
-            find_unused_parameters=False,
-        )
-        self.distributed = True
+    # def distribute(self, local_rank):
+    #     self.model = torch.nn.parallel.DistributedDataParallel(
+    #         self.model,
+    #         device_ids=[local_rank],
+    #         output_device=local_rank,
+    #         find_unused_parameters=False,
+    #     )
+    #     self.distributed = True
         
     def fit_shifts(self, dataset):
         shifts_path = os.path.join(self.config.save_dir, "shifts.pth")

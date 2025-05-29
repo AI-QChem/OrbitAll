@@ -2,7 +2,7 @@ from typing import Any
 import torch
 import torch.nn as nn
 
-from .models.model import OrbSpin, OrbSpinMT
+from .models.model import OrbSpin#, OrbSpinMT
 from .models.o3 import BatchTransform, GraphLoader
 from .util.data import MolFeature, Molecule
 
@@ -12,10 +12,11 @@ class MolModel(nn.Module):
     def __init__(self, config):
         super().__init__()
         self._config = config
-        if config.multitask:
-            self.orbspin = OrbSpinMT(self._config)
-        else:
-            self.orbspin = OrbSpin(self._config)
+        # if config.multitask:
+        #     self.orbspin = OrbSpinMT(self._config)
+        # else:
+        #     self.orbspin = OrbSpin(self._config)
+        self.orbspin = OrbSpin(self._config)
 
     def forward(self, mol_feat, task_name=None, **kwargs):
         return self.orbspin(mol_feat.lr_vl, task_name=task_name)

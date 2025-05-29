@@ -411,189 +411,189 @@ class OrbSpin(nn.Module):
 
         return res
 
-class OrbSpinMT(nn.Module):
-    """
-    OrbSpin with multiple tasks
-    """
+# class OrbSpinMT(nn.Module):
+#     """
+#     OrbSpin with multiple tasks
+#     """
     
-    def __init__(self, config: AOConfig):
-        super().__init__()
-        self._metadata_in_1body_so3 = torch.LongTensor(config.metadata_in_1body_so3)
-        # [16, 8, 4, 0, 0]
-        self._metadata_2body_so3 = torch.LongTensor(config.metadata_2body_so3)
-        # [2, 1, 0, 0, 0]
-        self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
-        # [128, 24, 48, 8, 24, 4, 12, 2, 6, 0]
-        self._metadata_out_1body_o3 = torch.LongTensor(config.metadata_out_1body_o3)
-        # [13, 0, 11, 0, 9, 0, 4, 0, 1, 0]
-        if config.orbital_features:
-            orbfeat_dim = len(config.effective_temperatures) * 2 * len(config.kernel_spins)
-            self.edim = config.edim + orbfeat_dim
-            self.ndim = config.ndim + orbfeat_dim
-        else:
-            self.edim = config.edim
-            self.ndim = config.ndim
-        self.attn_heads = config.attn_heads
-        self._dim = self._metadata_1body_o3.sum().item()
-        self.attn_dim = self._dim // self.attn_heads
-        self.block_dim = config.block_dim
-        self.erbf_dim = config.erbf_dim
-        self.n_conv = config.n_conv
-        self.enc_norm = config.enc_norm
-        self.graph_norm = config.graph_norm
-        self.dec_norm = config.dec_norm
-        self.n_decoding = config.n_decoding
-        self.activation = config.activation
-        self.reduce_op = config.reduce_op
-        self.decoding_mode = config.decoding_mode
-        self.cg_precision = config.cg_precision
-        self.to_qcore = config.to_interleaved
-        self.charge_shift = config.charge_shift
-        self.tasks = config.tasks
+#     def __init__(self, config: AOConfig):
+#         super().__init__()
+#         self._metadata_in_1body_so3 = torch.LongTensor(config.metadata_in_1body_so3)
+#         # [16, 8, 4, 0, 0]
+#         self._metadata_2body_so3 = torch.LongTensor(config.metadata_2body_so3)
+#         # [2, 1, 0, 0, 0]
+#         self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
+#         # [128, 24, 48, 8, 24, 4, 12, 2, 6, 0]
+#         self._metadata_out_1body_o3 = torch.LongTensor(config.metadata_out_1body_o3)
+#         # [13, 0, 11, 0, 9, 0, 4, 0, 1, 0]
+#         if config.orbital_features:
+#             orbfeat_dim = len(config.effective_temperatures) * 2 * len(config.kernel_spins)
+#             self.edim = config.edim + orbfeat_dim
+#             self.ndim = config.ndim + orbfeat_dim
+#         else:
+#             self.edim = config.edim
+#             self.ndim = config.ndim
+#         self.attn_heads = config.attn_heads
+#         self._dim = self._metadata_1body_o3.sum().item()
+#         self.attn_dim = self._dim // self.attn_heads
+#         self.block_dim = config.block_dim
+#         self.erbf_dim = config.erbf_dim
+#         self.n_conv = config.n_conv
+#         self.enc_norm = config.enc_norm
+#         self.graph_norm = config.graph_norm
+#         self.dec_norm = config.dec_norm
+#         self.n_decoding = config.n_decoding
+#         self.activation = config.activation
+#         self.reduce_op = config.reduce_op
+#         self.decoding_mode = config.decoding_mode
+#         self.cg_precision = config.cg_precision
+#         self.to_qcore = config.to_interleaved
+#         self.charge_shift = config.charge_shift
+#         self.tasks = config.tasks
         
-        metadata_in_1body_o3 = torch.stack(
-            [
-                self._metadata_in_1body_so3,
-                torch.zeros_like(self._metadata_in_1body_so3),
-            ],
-            dim=1,
-        ).view(-1)
+#         metadata_in_1body_o3 = torch.stack(
+#             [
+#                 self._metadata_in_1body_so3,
+#                 torch.zeros_like(self._metadata_in_1body_so3),
+#             ],
+#             dim=1,
+#         ).view(-1)
 
-        metadata_2body_o3 = torch.stack(
-            [self._metadata_2body_so3, torch.zeros_like(self._metadata_2body_so3)],
-            dim=1,
-        ).view(-1)
+#         metadata_2body_o3 = torch.stack(
+#             [self._metadata_2body_so3, torch.zeros_like(self._metadata_2body_so3)],
+#             dim=1,
+#         ).view(-1)
 
-        self.embedding_lr = EmbeddingSO3(
-            metadata_in_1body_o3 * self.ndim,  # node_metadata_in
-            self._metadata_1body_o3,  # node_metadata_out
-            self._metadata_2body_so3,  # edge_metadata_in
-            edge_dim=self.edim,
-            edge_bf_dim=self.erbf_dim,
-            attn_dim=self.attn_dim,
-            block_dim=self.block_dim,
-            norm=self.enc_norm,
-            activation=self.activation,
-        )
+#         self.embedding_lr = EmbeddingSO3(
+#             metadata_in_1body_o3 * self.ndim,  # node_metadata_in
+#             self._metadata_1body_o3,  # node_metadata_out
+#             self._metadata_2body_so3,  # edge_metadata_in
+#             edge_dim=self.edim,
+#             edge_bf_dim=self.erbf_dim,
+#             attn_dim=self.attn_dim,
+#             block_dim=self.block_dim,
+#             norm=self.enc_norm,
+#             activation=self.activation,
+#         )
 
-        self.interaction_layers = nn.ModuleList(
-            [
-                BraKetInteraction(
-                    self._metadata_1body_o3,
-                    metadata_2body_o3,
-                    attn_dim=self.attn_dim,
-                    heads_num=self.attn_heads,
-                    block_dim=self.block_dim,
-                    norm=self.graph_norm,
-                    activation=self.activation,
-                    cg_precision=self.cg_precision,
-                )
-                for _ in range(self.n_conv)
-            ]
-        )
+#         self.interaction_layers = nn.ModuleList(
+#             [
+#                 BraKetInteraction(
+#                     self._metadata_1body_o3,
+#                     metadata_2body_o3,
+#                     attn_dim=self.attn_dim,
+#                     heads_num=self.attn_heads,
+#                     block_dim=self.block_dim,
+#                     norm=self.graph_norm,
+#                     activation=self.activation,
+#                     cg_precision=self.cg_precision,
+#                 )
+#                 for _ in range(self.n_conv)
+#             ]
+#         )
         
-        self.decodings = nn.ModuleDict([
-            [task["task_name"], nn.ModuleList([
-                SelfInteraction1d(
-                    self._metadata_1body_o3,
-                    norm=self.dec_norm,
-                    activation=self.activation,
-                    cg_precision=self.cg_precision,
-                )
-                for _ in range(self.n_decoding)
-            ])] for task in self.tasks
-        ])
+#         self.decodings = nn.ModuleDict([
+#             [task["task_name"], nn.ModuleList([
+#                 SelfInteraction1d(
+#                     self._metadata_1body_o3,
+#                     norm=self.dec_norm,
+#                     activation=self.activation,
+#                     cg_precision=self.cg_precision,
+#                 )
+#                 for _ in range(self.n_decoding)
+#             ])] for task in self.tasks
+#         ])
         
-        self.poolings = nn.ModuleDict([
-            [
-                task["task_name"],
-                self.get_pooling_layer(config, task)
-            ] for task in self.tasks
-        ])
+#         self.poolings = nn.ModuleDict([
+#             [
+#                 task["task_name"],
+#                 self.get_pooling_layer(config, task)
+#             ] for task in self.tasks
+#         ])
 
-    def get_pooling_layer(self, config, task):
-        if task["decoding_mode"] == "scalar":
-            return ScalarPooling(config, task)
-        elif task["decoding_mode"] == "scalarattentive":
-            return ScalarAttentivePooling(config, task)
-        else:
-            raise NotImplementedError(
-                f"Unsupported decoding mode: {task['decoding_mode']}"
-            )
+#     def get_pooling_layer(self, config, task):
+#         if task["decoding_mode"] == "scalar":
+#             return ScalarPooling(config, task)
+#         elif task["decoding_mode"] == "scalarattentive":
+#             return ScalarAttentivePooling(config, task)
+#         else:
+#             raise NotImplementedError(
+#                 f"Unsupported decoding mode: {task['decoding_mode']}"
+#             )
 
-    def forward(self, vl, task_name=None, **kwargs):
-        if task_name is None:
-            raise ValueError("task_name is required")
+#     def forward(self, vl, task_name=None, **kwargs):
+#         if task_name is None:
+#             raise ValueError("task_name is required")
         
-        self.embedding_lr(vl)
+#         self.embedding_lr(vl)
 
-        # Message passing on padded neighbor-lists
-        for idx in range(self.n_conv):
-            self.interaction_layers[idx](vl, idx + 1)
+#         # Message passing on padded neighbor-lists
+#         for idx in range(self.n_conv):
+#             self.interaction_layers[idx](vl, idx + 1)
 
-        atom_out = vl.ndata[f"node_{self.n_conv}"]
-        atom_out.ten[..., (atom_out.rep_layout[0][3] == -1)] = 0
+#         atom_out = vl.ndata[f"node_{self.n_conv}"]
+#         atom_out.ten[..., (atom_out.rep_layout[0][3] == -1)] = 0
 
-        # Atom-wise decoding
-        for idy in range(self.n_decoding):
-            atom_out = self.decodings[task_name][idy](atom_out)
+#         # Atom-wise decoding
+#         for idy in range(self.n_decoding):
+#             atom_out = self.decodings[task_name][idy](atom_out)
             
-        res = self.poolings[task_name](atom_out, vl)
+#         res = self.poolings[task_name](atom_out, vl)
 
-        return res
+#         return res
     
-class ScalarPooling(nn.Module):
-    def __init__(self, config, task):
-        super().__init__()
-        self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
+# class ScalarPooling(nn.Module):
+#     def __init__(self, config, task):
+#         super().__init__()
+#         self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
         
-        self.out_layer = nn.Linear(
-            self._metadata_1body_o3.sum().item(), task["out_dim"], bias=True
-        )
-        self.reduce_op = task["reduce_op"]
-        self.reduce_nodes = ReduceNodes(op=self.reduce_op)
-        self.shifts = ElementShift()
-        self.charge_shifts = None
-        if task["charge_shift"]:
-            self.charge_shifts = ChargeShift()
+#         self.out_layer = nn.Linear(
+#             self._metadata_1body_o3.sum().item(), task["out_dim"], bias=True
+#         )
+#         self.reduce_op = task["reduce_op"]
+#         self.reduce_nodes = ReduceNodes(op=self.reduce_op)
+#         self.shifts = ElementShift()
+#         self.charge_shifts = None
+#         if task["charge_shift"]:
+#             self.charge_shifts = ChargeShift()
         
 
-    def forward(self, atom_out, vl):
-        atom_res = self.out_layer(atom_out.invariant())
-        res = self.reduce_nodes(vl, atom_res).double() + self.reduce_nodes(
-            vl, self.shifts(vl.ndata["atomic_numbers"])
-        )
-        if self.charge_shifts is not None:
-            res += self.charge_shifts(vl.ndata["charge"])
-        if self.reduce_op == "homolumogap":
-            res = torch.cat([res, (res[:, 1] - res[:, 0]).unsqueeze(1)], dim=1)
-        return res
+#     def forward(self, atom_out, vl):
+#         atom_res = self.out_layer(atom_out.invariant())
+#         res = self.reduce_nodes(vl, atom_res).double() + self.reduce_nodes(
+#             vl, self.shifts(vl.ndata["atomic_numbers"])
+#         )
+#         if self.charge_shifts is not None:
+#             res += self.charge_shifts(vl.ndata["charge"])
+#         if self.reduce_op == "homolumogap":
+#             res = torch.cat([res, (res[:, 1] - res[:, 0]).unsqueeze(1)], dim=1)
+#         return res
     
-class ScalarAttentivePooling(nn.Module):
-    def __init__(self, config, task):
-        super().__init__()
-        self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
+# class ScalarAttentivePooling(nn.Module):
+#     def __init__(self, config, task):
+#         super().__init__()
+#         self._metadata_1body_o3 = torch.LongTensor(config.metadata_1body_o3)
         
-        self.out_layer = nn.Linear(
-            self._metadata_1body_o3.sum().item(), task["out_dim"], bias=True
-        )
-        self.attn_layer = nn.Linear(
-            self._metadata_1body_o3.sum().item(), task["out_dim"], bias=False
-        )
-        self.reduce_op = task["reduce_op"]
-        self.reduce_nodes = ReduceNodes(op="sum")
-        self.shifts = ElementShift()
-        # if task.charge_shift:
-        #     self.charge_shifts = ChargeShift()
+#         self.out_layer = nn.Linear(
+#             self._metadata_1body_o3.sum().item(), task["out_dim"], bias=True
+#         )
+#         self.attn_layer = nn.Linear(
+#             self._metadata_1body_o3.sum().item(), task["out_dim"], bias=False
+#         )
+#         self.reduce_op = task["reduce_op"]
+#         self.reduce_nodes = ReduceNodes(op="sum")
+#         self.shifts = ElementShift()
+#         # if task.charge_shift:
+#         #     self.charge_shifts = ChargeShift()
 
-    def forward(self, atom_out, vl):
-        atscal = atom_out.invariant()
-        atom_res = self.out_layer(atscal).double() + self.shifts(
-            vl.ndata["atomic_numbers"]
-        )
-        z = self.attn_layer(atscal).double() / 16
-        a0 = torch.exp(z)
-        res = self.reduce_nodes(vl, atom_res * a0).div(self.reduce_nodes(vl, a0))
-        if self.reduce_op == "homolumogap":
-            res = torch.cat([res, (res[:, 1] - res[:, 0]).unsqueeze(1)], dim=1)
-        return res
+#     def forward(self, atom_out, vl):
+#         atscal = atom_out.invariant()
+#         atom_res = self.out_layer(atscal).double() + self.shifts(
+#             vl.ndata["atomic_numbers"]
+#         )
+#         z = self.attn_layer(atscal).double() / 16
+#         a0 = torch.exp(z)
+#         res = self.reduce_nodes(vl, atom_res * a0).div(self.reduce_nodes(vl, a0))
+#         if self.reduce_op == "homolumogap":
+#             res = torch.cat([res, (res[:, 1] - res[:, 0]).unsqueeze(1)], dim=1)
+#         return res

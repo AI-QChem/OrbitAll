@@ -82,11 +82,7 @@ class GraphLoader(nn.Module):
         low_memory=True,
         padding_size=EDGE_PADDING_SIZE,
     ):
-        # nao = number of atomic orbitals
-        # nfeat = number of 2body features, i.e. if T = {F, P, S, H}, then 4.
-        # nreps1d = number of 1D representations of the 2-body features, e.g. [2,1,0,0,0], then 2*1 + 1*3 = 5
-        # nout = reduction coefficients out channel. Here, 60.
-        X = mol_feature.feat_2body.type(self._ecut.dtype)  # (nao, nao, nfeat)
+        X = mol_feature.feat_2body.type(self._ecut.dtype)
 
         two_body_data, one_body_data = {}, {}
         num_nodes = len(mol_feature.z)  # number of atoms
@@ -154,36 +150,27 @@ class GraphLoader(nn.Module):
                         .type(self._ecut.dtype)
                     )
                     X = torch.cat([X, kernel_densities], dim=-1)
-        # nreps1d = number of 1D representations of the 2-body features, e.g. [2,1,0,0,0], then 2*1 + 1*3 = 5
-        folded_X = self.twobody2sp(
-            mol_feature.symbols, X
-        )  # (nat, nat, nreps1d, nreps1d, nfeat)
+        folded_X = self.twobody2sp(mol_feature.symbols, X)
         if self.load_onebody:
             H_a = torch.stack(
                 [mol_feature.feat_1body[feat] for feat in self.efeats],
                 dim=-1,
             ).type(self._ecut.dtype)
         else:
-            # diagonal element fetching
-            diagonal_X = folded_X.ten[
-                torch.eye(num_nodes, dtype=torch.bool)
-            ]  # (nat, nreps1d, nreps1d, nfeat)
+            diagonal_X = folded_X.ten[torch.eye(num_nodes, dtype=torch.bool)]
             H_a = self.onebody_reduction(
                 mol_feature.z, diagonal_X
             )  # (nat, nout, nfeat)
 
-        # diagonal elements saved in ["atom_f"]
         one_body_data["atom_f"] = O3Tensor.from_so3(
             self.onebody2sp(H_a).unfold(update_self=True), parity=1
-        )  # (nat, nout*nfeat)
+        )
 
         # Apply pairwise L=0 AO feature transformations
         folded_X = O3Tensor.from_so3(
             folded_X, parity=1
-        )  # (nat, nat, nreps1d, nreps1d, nfeat)
-        ao_norm_trans = -torch.log(
-            folded_X.ten.pow(2).sum((2, 3)).sqrt() + 1e-6
-        )  # (nat, nat, nfeat)
+        )
+        ao_norm_trans = -torch.log(folded_X.ten.pow(2).sum((2, 3)).sqrt() + 1e-6)
 
         # Geometry in Bohr
         coord_xyz: torch.Tensor = mol_feature.pos.type(self._ecut.dtype)
@@ -191,14 +178,14 @@ class GraphLoader(nn.Module):
         xyzdiff = coord_xyz.unsqueeze(0) - coord_xyz.unsqueeze(1)
         two_body_data["distances"] = torch.norm(
             xyzdiff, dim=2, keepdim=True
-        )  # (nat, nat, 1)
+        )
 
         feat_mask = ao_norm_trans < 12
         verlet_mask = feat_mask.any(-1)
         # Discard diagonal blocks
         verlet_mask = torch.logical_and(
             ~torch.eye(num_nodes, dtype=torch.bool), verlet_mask
-        )  # (nat, nat)
+        )
         if low_memory:
             ao_in_mask_ten = torch.logical_and(
                 ~(folded_X.ten == 0).any(-1),
@@ -388,7 +375,7 @@ class EmbeddingSO3(nn.Module):
         )
         self.norm2 = NormLayer(self._attn_dim, "none")
 
-        # RBF. Radial Basis Functions.
+        # RBFs
         self.kernel_rbf = GTO(self._edge_dim, self._ebf_dim, eps=0.3, alpha=1.08)
         self.rbf_layer = nn.Linear(
             edge_metadata_in.sum().pow(2).item() * self._edge_dim * self._ebf_dim,
@@ -408,7 +395,7 @@ class EmbeddingSO3(nn.Module):
         # EDGE
         self.edge_linear_layer1 = nn.Linear(self._edge_dim, self._block_dim, bias=False)
 
-        # RSH. Real Solid Harmonics.
+        # RSHs
         max_l = len(node_metadata_out) // 2 - 1
         self.rshmodule = RSHxyz(max_l=max_l)
 
@@ -476,8 +463,7 @@ class BraKetInteraction(nn.Module):
         """
         super().__init__()
         self._node_metadata = node_metadata
-        # [128, 24, 48, 8, 24,
-        # 4, 12, 2, 6, 0]
+        # [128, 24, 48, 8, 24, 4, 12, 2, 6, 0]
         self._edge_metadata = edge_metadata
         # [2, 0, 1, 0, 0, 0, 0, 0, 0, 0]
         self._attn_dim = attn_dim
@@ -581,10 +567,6 @@ class BraKetInteraction(nn.Module):
         )
         a = self.activation(self.msg_layer1(a))
         a = self.activation(self.msg_layer2(a)) * vl.edge_mask.unsqueeze(2)
-        
-        # finishes eqn 17 - 21
-
-        # State-operator message passing (low l)
         rshs_in = vl.edata["rshs"]
         invar_bra_ten = node.invariant().view(node.shape[0], 1, -1)
         projected_geom_ten = self.geostategen(

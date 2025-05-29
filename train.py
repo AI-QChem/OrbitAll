@@ -65,13 +65,14 @@ def main(override_load_checkpoint=False):
         logger.log(f"{key}: {value}")
 
     
-    if args.distributed:
-        torch.cuda.set_device(args.local_rank)
-        torch.distributed.init_process_group(backend="nccl", init_method="env://")
-        args.world_size = torch.distributed.get_world_size()
-        device = torch.device(f"cuda:{args.local_rank}")
-    else:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # if args.distributed:
+    #     torch.cuda.set_device(args.local_rank)
+    #     torch.distributed.init_process_group(backend="nccl", init_method="env://")
+    #     args.world_size = torch.distributed.get_world_size()
+    #     device = torch.device(f"cuda:{args.local_rank}")
+    # else:
+    #     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.log("\nDevice:", device)
     
     """ Create Model & Metric """
@@ -126,23 +127,24 @@ def main(override_load_checkpoint=False):
     else:
         val_datasets = [val_dataset]
     
-    if args.distributed:
-        sampler_train = torch.utils.data.DistributedSampler(
-            train_dataset,
-            num_replicas=get_world_size(),
-            rank=get_rank(),
-            shuffle=True
-        )
+    # if args.distributed:
+    #     sampler_train = torch.utils.data.DistributedSampler(
+    #         train_dataset,
+    #         num_replicas=get_world_size(),
+    #         rank=get_rank(),
+    #         shuffle=True
+    #     )
     train_loader = DataLoader(
         train_dataset,
         batch_size=args.data["batch_size"],
         collate_fn=train_dataset.batcher,
-        shuffle=True if not args.distributed else False,
-        sampler=sampler_train if args.distributed else None,
+        shuffle=True, # if not args.distributed else False,
+        # sampler=sampler_train if args.distributed else None,
         num_workers=args.num_workers,
         pin_memory=True,
         drop_last=True
     )
+
     val_loaders = [
         DataLoader(
             dset,
