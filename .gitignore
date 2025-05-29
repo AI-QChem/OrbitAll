@@ -15,9 +15,11 @@ __pycache__/
 train_results/**
 !train_results/**/
 !train_results/**/done
-
 train_results_bkup/
 wandb/
+jobs/
+*.sh
+!setup_env.sh
 
 # Ignore only the root-level data/ folder
 /data/
