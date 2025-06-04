@@ -6,7 +6,7 @@ import torch
 from torch_gauge.o3 import SphericalTensor
 
 THIS_FOLDER = Path(__file__).parent
-RAW_3IDX = THIS_FOLDER / "orbnet_equi_overlap3idx.pt"
+RAW_3IDX = THIS_FOLDER / "overlap3idx.pt"
 
 
 class OneBodyToSpherical(torch.nn.Module):

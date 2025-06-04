@@ -1,12 +1,12 @@
 {
-    "run_name": "orbitall_qmspin",
-    "save_dir": "./train_results/orbitall/qmspin",
+    "run_name": "orbitall_qm9star_10K_1K_2K",
+    "save_dir": "./train_results/orbitall/qm9star_10K_1K_2K",
     "load_checkpoint": true,
-    "checkpoint_dir": "./train_results/orbitall/qmspin/checkpoint.pth",
+    "checkpoint_dir": "./train_results/orbitall/qm9star_10K_1K_2K/checkpoint.pth",
     "load_pretrained": false,
     "pretrained_dir": "",
     "seed": 42,
-    "use_wandb": true,
+    "use_wandb": false,
     "show_tqdm": false,
     
     "distributed": false,
@@ -16,7 +16,7 @@
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
-    "charge_shift": false,
+    "charge_shift": true,
     "elementwise_shift": true,
     "freeze_shifts": false,
     "normalize_label": true,
@@ -24,27 +24,29 @@
 
     "data": {
         "train_datafiles": [
-          "../../data/qmspin_all.hdf5"
+          "./qm9star_10K_1K_2K.hdf5"
         ],
         "val_datafiles": [
-          "../../data/qmspin_all.hdf5"
+          "./qm9star_10K_1K_2K.hdf5"
         ],
         "test_datafiles": [
-          "../../data/qmspin_all.hdf5"
+          "./qm9star_10K_1K_2K.hdf5"
         ],
-        "train_size": 20000,
-        "val_size": 10000,
-        "test_size": 100000,
+        "train_size": 10000,
+        "val_size": 1000,
+        "test_size": 2000,
         "batch_size": 64,
-        "label": "mrci_energy_Ha",
-        "base_label": "energy_xtb_Ha",
+        "label": "B3LYP_Etot_Ha",
+        "base_label": "XTB1_energy_Ha",
         "label_unit": "hartree",
         "base_label_unit": "hartree",
         "output_unit": "mhartree",
         "geom_unit": "bohr",
         "subsets": [
-            {"spin": 0, "charge": 0, "name": "singlet"},
-            {"spin": 2, "charge": 0, "name": "triplet"}
+            {"spin": 0, "charge": 0, "name": "neutral"},
+            {"spin": 1, "charge": 0, "name": "radical"},
+            {"spin": 0, "charge": 1, "name": "cation"},
+            {"spin": 0, "charge": -1, "name": "anion"}
         ],
         "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H"],
         "ndim": 6,

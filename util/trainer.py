@@ -50,11 +50,15 @@ class MolTrainer:
         # TODO: add distributed training
         # if args.distributed:  
         #     self.distribute(args.local_rank)
+        self.reduction = "mean"
+        if "loss_reduction" in self.config.optim:
+            assert self.config.optim["loss_reduction"] in ["mean", "sum"]
+            self.reduction = self.config.optim["loss_reduction"]
     
         self.optimizer = get_optimizer(self.model, self.config.optim["optimizer"])
         self.scheduler = get_scheduler(self.optimizer, self.config.optim["lr_scheduler"])
-        self.loss_fn = get_metric_fn(self.config.optim["loss_type"])
-        self.mae_fn = get_metric_fn("mae")
+        self.loss_fn = get_metric_fn(self.config.optim["loss_type"], reduction=self.reduction)
+        self.mae_fn = get_metric_fn("mae", reduction=self.reduction)
         
         self.epoch = 0 # number of epochs
         self.val_loss = 0
@@ -195,8 +199,14 @@ class MolTrainer:
                 )
             self.optimizer.step()
             
-            train_loss += loss.detach().cpu().item()
-            train_mae += mae.detach().cpu().item()
+            loss = loss.detach().cpu().item()
+            mae = mae.detach().cpu().item()
+            if self.reduction == "mean":
+                batch_size = len(batch.name)
+                loss *= batch_size
+                mae *= batch_size
+            train_loss += loss
+            train_mae += mae
             batch.detach()
             pred.detach()
             
@@ -210,8 +220,8 @@ class MolTrainer:
         if log:
             self.logger.log_result(
                 "train",
-                train_loss / len(loader),
-                mae=train_mae / len(loader),
+                train_loss / len(loader.dataset),
+                mae=train_mae / len(loader.dataset),
             )
         
         self.step("epoch")
@@ -244,16 +254,22 @@ class MolTrainer:
                 pred_mae = self.model.normalizer.inverse_transform(pred) if self.config.normalize_label else pred
                 mae = self.mae_fn(y_mae, pred_mae)
                 
-            eval_loss += loss.detach().cpu().item()
-            eval_mae += mae.detach().cpu().item()
+            loss = loss.detach().cpu().item()
+            mae = mae.detach().cpu().item()
+            if self.reduction == "mean":
+                batch_size = len(batch.name)
+                loss *= batch_size
+                mae *= batch_size
+            eval_loss += loss
+            eval_mae += mae
             y.detach()
             pred.detach()
         
         if log:
             self.logger.log_result(
                 loader.dataset.name,
-                eval_loss / len(loader),
-                mae=eval_mae / len(loader),
+                eval_loss / len(loader.dataset),
+                mae=eval_mae / len(loader.dataset),
             )
         return eval_loss, eval_mae
     
@@ -265,7 +281,7 @@ class MolTrainer:
             eval_loss, eval_mae = self.evaluate(loader, mode=mode, log=log)
             eval_loss_total += eval_loss
             eval_mae_total += eval_mae
-            eval_size += len(loader)
+            eval_size += len(loader.dataset)
         
         self.val_loss = eval_loss_total
         self.val_mae = eval_mae_total / eval_size * get_unit_conversion(self.config.data["output_unit"], "meV")

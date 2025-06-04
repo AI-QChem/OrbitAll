@@ -88,6 +88,7 @@ class GraphLoader(nn.Module):
         num_nodes = len(mol_feature.z)  # number of atoms
 
         if self.density_kernel:
+            raise NotImplementedError("Density kernel is not implemented yet.")
             freq = torch.tensor(self.effective_temperatures)
             if not self.spin_polarized:
                 if len(mol_feature.occs) != len(mol_feature.eorbs):

@@ -22,7 +22,7 @@ from util.trainer import MolTrainer
 from util.config import setup_args
 from util.models import get_model
 
-PROJECT_NAME = "OrbitAll-Baselines"
+PROJECT_NAME = "OrbitAll-QMSpin"
 ENTITY_NAME = "orbspin"
 
 def main(override_load_checkpoint=False):

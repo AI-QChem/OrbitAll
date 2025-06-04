@@ -74,14 +74,14 @@ def rmse(y, pred):
     N = len(y)
     return torch.norm(y - pred) / np.sqrt(N)
 
-def get_metric_fn(type):
+def get_metric_fn(type, reduction="mean"):
     type = type.lower()
     if type in ["l1", "mae"]:
-        return nn.L1Loss(reduction="mean")
+        return nn.L1Loss(reduction=reduction)
     elif type == "mse":
-        return nn.MSELoss(reduction="mean")
+        return nn.MSELoss(reduction=reduction)
     elif type == "smoothl1":
-        return nn.SmoothL1Loss(reduction="mean")
+        return nn.SmoothL1Loss(reduction=reduction)
     elif type == "rmse":
         return rmse
     else:
