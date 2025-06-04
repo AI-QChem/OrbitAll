@@ -1,3 +1,3 @@
 #!/bin/bash
 
-python ../../train.py --config-file orbitall_qmspin.json --debug true
+python ../../train.py --config-file orbitall_qm9star_example.json --use-wandb false
