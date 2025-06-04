@@ -12,6 +12,7 @@ __pycache__/
 
 # Machine learning and training artifacts
 *.hdf5
+!qm9star_example.hdf5
 train_results/**
 !train_results/**/
 !train_results/**/done

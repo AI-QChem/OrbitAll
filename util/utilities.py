@@ -120,8 +120,8 @@ class TrainLogger(Logger):
         out_units=None,
     ):
         super().__init__(name, log_path=log_path, quiet=quiet, debug=debug)
-        self.use_wandb = use_wandb
-        if use_wandb and not debug and is_main_process():
+        self.use_wandb = use_wandb and (not debug) and is_main_process()
+        if self.use_wandb:
             import wandb
             self.wandb_run = wandb.init(
                 project=project_name,

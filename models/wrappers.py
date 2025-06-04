@@ -1,9 +1,14 @@
 import torch
 import torch.nn as nn
+import os
+import json
+from argparse import Namespace
 
 from torch_scatter import scatter
 
 from .shifts import ElementShift, ChargeShift, Normalizer
+from util.utilities import get_unit_conversion
+from util.models import get_model
 
 class ModelWrapper(nn.Module):
     def __init__(self, kwargs={}):
@@ -40,6 +45,9 @@ class ModelWrapper(nn.Module):
         raise NotImplementedError("Subclass must implement forward method")
     
     def load_elementwise_shift(self, elements, shifts, reduction="sum"):
+        if self.elementwise_shift is None:
+            self.elementwise_shift = ElementShift(freeze=self.model_config["freeze_shifts"])
+            self.model_config["elementwise_shift"] = True
         pretrained = torch.zeros_like(self.elementwise_shift.shifts.weight, dtype=torch.float64).squeeze()
         pretrained[elements] = shifts.double()
         self.elementwise_shift.shifts.load_state_dict({"weight": pretrained.unsqueeze(1)})
@@ -47,12 +55,48 @@ class ModelWrapper(nn.Module):
         
     def load_charge_shift(self, max_charge, shifts):
         assert max_charge <= self.max_charge, f"Max charge {max_charge} exceeds limit {self.max_charge}"
+        if self.charge_shift is None:
+            self.charge_shift = ChargeShift(max_charge=self.max_charge, freeze=self.model_config["freeze_shifts"])
+            self.model_config["charge_shift"] = True
         pretrained = torch.zeros(2 * self.max_charge + 1, dtype=torch.float64)
         pretrained[self.max_charge - max_charge : self.max_charge - max_charge + len(shifts)] = shifts
         self.charge_shift.shifts.load_state_dict({"weight": pretrained.unsqueeze(1)})
 
     def load_normalizer(self, mean, std):
         self.normalizer = Normalizer(mean, std)
+        self.model_config["normalize_label"] = True
+    
+    @staticmethod
+    def from_dir(cp_dir, file="best_model.pth", config_path=None):
+        """
+        Load a model from a directory. !!! Load folder, not file !!!
+        """
+        if config_path is None:
+            config_path = os.path.join(cp_dir, "config.json")
+        config = Namespace(**json.load(open(config_path)))
+        model = get_model(config)
+        if os.path.exists(os.path.join(cp_dir, "shifts.pth")):
+            shifts = torch.load(os.path.join(cp_dir, "shifts.pth"))
+            scale = get_unit_conversion(shifts["unit"], config.data["output_unit"])
+            if "normalizer" in shifts:
+                if "normalize_label" in config and config.normalize_label:
+                    model.load_normalizer(
+                        shifts["normalizer"]["post_shift_mean"] * scale,
+                        shifts["normalizer"]["post_shift_std"] * scale
+                    )
+            if "elementwise_shift" in shifts and config.elementwise_shift:
+                model.load_elementwise_shift(
+                    shifts["elementwise_shift"]["elements"],
+                    shifts["elementwise_shift"]["shifts"] * scale,
+                    reduction=shifts["elementwise_shift"]["reduction"]
+                )
+            if "charge_shift" in shifts and config.charge_shift:
+                model.load_charge_shift(
+                    model.max_charge,
+                    shifts["charge_shift"]["shifts"] * scale
+                )
+        model.load_state_dict(torch.load(os.path.join(cp_dir, file))["model_state_dict"])
+        return model
 
 class DimeNetPlusPlusWrapper(ModelWrapper):
     def __init__(self, **kwargs):
