@@ -33,7 +33,7 @@ def _get_perm_map(element_numbers):
             perm_map[idx : idx + 2] = pmap
             idx += 2
         else:
-            # [s, px, py, pz] -> [s, pz, py, px]
+            # [s, py, pz, px] -> [s, px, pz, py]
             pmap = [idx, idx + 3, idx + 2, idx + 1]
             perm_map[idx : idx + 4] = pmap
             idx += 4
