@@ -1,4 +1,13 @@
-# OrbitAll Baselines
+# OrbitAll: A Unified Quantum Chemical Representation Deep Learning Framework for All Molecular Systems
+
+![orbitall](figs/orbitall.png "Overview of OrbitAll")
+
+OrbitAll is a orbital learning framework that learns the unified representation for all molecular systems. The representation is a set of atomic orbital-based quantum chemical matrices from a semi-empirical method, spGFN1-xTB. The unified features set is able to represent molecules under different conditions, varying spin, charge, and environmental effects.
+
+The framework consists of two parts. First part is the QM simulation, which we employ spGFN1-xTB method to predict the electronic structure with a low cost. Second part is the machine learning part, which learns how to map the QM-informed features (the quantum chemical matrices) to the target property. For the machine learning part, we employ the UNiTE framework, which allows the model to satisfy SE(3)-equivariance (rotation and translation in 3D) in overall.
+
+Please read through this document to correctly setup the environment and prepare data for orbital learning!
+
 
 ## Environment Setup
 Run setup_env.sh to install the necessary packages.
@@ -12,11 +21,15 @@ Run the following command to test the environment setup:
 pytest tests
 ```
 
-## Installation for Data Generation (using `qcm_ml.features`)
+## Examples
+
+Follow the examples given in the `/examples` directory to run sample data generation and sample training.
+
+## Installation for Data Generation (Orbital Features)
 
 ### 1. Clone `tblite`
 
-We can install tblite anywhere, but let's install it outside.
+`tblite` is a light-weight package for tight-binding methods (GFNn-xTB). We can install `tblite` anywhere, but let's install it outside.
 
 ```bash
 cd ..
@@ -56,7 +69,7 @@ If this repository is useful for your research, please consider citing the relev
 **QM9star Dataset:**
 ```bibtex
 @article{qm9star,
-    author = {Schreiner, H., Klein, L., Stöhr, M., Brandstetter, M. T., Westermayr, J., & Gastegger, M.},
+    author = {Tang, Miao-Jiong and Zhu, Tian-Cheng and Zhang, Shuo-Qing and Hong, Xin},
     title = {{QM9star: A Dataset for Machine Learning in Quantum Chemistry Beyond Equilibrium}},
     journal = {Scientific Data},
     year = {2024},
@@ -66,7 +79,7 @@ If this repository is useful for your research, please consider citing the relev
 
 **Geom3D:**
 ```bibtex
-@article{liu2023symmetry,
+@article{geom3d,
     title={Symmetry-Informed Geometric Representation for Molecules, Proteins, and Crystalline Materials},
     author={Liu, Shengchao and Du, Weitao and Li, Yanjing and Li, Zhuoxinran and Zheng, Zhiling and Duan, Chenru and Ma, Zhiming and Yaghi, Omar and Anandkumar, Anima and Borgs, Christian and others},
     journal={arXiv preprint arXiv:2306.09375},
