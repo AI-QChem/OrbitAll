@@ -1,3 +1,6 @@
 [submodule "models/torch-gauge"]
 	path = models/torch-gauge
 	url = git@github.com:MauriceDHanisch/torch-gauge.git
+[submodule "models/torch_gauge"]
+	path = models/torch_gauge
+	url = git@github.com:MauriceDHanisch/torch-gauge.git
