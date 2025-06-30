@@ -176,23 +176,7 @@ class AOConfig(BaseModel):
     feat_fermi_name: str = "mo/xtb_fermi_level"
 
     debug: bool = False
-    finetune: bool = False
-    # multitask: bool = False
     
-    # If multitask, specify the tasks here
-    # tasks: List[Dict] = []
-    # task = {
-    #     "task_name": "task_name",
-    #     "decoding_mode": "scalar",
-    #     "out_dim": 1,
-    #     "reduce_op": "sum",
-    #     "charge_shift": False,
-    #     "label": "label",
-    #     "label_unit": "unitless",
-    #     "output_unit": "unitless",
-    #     "linear_shift": False,
-    # }
-
     class Config:
         arbitrary_types_allowed = True
         extra = Extra.allow

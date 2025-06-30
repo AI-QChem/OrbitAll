@@ -89,68 +89,68 @@ class GraphLoader(nn.Module):
 
         if self.density_kernel:
             raise NotImplementedError("Density kernel is not implemented yet.")
-            freq = torch.tensor(self.effective_temperatures)
-            if not self.spin_polarized:
-                if len(mol_feature.occs) != len(mol_feature.eorbs):
-                    occs = torch.zeros_like(mol_feature.eorbs)
-                    occs[: len(mol_feature.occs)] = mol_feature.occs
-                else:
-                    occs = mol_feature.occs
-                occ_kernel = torch.exp(
-                    (mol_feature.homo - mol_feature.eorbs)
-                    .unsqueeze(1)
-                    .mul(freq.unsqueeze(0))
-                    .abs()
-                    .neg()
-                ).mul(occs.unsqueeze(1))
-                vir_kernel = torch.exp(
-                    (mol_feature.lumo - mol_feature.eorbs)
-                    .unsqueeze(1)
-                    .mul(freq.unsqueeze(0))
-                    .abs()
-                    .neg()
-                ).mul((2 - occs).unsqueeze(1))
-                mo_kernel = torch.cat([occ_kernel, vir_kernel], dim=1).t()
-                kernel_densities = (
-                    mol_feature.orbitals.t()
-                    .unsqueeze(0)
-                    .mul(mo_kernel.unsqueeze(1))
-                    .matmul(mol_feature.orbitals)
-                    .permute(1, 2, 0)
-                    .type(self._ecut.dtype)
-                )
-                X = torch.cat([X, kernel_densities], dim=-1)
-            else:
-                for spin in self.kernel_spins:
-                    occs = mol_feature.occs[spin, ...]
-                    if self.use_fermi_level:
-                        e_ref_occ = mol_feature.fermi[spin]
-                        e_ref_vir = mol_feature.fermi[spin]
-                    else:
-                        e_ref_occ = mol_feature.homo[spin]
-                        e_ref_vir = mol_feature.lumo[spin]
-                    eorbs = mol_feature.eorbs[spin, ...]
-                    occ_kernel = torch.exp(
-                        (eorbs - e_ref_occ)
-                        .unsqueeze(1)
-                        .mul(freq.unsqueeze(0))
-                    ).mul(occs.unsqueeze(1))
-                    vir_kernel = torch.exp(
-                        (e_ref_vir - eorbs)
-                        .unsqueeze(1)
-                        .mul(freq.unsqueeze(0))
-                    ).mul((1 - occs).unsqueeze(1))
-                    mo_kernel = torch.cat([occ_kernel, vir_kernel], dim=1).t()
-                    orbitals = mol_feature.orbitals[spin, ...]
-                    kernel_densities = (
-                        orbitals.t()
-                        .unsqueeze(0)
-                        .mul(mo_kernel.unsqueeze(1))
-                        .matmul(orbitals)
-                        .permute(1, 2, 0)
-                        .type(self._ecut.dtype)
-                    )
-                    X = torch.cat([X, kernel_densities], dim=-1)
+            # freq = torch.tensor(self.effective_temperatures)
+            # if not self.spin_polarized:
+            #     if len(mol_feature.occs) != len(mol_feature.eorbs):
+            #         occs = torch.zeros_like(mol_feature.eorbs)
+            #         occs[: len(mol_feature.occs)] = mol_feature.occs
+            #     else:
+            #         occs = mol_feature.occs
+            #     occ_kernel = torch.exp(
+            #         (mol_feature.homo - mol_feature.eorbs)
+            #         .unsqueeze(1)
+            #         .mul(freq.unsqueeze(0))
+            #         .abs()
+            #         .neg()
+            #     ).mul(occs.unsqueeze(1))
+            #     vir_kernel = torch.exp(
+            #         (mol_feature.lumo - mol_feature.eorbs)
+            #         .unsqueeze(1)
+            #         .mul(freq.unsqueeze(0))
+            #         .abs()
+            #         .neg()
+            #     ).mul((2 - occs).unsqueeze(1))
+            #     mo_kernel = torch.cat([occ_kernel, vir_kernel], dim=1).t()
+            #     kernel_densities = (
+            #         mol_feature.orbitals.t()
+            #         .unsqueeze(0)
+            #         .mul(mo_kernel.unsqueeze(1))
+            #         .matmul(mol_feature.orbitals)
+            #         .permute(1, 2, 0)
+            #         .type(self._ecut.dtype)
+            #     )
+            #     X = torch.cat([X, kernel_densities], dim=-1)
+            # else:
+            #     for spin in self.kernel_spins:
+            #         occs = mol_feature.occs[spin, ...]
+            #         if self.use_fermi_level:
+            #             e_ref_occ = mol_feature.fermi[spin]
+            #             e_ref_vir = mol_feature.fermi[spin]
+            #         else:
+            #             e_ref_occ = mol_feature.homo[spin]
+            #             e_ref_vir = mol_feature.lumo[spin]
+            #         eorbs = mol_feature.eorbs[spin, ...]
+            #         occ_kernel = torch.exp(
+            #             (eorbs - e_ref_occ)
+            #             .unsqueeze(1)
+            #             .mul(freq.unsqueeze(0))
+            #         ).mul(occs.unsqueeze(1))
+            #         vir_kernel = torch.exp(
+            #             (e_ref_vir - eorbs)
+            #             .unsqueeze(1)
+            #             .mul(freq.unsqueeze(0))
+            #         ).mul((1 - occs).unsqueeze(1))
+            #         mo_kernel = torch.cat([occ_kernel, vir_kernel], dim=1).t()
+            #         orbitals = mol_feature.orbitals[spin, ...]
+            #         kernel_densities = (
+            #             orbitals.t()
+            #             .unsqueeze(0)
+            #             .mul(mo_kernel.unsqueeze(1))
+            #             .matmul(orbitals)
+            #             .permute(1, 2, 0)
+            #             .type(self._ecut.dtype)
+            #         )
+            #         X = torch.cat([X, kernel_densities], dim=-1)
         folded_X = self.twobody2sp(mol_feature.symbols, X)
         if self.load_onebody:
             H_a = torch.stack(
