@@ -7,9 +7,21 @@ The framework consists of two parts. First part is the QM simulation, which we e
 
 Please read through this document to correctly setup the environment and prepare data for orbital learning!
 
+## Installation
+To install the OrbitAll framework, follow these steps:
 
-## Environment Setup
-Run setup_env.sh to install the necessary packages.
+1. Clone the repository:
+```bash
+git clone https://github.com/MauriceDHanisch/OrbitAll.git
+cd OrbitAll
+```
+
+2. Initialize submodules:
+```bash
+git submodule update --init --recursive
+```
+
+3. Install the required packages:
 ```bash
 bash setup_env.sh
 ```
