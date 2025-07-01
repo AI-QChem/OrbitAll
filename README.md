@@ -1,6 +1,8 @@
 # OrbitAll: A Unified Quantum Chemical Representation Deep Learning Framework for All Molecular Systems
 
 
+![OrbitAll Framework](figs/OrbitAll.png)
+
 OrbitAll is a orbital learning framework that learns the unified representation for all molecular systems. The representation is a set of atomic orbital-based quantum chemical matrices from a semi-empirical method, spGFN1-xTB. The unified features set is able to represent molecules under different conditions, varying spin, charge, and environmental effects.
 
 The framework consists of two parts. First part is the QM simulation, which we employ spGFN1-xTB method to predict the electronic structure with a low cost. Second part is the machine learning part, which learns how to map the QM-informed features (the quantum chemical matrices) to the target property. For the machine learning part, we employ the UNiTE framework, which allows the model to satisfy SE(3)-equivariance (rotation and translation in 3D) in overall.
