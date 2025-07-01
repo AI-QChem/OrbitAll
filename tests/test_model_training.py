@@ -70,8 +70,8 @@ def test_train_model(model_fixture):
     
     model.train()
     optimizer.zero_grad()
-    
-    if model_name == "orbspin": # OrbSpin test expects a failure due to missing `lr_vl`
+
+    if model_name == "orbitall": # OrbitAll test expects a failure due to missing `lr_vl`
         with pytest.raises(AttributeError, match=".*lr_vl.*"):
             output = model(batch)
     else:

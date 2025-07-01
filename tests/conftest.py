@@ -21,7 +21,7 @@ def pytest_configure(config):
 
 # Map each model name to its sample config file
 MODEL_CONFIG_MAP = {
-    "orbspin": "orbspin_sample_config.json",
+    "orbitall": "orbitall_sample_config.json",
     "equiformer_v2": "equiformerv2_sample_config.json",
     "schnet": "schnet_sample_config.json",
     "painn": "painn_sample_config.json",

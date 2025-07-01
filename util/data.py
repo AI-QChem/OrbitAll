@@ -372,7 +372,7 @@ class OrbitAllDataset(MolDataset):
             self.features = new_feats
         elif any(s == "hdf5" for s in suffix):
             assert all(s == "hdf5" for s in suffix), "All files must be .hdf5 files"
-            # raise ValueError("HDF5 files are not supported for OrbSpinDataset.")
+            # raise ValueError("HDF5 files are not supported for OrbitAllDataset.")
             new_feats = self._from_hdf5s(file_paths)
             self.features = new_feats
         else:
