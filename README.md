@@ -14,7 +14,7 @@ To install the OrbitAll framework, follow these steps:
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/MauriceDHanisch/OrbitAll.git
+git clone https://github.com/AI-QChem/OrbitAll.git
 cd OrbitAll
 ```
 
