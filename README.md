@@ -28,53 +28,20 @@ git submodule update --init --recursive
 bash setup_env.sh
 ```
 
-## Testing
-Run the following command to test the environment setup:
+4. Testing the installation:
 ```bash
 pytest tests
+```
+
+5. Change the LD_LIBRARY_PATH to include the tblite library: 
+This is necessary each time you start a new terminal.
+```bash
+export LD_LIBRARY_PATH=models/tblite/_build/:$LD_LIBRARY_PATH     
 ```
 
 ## Examples
 
 Follow the examples given in the `/examples` directory to run sample data generation and sample training.
-
-## Installation for Data Generation (Orbital Features)
-
-### 1. Clone `tblite`
-
-`tblite` is a light-weight package for tight-binding methods (GFNn-xTB). We can install `tblite` anywhere, but let's install it outside.
-
-```bash
-cd ..
-git clone https://github.com/tblite/tblite.git
-cd tblite
-```
-
-### 2. Install using Meson
-
-Make sure you have `meson`, `ninja`, `gcc`, `gfortran`. Set the following local variables,
-
-```bash
-export CC=gcc
-export FC=gfortran
-```
-
-and install using meson
-
-```bash
-meson setup _build --prefix=$HOME/.local -Dpython=true
-meson compile -C _build
-meson test -C _build --print-errorlogs
-meson install -C _build
-```
-
-Then setup the library path. E.g.,
-
-```bash
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/path/to/lib
-```
-
-Now `tblite` will be ready.
 
 ## Citation
 If this repository is useful for your research, please consider citing the relevant works:

@@ -106,7 +106,7 @@ pip install numpy scipy pandas scikit-learn h5py
 pip install ase biopython rdkit selfies
 
 # Deep Learning & Optimization
-pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers atom3d lightning ema-pytorch torch-gauge
+pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers atom3d lightning ema-pytorch torch_gauge
 
 # Multiprocessing & Performance
 pip install cython joblib
@@ -134,15 +134,15 @@ pip install tqdm pydantic pydantic-core pyparsing requests urllib3
 
 
 echo -e "${CYAN}\nStep 9: Installing torch_gauge from submodule...${NC}"
-if [ ! -d "models/torch-gauge/.git" ]; then
-    echo -e "${CYAN}Initializing models/torch-gauge submodule...${NC}"
-    git submodule update --init --recursive models/torch-gauge
+if [ ! -d "models/torch_gauge/.git" ]; then
+    echo -e "${CYAN}Initializing models/torch_gauge submodule...${NC}"
+    git submodule update --init --recursive models/torch_gauge
 else
-    echo -e "${RED} issues with models/torch-gauge submodule...${NC}"
+    echo -e "${RED} issues with models/torch_gauge submodule...${NC}"
     exit 1
 fi
 
-cd models/torch-gauge
+cd models/torch_gauge
 git checkout gpu_vl
 git pull origin gpu_vl
 pip install -e .
@@ -153,7 +153,24 @@ cd models/equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
 pip install -e .
 cd ../../../..
 
-echo -e "${CYAN}\nStep 11: Testing installation...${NC}"
+echo -e "${CYAN}\nStep 11: Installing tblite...${NC}"
+cd models/tblite
+conda install -c conda-forge meson ninja gcc "gfortran=10.4" liblapack pkg-config "libblas=*=*openblas" -y
+export PKG_CONFIG_PATH="$CONDA_PREFIX/lib/pkgconfig:$PKG_CONFIG_PATH"
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
+LDFLAGS="-L$CONDA_PREFIX/lib" \
+FFLAGS="-I$CONDA_PREFIX/include" \
+meson setup _build --prefix=$HOME/.local -Dpython=true
+meson compile -C _build
+if ! meson test -C _build --print-errorlogs; then
+    echo -e "${RED}Some tests failed, log is in _build/meson-logs/testlog.txt, continuing with installation...${NC}"
+fi
+meson install -C _build
+export LD_LIBRARY_PATH=models/tblite/_build/:$LD_LIBRARY_PATH     
+cd ../..
+
+
+echo -e "${CYAN}\nStep 12: Testing installation...${NC}"
 pytest tests/ --fast
 
 
