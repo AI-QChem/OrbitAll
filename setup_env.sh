@@ -9,7 +9,7 @@ CYAN='\033[1;36m' # Light blue
 NC='\033[0m' # No color
 
 # Define environment name
-ENV_NAME="OrbitAll"
+ENV_NAME="OrbitAll-test"
 
 echo -e "${CYAN}\nStep 1: Creating conda environment: $ENV_NAME${NC}"
 conda create -n $ENV_NAME python=3.11 -y
@@ -19,44 +19,22 @@ source activate $ENV_NAME || conda activate $ENV_NAME
 
 echo -e "${CYAN}\nStep 3: Detecting system CUDA version...${NC}"
 
-# Detect CUDA version from nvcc if available
-if command -v nvcc &> /dev/null; then
-    CUDA_VERSION=$(nvcc --version | grep "release" | awk '{print $5}' | cut -d',' -f1)
-    echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION (found in PATH).${NC}"
-    
-elif module load cuda &> /dev/null; then
-    echo -e "${CYAN}nvcc not found in PATH. Attempting to load CUDA module...${NC}"
-    
-    if command -v nvcc &> /dev/null; then
-        CUDA_VERSION=$(nvcc --version | grep "release" | awk '{print $5}' | cut -d',' -f1)
-        echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION (loaded via module).${NC}"
-    else
-        echo -e "${RED}CUDA module was loaded, but nvcc is still not found. Something might be misconfigured.${NC}"
-        echo -e "${RED}Check if the CUDA module is correctly set up or manually add CUDA to your PATH.${NC}"
-        exit 1
-    fi
-
+# Detect CUDA version using nvidia-smi
+if command -v nvidia-smi &> /dev/null; then
+    CUDA_VERSION=$(nvidia-smi | grep "CUDA Version" | awk '{print $9}')
+    echo -e "${GREEN}Detected system CUDA version: $CUDA_VERSION (from nvidia-smi).${NC}"
 else
-    echo -e "${RED}CUDA is not installed, not in PATH, and no CUDA module is available.${NC}"
-    echo -e "${RED}Ensure that CUDA is installed or try loading it manually with 'module load cuda'.${NC}"
-    echo -e "${RED}If using a cluster, contact your system administrator to verify CUDA availability.${NC}"
+    echo -e "${RED}nvidia-smi not found. CUDA is not properly installed or not in PATH.${NC}"
+    echo -e "${RED}Ensure that CUDA is installed and nvidia-smi is available.${NC}"
     exit 1
 fi
 
-CUDA_VERSION_FORMATTED="cu$(echo $CUDA_VERSION | tr -d '.')"
-echo -e "\n===================================="
-echo -e "Using CUDA version: ${CYAN}$CUDA_VERSION_FORMATTED${NC} for PyTorch installation"
-echo -e "===================================="
-
 echo -e "${CYAN}\nStep 4: Installing PyTorch...${NC}"
 
-if conda install pytorch torchvision torchaudio pytorch-cuda=$CUDA_VERSION -c pytorch -c nvidia -y; then
+if conda install pytorch pytorch-cuda=$CUDA_VERSION -c pytorch -c nvidia -c conda-forge -y; then
     echo -e "${GREEN}PyTorch installed via Conda!${NC}"
-elif pip install torch torchvision torchaudio --index-url "https://download.pytorch.org/whl/${CUDA_VERSION_FORMATTED}"; then
-    echo -e "${GREEN}PyTorch installed via Pip!${NC}"
 else
-    echo -e "${RED}\nBoth Conda and Pip installation failed. Trying a generic Conda installation...${NC}"
-    conda install pytorch torchvision torchaudio pytorch-cuda -c pytorch -c nvidia -y
+    echo -e "${RED}\nConda installation failed!${NC}"
 fi
 
 echo -e "${CYAN}\nStep 5: Installing PyTorch Geometric...${NC}"
@@ -79,9 +57,9 @@ echo -e "Detected CUDA version: ${CYAN}$CUDA_VERSION${NC}"
 echo -e "===================================="
 
 echo -e "${CYAN}\nStep 7: Installing PyTorch Geometric dependencies...${NC}"
-pip install torch-scatter -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
-pip install torch-sparse -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
-pip install torch-cluster -f "https://pytorch-geometric.com/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+pip install torch-scatter -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+pip install torch-sparse -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+pip install torch-cluster -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
 
 echo -e "\n===================================="
 echo -e "${CYAN}Verifying installation of torch-scatter, torch-sparse, and torch-cluster...${NC}"
