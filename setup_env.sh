@@ -9,7 +9,7 @@ CYAN='\033[1;36m' # Light blue
 NC='\033[0m' # No color
 
 # Define environment name
-ENV_NAME="OrbitAll-test"
+ENV_NAME="OrbitAll"
 
 echo -e "${CYAN}\nStep 1: Creating conda environment: $ENV_NAME${NC}"
 conda create -n $ENV_NAME python=3.11 -y
