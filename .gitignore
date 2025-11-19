@@ -36,3 +36,6 @@ examples/**/train_results/
 
 # Pytest cache
 .pytest_cache/
+
+# VSCode settings
+.vscode/
