@@ -137,7 +137,7 @@ export LD_LIBRARY_PATH=models/tblite/_build/:$LD_LIBRARY_PATH
 # Clean up build environment
 conda deactivate
 conda env remove -n tblite-build-env -y
-conda install -n OrbitAll -c conda-forge libopenblas -y # for tblite to work
+conda install -n $ENV_NAME -c conda-forge libopenblas -y # for tblite to work
 cd ../..
 
 echo -e "${CYAN}\nStep 11: Testing installation...${NC}"
