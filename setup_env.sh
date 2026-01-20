@@ -17,6 +17,8 @@ conda create -n $ENV_NAME python=3.11 -y
 echo -e "${CYAN}\nStep 2: Activating environment: $ENV_NAME${NC}"
 source activate $ENV_NAME || conda activate $ENV_NAME
 
+pip install uv
+
 echo -e "${CYAN}\nStep 3: Installing PyTorch (best compatible version)...${NC}"
 
 # Install the best compatible PyTorch version with CUDA support
@@ -28,7 +30,7 @@ else
 fi
 
 echo -e "${CYAN}\nStep 4: Installing PyTorch Geometric...${NC}"
-pip install torch-geometric
+uv pip install torch-geometric
 
 echo -e "${CYAN}\nStep 5: Detecting PyTorch & CUDA versions...${NC}"
 TORCH_VERSION=$(python -c "import torch; print(torch.__version__.split('+')[0])")
@@ -42,9 +44,9 @@ fi
 
 echo -e "${CYAN}\nStep 6: Installing PyTorch Geometric dependencies...${NC}"
 
-pip install torch-scatter -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
-pip install torch-sparse -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
-pip install torch-cluster -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+uv pip install torch-scatter -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+uv pip install torch-sparse -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
+uv pip install torch-cluster -f "https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA_VERSION}.html"
 
 echo -e "\n===================================="
 echo -e "${CYAN}Verifying installation of torch-scatter, torch-sparse, and torch-cluster...${NC}"
@@ -63,37 +65,38 @@ echo -e "===================================="
 echo -e "${CYAN}\nStep 7: Installing additional dependencies...${NC}"
 
 # Core Scientific Computing
-pip install numpy scipy pandas scikit-learn h5py
+uv pip install numpy pandas scipy==1.10.1 scikit-learn h5py
 
 # Chemistry & Physics
-pip install ase biopython rdkit selfies
+uv pip install ase biopython rdkit selfies
 
 # Deep Learning & Optimization
-pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers atom3d lightning ema-pytorch torch_gauge
+pip install atom3d
+uv pip install e3nn opt-einsum lie-learn opt-einsum-fx transformers lightning ema-pytorch torch_gauge
 
 # Multiprocessing & Performance
-pip install cython joblib
+uv pip install cython joblib
 
 # Data Handling & Serialization
-pip install tables lmdb
+uv pip install tables lmdb
 
 # Math & Symbolic Computation
-pip install sympy mpmath
+uv pip install sympy mpmath
 
 # Graph & Network Analysis
-pip install networkx ogb python-louvain
+uv pip install networkx ogb python-louvain
 
 # Logging & Experiment Tracking
-pip install wandb sentry-sdk
+uv pip install wandb sentry-sdk
 
 # Testing & Development Tools
-pip install flake8 pytest psutil cffi pybind11 setuptools wheel
+uv pip install flake8 pytest psutil cffi pybind11 setuptools wheel
 
 # Development & Interactive Computing
-pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jupyter_client jupyter_core pytest
+uv pip install jupyter jupyterlab ipython ipykernel notebook nbconvert nbformat jupyter_client jupyter_core pytest
 
 # Miscellaneous Dependencies
-pip install tqdm pydantic pydantic-core pyparsing requests urllib3
+uv pip install tqdm pydantic pydantic-core pyparsing requests urllib3
 
 
 echo -e "${CYAN}\nStep 8: Installing torch_gauge from submodule...${NC}"
@@ -108,12 +111,12 @@ fi
 cd models/torch_gauge
 git checkout gpu_vl
 git pull origin gpu_vl
-pip install -e .
+uv pip install -e .
 cd ../..
 
 echo -e "${CYAN}\nStep 9: Installing fairchem...${NC}"
 cd models/equiformer_v2/lib/fairchem-5a7738f9aa80b1a9a7e0ca15e33938b4d2557edd
-pip install -e .
+uv pip install -e .
 cd ../../../..
 
 echo -e "${CYAN}\nStep 10: Installing tblite in temporary build environment...${NC}"
