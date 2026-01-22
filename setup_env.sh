@@ -9,7 +9,7 @@ CYAN='\033[1;36m' # Light blue
 NC='\033[0m' # No color
 
 # Define environment name
-ENV_NAME="democracy"
+ENV_NAME="orbitall"
 
 echo -e "${CYAN}\nStep 1: Creating conda environment: $ENV_NAME${NC}"
 conda create -n $ENV_NAME python=3.11 -y
@@ -121,6 +121,7 @@ cd ../../../..
 
 echo -e "${CYAN}\nStep 10: Installing tblite in temporary build environment...${NC}"
 cd models/tblite
+rm -rf _build
 conda create -n tblite-build-env python=3.11 -y
 source activate tblite-build-env || conda activate tblite-build-env
 conda install -c conda-forge meson ninja gcc "gfortran=10.4" liblapack pkg-config "libblas=*=*openblas" -y
