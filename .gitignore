@@ -19,12 +19,11 @@ train_results/**
 train_results_bkup/
 wandb/
 jobs/
-*.sh
-!setup_env.sh
+scratch/
 
 # Ignore only the root-level data/ folder
-data/
-data
+/data/
+/data
 
 # Specific dataset and build directories
 models/equiformer_v2/datasets/qm9/
@@ -32,10 +31,12 @@ models/torchmd-net/build/
 
 # Specific to examples
 examples/**/train_results/
-!examples/**/*.sh
 
 # Pytest cache
 .pytest_cache/
 
-# VSCode settings
-.vscode/
+third_party/g-xtb/xtb-6.7.1
+# Notebook checkpoints and run outputs
+.ipynb_checkpoints/
+**/scratch/
+*.traj

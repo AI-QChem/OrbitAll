@@ -1,0 +1,75 @@
+{    
+    "distributed": true,
+    "forces": true,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
+
+    "charge_shift": false,
+    "elementwise_shift": false,
+    "freeze_shifts": false,
+    "normalize_label": false,
+    "delta_learning": true,
+    "delta_forces": true,
+
+    "data": {
+        "label": "omol25_energy_Ha",
+        "base_label": "gxtb_energy_Ha",
+        "force_label": "omol25_forces_Ha_bohr",
+        "base_force_label": "gxtb_forces_Ha_bohr",
+        "label_unit": "hartree",
+        "base_label_unit": "hartree",
+        "output_unit": "mhartree",
+        "forces_unit": "hartree/bohr",
+        "base_forces_unit": "hartree/bohr",
+        "output_forces_unit": "mhartree/bohr",
+        "geom_unit": "bohr",
+        "binned_batch": true,
+
+        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H_Z"],
+        "ndim": 6,
+        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H_Z"],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+        "edge_padding_size": 64,
+        "max_neighbors": 64
+    },
+    
+    "model": {
+        "name": "OrbitAll",
+        "one_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H_Z"],
+        "ndim": 6,
+        "two_body_features": ["F_a", "F_b", "P_a", "P_b", "S", "H_Z"],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+
+        "normalize_feat": true,
+        "normalize_conv_node": true,
+        "attn_renorm": true,
+        "stable_decoding": true,
+        "decoding_mode": "energy_force_direct",
+        "metadata_2body_so3": [1, 1, 1, 0, 0],
+        "enc_norm": "node",
+        "dec_norm": "node",
+        "attn_heads": 16,
+        "block_dim": 16,
+        "erbf_dim": 32,
+        "n_conv": 8
+    }
+}

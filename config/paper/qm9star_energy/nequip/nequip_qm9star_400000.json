@@ -1,0 +1,155 @@
+{
+    "run_name": "nequip_qm9star_400000",
+    "save_dir": "./train_results/nequip/nequip_qm9star_400000",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/nequip/nequip_qm9star_400000/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
+    "charge_shift": true,
+    "elementwise_shift": true,
+    "freeze_shifts": false,
+    "normalize_label": true,
+    "delta_learning": true,
+    "data": {
+        "train_datafiles": [
+            "./data/preprocessed/preprocessed_train_400000.pt"
+        ],
+        "val_datafiles": [
+            "./data/preprocessed/preprocessed_val_20000.pt"
+        ],
+        "test_datafiles": [
+            "./data/preprocessed/preprocessed_test_75280.pt"
+        ],
+        "train_size": 400000,
+        "val_size": 20000,
+        "test_size": 75280,
+        "batch_size": 64,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
+        ],
+        "geom_unit": "angstrom",
+        "cutoff": 4.0,
+        "prepare_edges": true
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.005,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.8,
+            "patience": 50,
+            "threshold": 0.0
+        },
+        "loss_type": "mse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1 epoch",
+        "early_stopping_patience": 150,
+        "early_stopping_delta_MAE_meV": 0.5,
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-06
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 1000000
+            }
+        ]
+    },
+    "model": {
+        "name": "NequIP",
+        "model_builders": [
+            "SimpleIrrepsConfig",
+            "EnergyModel"
+        ],
+        "dataset_statistics_stride": 1,
+        "chemical_symbols": [
+            "H",
+            "C",
+            "N",
+            "O",
+            "F",
+            "Na",
+            "Cl",
+            "He",
+            "P",
+            "B"
+        ],
+        "r_max": 4.0,
+        "num_layers": 5,
+        "chemical_embedding_irreps_out": "64x0e",
+        "l_max": 1,
+        "parity": true,
+        "num_features": 64,
+        "nonlinearity_type": "gate",
+        "nonlinearity_scalars": {
+            "e": "silu",
+            "o": "tanh"
+        },
+        "nonlinearity_gates": {
+            "e": "silu",
+            "o": "tanh"
+        },
+        "resnet": false,
+        "num_basis": 8,
+        "BesselBasis_trainable": true,
+        "PolynomialCutoff_p": 6,
+        "invariant_layers": 3,
+        "invariant_neurons": 64,
+        "avg_num_neighbors": 8,
+        "use_sc": true,
+        "compile_model": false
+    }
+}

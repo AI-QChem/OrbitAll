@@ -1,0 +1,123 @@
+{
+    "run_name": "spherenet_qm9star_4000",
+    "save_dir": "./train_results/spherenet/spherenet_qm9star_4000",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/spherenet/spherenet_qm9star_4000/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
+    "charge_shift": true,
+    "elementwise_shift": true,
+    "freeze_shifts": false,
+    "normalize_label": true,
+    "delta_learning": true,
+    "data": {
+        "train_datafiles": [
+            "./data/preprocessed/preprocessed_train_4000.pt"
+        ],
+        "val_datafiles": [
+            "./data/preprocessed/preprocessed_val_400.pt"
+        ],
+        "test_datafiles": [
+            "./data/preprocessed/preprocessed_test_75280.pt"
+        ],
+        "train_size": 4000,
+        "val_size": 400,
+        "test_size": 75280,
+        "batch_size": 100,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
+        ],
+        "geom_unit": "angstrom",
+        "cutoff": 5.0,
+        "prepare_edges": true
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0005
+        },
+        "lr_scheduler": {
+            "name": "step_decay",
+            "step_size": 15,
+            "gamma": 0.5
+        },
+        "loss_type": "l1",
+        "step_scheduler_every": "1 epoch",
+        "notify_scheduler": "none",
+        "val_every": "1 epoch",
+        "early_stopping_patience": 150,
+        "early_stopping_delta_MAE_meV": 0.5,
+        "stopping_conditions": [
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            },
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 500
+            }
+        ]
+    },
+    "model": {
+        "name": "SphereNet",
+        "energy_and_force": false,
+        "cutoff": 5.0,
+        "num_layers": 4,
+        "hidden_channels": 128,
+        "out_channels": 1,
+        "int_emb_size": 64,
+        "basis_emb_size_dist": 8,
+        "basis_emb_size_angle": 8,
+        "basis_emb_size_torsion": 8,
+        "out_emb_channels": 256,
+        "num_spherical": 3,
+        "num_radial": 6,
+        "envelope_exponent": 5,
+        "num_before_skip": 1,
+        "num_after_skip": 2,
+        "num_output_layers": 3
+    }
+}

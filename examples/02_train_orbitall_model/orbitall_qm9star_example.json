@@ -16,6 +16,7 @@
     "mae_disp_units": ["mhartree", "meV", "kcal/mol"],
 
     "possible_elements": [1, 6, 7, 8, 9],
+    "fit_shifts": true,
     "charge_shift": true,
     "elementwise_shift": true,
     "freeze_shifts": false,
@@ -24,18 +25,24 @@
 
     "data": {
         "train_datafiles": [
-          "./qm9star_10K_1K_2K.hdf5"
+          "qm9star_10K_1K_2K.hdf5"
         ],
         "val_datafiles": [
-          "./qm9star_10K_1K_2K.hdf5"
+          "qm9star_10K_1K_2K.hdf5"
         ],
         "test_datafiles": [
-          "./qm9star_10K_1K_2K.hdf5"
+          "qm9star_10K_1K_2K.hdf5"
         ],
         "train_size": 10000,
         "val_size": 1000,
         "test_size": 2000,
         "batch_size": 64,
+
+        "max_atom_batching": false,
+        "max_atoms_per_batch": null,
+        "min_molecules_per_batch": null,
+        "max_molecules_per_batch": null,
+
         "label": "B3LYP_Etot_Ha",
         "base_label": "XTB1_energy_Ha",
         "label_unit": "hartree",
@@ -60,7 +67,9 @@
             "S": 12.0,
             "H": 12.0,
             "D": 12.0
-        }
+        },
+        "edge_padding_size": 32,
+        "max_neighbors": 32
     },
     
     "optim": {
@@ -108,6 +117,7 @@
             "S": 12.0,
             "H": 12.0,
             "D": 12.0
-        }
+        },
+        "stable_decoding": true
     }
 }

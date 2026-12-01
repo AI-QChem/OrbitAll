@@ -1,0 +1,191 @@
+{
+    "run_name": "orbitall_t1xsolv",
+    "save_dir": "./train_results/orbitall/orbitall_t1xsolv",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/orbitall/orbitall_t1xsolv/checkpoint.pth",
+    "load_pretrained": true,
+    "pretrained_dir": "./checkpoints/orbitall_omol25_delta/best_model.pth",
+    "seed": 42,
+    "use_wandb": false,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": true,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "fit_shifts": true,
+    "new_shifts": false,
+    "charge_shift": false,
+    "elementwise_shift": true,
+    "freeze_shifts": false,
+    "normalize_label": false,
+    "delta_learning": true,
+    "delta_forces": true,
+    "solvents": [
+        "vacuum",
+        "water",
+        "methanol",
+        "toluene"
+    ],
+    "data": {
+        "batch_size": 64,
+        "label": "wb97mv_energy_Ha",
+        "base_label": "gbe_gxtb_energy_Ha",
+        "force_label": "wb97mv_forces_Ha_bohr",
+        "base_force_label": "gbe_forces_Ha_bohr",
+        "label_unit": "hartree",
+        "base_label_unit": "hartree",
+        "output_unit": "mhartree",
+        "forces_unit": "hartree/bohr",
+        "base_forces_unit": "hartree/bohr",
+        "output_forces_unit": "mhartree/bohr",
+        "geom_unit": "bohr",
+        "gxtb_data": true,
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "ndim": 6,
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+        "edge_padding_size": 64,
+        "max_neighbors": 64,
+        "subsets": [
+            {
+                "name": "vacuum",
+                "spin": 0,
+                "charge": 0,
+                "solvent": "vacuum"
+            },
+            {
+                "name": "water",
+                "spin": 0,
+                "charge": 0,
+                "solvent": "water"
+            },
+            {
+                "name": "methanol",
+                "spin": 0,
+                "charge": 0,
+                "solvent": "methanol"
+            },
+            {
+                "name": "toluene",
+                "spin": 0,
+                "charge": 0,
+                "solvent": "toluene"
+            }
+        ],
+        "train_datafiles": [
+            "./data/t1x_solv_train.h5"
+        ],
+        "train_size": 278949,
+        "val_datafiles": [
+            "./data/t1x_solv_val.h5"
+        ],
+        "val_size": 25786,
+        "test_datafiles": [
+            "./data/t1x_solv_test.h5"
+        ],
+        "test_size": 17504
+    },
+    "model": {
+        "name": "OrbitAll",
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "ndim": 6,
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+        "normalize_feat": true,
+        "normalize_conv_node": true,
+        "attn_renorm": true,
+        "stable_decoding": true,
+        "decoding_mode": "energy_force_direct",
+        "metadata_2body_so3": [
+            1,
+            1,
+            1,
+            0,
+            0
+        ],
+        "enc_norm": "node",
+        "dec_norm": "node",
+        "attn_heads": 16,
+        "block_dim": 16,
+        "erbf_dim": 32,
+        "n_conv": 8
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0008,
+            "eps": 0.0001
+        },
+        "lr_scheduler": {
+            "name": "linear_warmup_cosine_annealing",
+            "max_epoch": 150,
+            "warmup_epoch": 100
+        },
+        "metric_type": "per_atom_energy_force",
+        "loss_type": "smoothl1",
+        "energy_coeff": 5.0,
+        "force_coeff": 1.0,
+        "step_scheduler_every": "1 epoch",
+        "notify_scheduler": "none",
+        "val_every": "1 epoch",
+        "max_gradient_norm": 100.0,
+        "stopping_conditions": [
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 150
+            }
+        ]
+    }
+}

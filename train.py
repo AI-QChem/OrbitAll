@@ -8,8 +8,14 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from util.data import MolDataset, OrbitAllDataset, SpookyNetDataset
-from util.utilities import (
+from orbitall.util.data import (
+    MolDataset, 
+    OrbitAllDataset, 
+    SpookyNetDataset, 
+    AtomCountBatchSampler,
+    get_dataloader,
+)
+from orbitall.util.utilities import (
     TrainLogger,
     get_unit_conversion,
     count_params,
@@ -18,12 +24,12 @@ from util.utilities import (
     is_main_process,
 )
 
-from util.trainer import MolTrainer
-from util.config import setup_args
-from util.models import get_model
+from orbitall.util.trainer import MolTrainer
+from orbitall.util.config import setup_args
+from orbitall.util.models import get_model
 
-PROJECT_NAME = "OrbitAll-QMSpin"
-ENTITY_NAME = "orbspin"
+PROJECT_NAME = "PROJECT"
+ENTITY_NAME = "ENTITY"
 
 def main(override_load_checkpoint=False):
     
@@ -38,9 +44,6 @@ def main(override_load_checkpoint=False):
     if os.path.exists(os.path.join(args.save_dir, "done")):
         print(f"\n Training already done for train_size {args.data['train_size']}. Skipping. \n")
         return
-
-    if args.mae_disp_units is None:
-        args.mae_disp_units = ["eV"]
         
     if args.save_dir is None:
         raise ValueError("save_dir is not set")
@@ -58,6 +61,9 @@ def main(override_load_checkpoint=False):
         loss_type=args.optim["loss_type"],
         in_unit=args.data["output_unit"],
         out_units=args.mae_disp_units,
+        f_in_unit=args.data["output_forces_unit"] if args.forces else None,
+        f_out_units=args.f_mae_disp_units if args.forces else None,
+        quiet=(not is_main_process()),
     )
 
     logger.log("="*5 + "CONFIG" + "="*5 + "\n")
@@ -65,14 +71,13 @@ def main(override_load_checkpoint=False):
         logger.log(f"{key}: {value}")
 
     
-    # if args.distributed:
-    #     torch.cuda.set_device(args.local_rank)
-    #     torch.distributed.init_process_group(backend="nccl", init_method="env://")
-    #     args.world_size = torch.distributed.get_world_size()
-    #     device = torch.device(f"cuda:{args.local_rank}")
-    # else:
-    #     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.distributed:
+        torch.cuda.set_device(args.local_rank)
+        torch.distributed.init_process_group(backend="nccl", init_method="env://")
+        args.world_size = torch.distributed.get_world_size()
+        device = torch.device(f"cuda:{args.local_rank}")
+    else:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.log("\nDevice:", device)
     
     """ Create Model & Metric """
@@ -96,93 +101,84 @@ def main(override_load_checkpoint=False):
         args,
         mode="train",
         name="train",
-        load_file=True if args.data["train_size"] < 400000 else False,
-        delta_learning=args.delta_learning
-    )
-
-    if args.data["train_size"] >= 400000: # Load chunks of data
-        new_feats = []
-        for datafile in args.data["train_datafiles"]:
-            new_feats.extend(train_dataset._from_pt(datafile, load_lr_vl=True if args.model["name"] == "OrbitAll" else False))
-        train_dataset.features = new_feats
-        if args.data.get("prepare_edges", False):
-            train_dataset._prepare_edges()
-        if args.model["name"] == "SpookyNet":
-            train_dataset._postprocess_dataset_spookynet()
-
-    val_dataset = DatasetClass(
-        args,
-        mode="val",
-        name="val",
         load_file=True,
-        delta_learning=args.delta_learning
-    )
-    if "subsets" in args.data:
-        val_datasets = [
-            val_dataset.get_subset(
-                lambda x: x.spin == subset["spin"] and x.charge == subset["charge"],
-                name="val_" + subset["name"]
-            ) for subset in args.data["subsets"]
-        ]
-        val_datasets = [dset for dset in val_datasets if len(dset) > 0]
-    else:
-        val_datasets = [val_dataset]
-    
-    # if args.distributed:
-    #     sampler_train = torch.utils.data.DistributedSampler(
-    #         train_dataset,
-    #         num_replicas=get_world_size(),
-    #         rank=get_rank(),
-    #         shuffle=True
-    #     )
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=args.data["batch_size"],
-        collate_fn=train_dataset.batcher,
-        shuffle=True, # if not args.distributed else False,
-        # sampler=sampler_train if args.distributed else None,
-        num_workers=args.num_workers,
-        pin_memory=True,
-        drop_last=True
+        delta_learning=args.delta_learning,
+        delta_forces=args.delta_forces
     )
 
-    val_loaders = [
-        DataLoader(
-            dset,
-            batch_size=args.data["batch_size"],
-            collate_fn=dset.batcher,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-            drop_last=False
-        ) for dset in val_datasets
-    ]
+    validate = True if "val_datafiles" in args.data else False
+    if validate:
+        val_dataset = DatasetClass(
+            args,
+            mode="val",
+            name="val",
+            load_file=True,
+            delta_learning=args.delta_learning,
+            delta_forces=args.delta_forces
+        )
+        if "subsets" in args.data:
+            if args.solvents is not None:
+                solvent_idxs = {solvent: i for i, solvent in enumerate(args.solvents)}
+            subsets = []
+            for subset in args.data["subsets"]:
+                solvent_subset = False
+                if "solvent" in subset:
+                    solvent_subset = True
+                    solvent_idx = solvent_idxs[subset["solvent"]]
+                subset_dset = val_dataset.get_subset(
+                    lambda x: x.spin == subset["spin"] and x.charge == subset["charge"] and (x.solvent[0] == solvent_idx if solvent_subset else True),
+                    name="val_" + subset["name"]
+                )
+                subsets.append(subset_dset)
+            val_datasets = [dset for dset in subsets if len(dset) > 0]
+        else:
+            val_datasets = [val_dataset]
     
-    if args.show_tqdm and is_main_process():
-        train_loader = tqdm(train_loader)
-        val_loaders = [tqdm(val_loader) for val_loader in val_loaders]
+    train_loader = get_dataloader(train_dataset, args, mode="train")
+    if validate:
+        val_loaders = [
+            get_dataloader(dset, args, mode="val")
+            for dset in val_datasets if len(dset) > 0
+        ]
+    
+    # if args.show_tqdm and is_main_process():
+    #     train_loader = tqdm(train_loader)
+    #     val_loaders = [tqdm(val_loader) for val_loader in val_loaders]
     
     logger.log("\nTrain size: ", len(train_loader.dataset))
-    for val_loader in val_loaders:
-        logger.log("{} val size: {}".format(val_loader.dataset.name, len(val_loader.dataset)))
+    if validate:
+        for val_loader in val_loaders:
+            logger.log("{} val size: {}".format(val_loader.dataset.name, len(val_loader.dataset)))
     logger.log("\n"+"="*5 + "TRAINING" + "="*5 + "\n")
     
     """ Train """
     # 4. Train
     
-    if args.elementwise_shift or args.charge_shift:
-        if args.load_pretrained or args.load_checkpoint and os.path.exists(args.checkpoint_dir):
-            print("\n Not fitting or loading shifts as it is handled in the model\n")
+    if args.fit_shifts and args.load_linear_prefit:
+        raise ValueError("fit_shifts and load_linear_prefit cannot be used together")
+    elif args.fit_shifts:
+        assert args.elementwise_shift or args.charge_shift, "fit_shifts requires elementwise_shift or charge_shift"
+        if not args.new_shifts and (args.load_pretrained or args.load_checkpoint and os.path.exists(args.checkpoint_dir)):
+            logger.log("\n Not fitting or loading shifts as it is handled in the model\n")
         else:
+            logger.log("\n Fitting shifts \n")
             trainer.fit_shifts(train_dataset)
             trainer.load_shifts()
+    elif args.load_linear_prefit:
+        logger.log("\n Loading linear prefit shifts \n")
+        trainer.load_shifts(args.linear_prefit_dir)
+    else:
+        logger.log("\n Not fitting shifts \n")
     
     trainer.register_loader(train_loader, mode="train")
-    for val_loader in val_loaders:
-        trainer.register_loader(val_loader, mode="val")
+    if validate:
+        for val_loader in val_loaders:
+            trainer.register_loader(val_loader, mode="val")
     
     trainer.to(device) 
-    trainer.fit(log=True)
+    if args.distributed:
+        trainer.distribute(args.local_rank)
+    trainer.fit(log=is_main_process())
 
     if trainer.retrain_due_to_nan_loss:
         del model, trainer, train_dataset, val_dataset
@@ -190,6 +186,7 @@ def main(override_load_checkpoint=False):
         gc.collect()
 
         main(override_load_checkpoint=True)
+        return
 
     """ Test """
     # 5. Test
@@ -197,45 +194,48 @@ def main(override_load_checkpoint=False):
         return
 
     del train_dataset, val_dataset
-    test_dataset = DatasetClass(
-        args,
-        mode="test",
-        name="test",
-        load_file=True,
-        delta_learning=args.delta_learning
-    )
-    if "subsets" in args.data:
-        test_datasets = [
-            test_dataset.get_subset(
-                lambda x: x.spin == subset["spin"] and x.charge == subset["charge"],
-                name="test_" + subset["name"]
-            ) for subset in args.data["subsets"]
+    test = True if "test_datafiles" in args.data else False
+    if test:
+        test_dataset = DatasetClass(
+            args,
+            mode="test",
+            name="test",
+            load_file=True,
+            delta_learning=args.delta_learning,
+            delta_forces=args.delta_forces
+        )
+        if "subsets" in args.data:
+            subsets = []
+            for subset in args.data["subsets"]:
+                solvent_subset = False
+                if "solvent" in subset:
+                    solvent_subset = True
+                    solvent_idx = solvent_idxs[subset["solvent"]]
+                subset_dset = test_dataset.get_subset(
+                    lambda x: x.spin == subset["spin"] and x.charge == subset["charge"] and (x.solvent[0] == solvent_idx if solvent_subset else True),
+                    name="test_" + subset["name"]
+                )
+                subsets.append(subset_dset)
+            test_datasets = [dset for dset in subsets if len(dset) > 0]
+        else:
+            test_datasets = [test_dataset]
+        
+        test_loaders = [
+            get_dataloader(dset, args, mode="test")
+            for dset in test_datasets if len(dset) > 0
         ]
-        test_datasets = [dset for dset in test_datasets if len(dset) > 0]
-    else:
-        test_datasets = [test_dataset]
-    
-    test_loaders = [
-        DataLoader(
-            dset,
-            batch_size=args.data["batch_size"],
-            collate_fn=dset.batcher,
-            shuffle=False,
-            num_workers=args.num_workers,
-            pin_memory=True,
-            drop_last=False
-        ) for dset in test_datasets
-    ]
+        for test_loader in test_loaders:
+            trainer.register_loader(test_loader, mode="test")
 
-    inference_model_path = os.path.join(args.save_dir, "best_model.pth")
-    if not os.path.exists(inference_model_path):
-        inference_model_path = os.path.join(args.save_dir, "checkpoint.pth")
-    best_model = torch.load(inference_model_path)
-    trainer.to("cpu")
-    trainer.model.load_state_dict(best_model["model_state_dict"])
-    trainer.to(device)
-    logger.log("\nBest Model Test Result:")
-    trainer.evaluate_multiple_loaders(test_loaders, mode="test")
+        inference_model_path = os.path.join(args.save_dir, "best_model.pth")
+        if not os.path.exists(inference_model_path):
+            inference_model_path = os.path.join(args.save_dir, "checkpoint.pth")
+        best_model = torch.load(inference_model_path, map_location=device)
+        trainer.to("cpu")
+        trainer.model.load_state_dict(best_model["model_state_dict"])
+        trainer.to(device)
+        logger.log("\nBest Model Test Result:")
+        trainer.evaluate_multiple_loaders(test_loaders, trainer.test_metrics, mode="test")
 
     if args.use_wandb and not args.debug and is_main_process():
         logger.wandb_run.log({

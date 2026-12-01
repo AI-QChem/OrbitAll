@@ -1,6 +1,0 @@
-[submodule "models/torch_gauge"]
-	path = models/torch_gauge
-	url = https://github.com/MauriceDHanisch/torch-gauge.git
-[submodule "models/tblite"]
-	path = models/tblite
-	url = https://github.com/tblite/tblite.git

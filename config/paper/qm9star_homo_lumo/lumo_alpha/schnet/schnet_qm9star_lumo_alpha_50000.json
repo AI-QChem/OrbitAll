@@ -1,0 +1,121 @@
+{
+    "run_name": "schnet_qm9star_lumo_alpha_50000",
+    "save_dir": "./train_results/homolumo/schnet/qm9star_lumo_alpha_50000",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/homolumo/schnet/qm9star_lumo_alpha_50000/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": true,
+    "show_tqdm": false,
+    "distributed": false,
+    "forces": false,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "possible_elements": [
+        1,
+        6,
+        7,
+        8,
+        9
+    ],
+    "charge_shift": false,
+    "elementwise_shift": false,
+    "freeze_shifts": false,
+    "normalize_label": true,
+    "delta_learning": false,
+    "data": {
+        "train_datafiles": [
+            "./data/qm9star_radical.hdf5"
+        ],
+        "val_datafiles": [
+            "./data/qm9star_radical.hdf5"
+        ],
+        "test_datafiles": [
+            "./data/qm9star_radical.hdf5"
+        ],
+        "train_size": 50000,
+        "val_size": 5000,
+        "test_size": 20000,
+        "batch_size": 100,
+        "label": "B3LYP_U_0_Ha",
+        "label_unit": "hartree",
+        "output_unit": "eV",
+        "subsets": [
+            {
+                "spin": 0,
+                "charge": 0,
+                "name": "neutral"
+            },
+            {
+                "spin": 1,
+                "charge": 0,
+                "name": "radical"
+            },
+            {
+                "spin": 0,
+                "charge": 1,
+                "name": "cation"
+            },
+            {
+                "spin": 0,
+                "charge": -1,
+                "name": "anion"
+            }
+        ],
+        "geom_unit": "angstrom",
+        "cutoff": 10.0,
+        "prepare_edges": true
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0001,
+            "amsgrad": true
+        },
+        "lr_scheduler": {
+            "name": "reduce_lr_on_plateau",
+            "factor": 0.5,
+            "patience": 25,
+            "threshold": 0.0
+        },
+        "ema": {
+            "decay": 0.999
+        },
+        "loss_type": "mse",
+        "step_scheduler_every": "1 val",
+        "notify_scheduler": "val_loss",
+        "val_every": "1000 batch",
+        "early_stopping_patience": 150,
+        "early_stopping_delta_MAE_meV": 0.5,
+        "stopping_conditions": [
+            {
+                "metric": "lr",
+                "condition": "less",
+                "value": 1e-06
+            },
+            {
+                "metric": "training_time",
+                "condition": "greater",
+                "value": 604800
+            }
+        ]
+    },
+    "model": {
+        "name": "SchNet",
+        "hidden_channels": 128,
+        "num_filters": 128,
+        "num_interactions": 6,
+        "num_gaussians": 50,
+        "cutoff": 10.0,
+        "node_class": 119,
+        "readout": "sum"
+    },
+    "label": "B3LYP_delta_lumo_alpha_Ha",
+    "label_unit": "hartree"
+}

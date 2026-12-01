@@ -1,0 +1,52 @@
+# Keep the build context small and avoid copying junk into the image.
+
+# VCS metadata is not needed in the image.
+/.git
+/.gitignore
+/.gitattributes
+
+# Python caches and build artifacts
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+**/*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+build/
+dist/
+**/build/
+**/dist/
+
+# Local venvs / envs
+.venv
+venv
+env
+
+# Editors / OS
+.idea
+.vscode
+.DS_Store
+*.swp
+
+# Docs / figures not needed inside the image
+figs/
+
+# Datasets, checkpoints, logs (mount these at runtime instead)
+data/
+datasets/
+checkpoints/
+wandb/
+lightning_logs/
+*.ckpt
+*.hdf5
+!examples/01_create_orbital_features/qm9star_example.hdf5
+
+# Docker output artifacts
+*.tar
+*.tar.gz
+*.tar.zst
+
+# The extracted g-xtb dir if someone unpacked locally (we extract in the image)
+third_party/g-xtb/xtb-6.7.1/

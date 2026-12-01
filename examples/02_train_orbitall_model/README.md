@@ -4,7 +4,7 @@ This example shows how to train an OrbitAll model.
 
 ### Data Preparation
 
-In this example, we use the "qm9star_10K_1K_2K.hdf5" file in the `orbitall_data.zip` file that can be downloaded from [here](https://data.caltech.edu/records/n0y12-hzn21). In practice, you can create your own dataset using the `01_create_orbital_features` example code.
+In this example, we use the `qm9star_10K_1K_2K.hdf5` file from the Zenodo record (TODO DOI); place it in this folder. In practice, you can create your own dataset using the `01_create_orbital_features` example code.
 
 ### Training
 

@@ -1,0 +1,148 @@
+{
+    "run_name": "orbitall_omol25_4M",
+    "save_dir": "./train_results/orbitall/orbitall_omol25_4M",
+    "load_checkpoint": true,
+    "checkpoint_dir": "./train_results/orbitall/orbitall_omol25_4M/checkpoint.pth",
+    "load_pretrained": false,
+    "pretrained_dir": "",
+    "seed": 42,
+    "use_wandb": false,
+    "show_tqdm": false,
+    "distributed": true,
+    "forces": true,
+    "openshell": true,
+    "debug": false,
+    "mae_disp_units": [
+        "mhartree",
+        "meV",
+        "kcal/mol"
+    ],
+    "charge_shift": false,
+    "elementwise_shift": false,
+    "freeze_shifts": false,
+    "normalize_label": false,
+    "delta_learning": true,
+    "delta_forces": true,
+    "data": {
+        "train_shard_root": "./data/omol25_4M_shards/train",
+        "val_shard_root": "./data/omol25_4M_shards/val",
+        "batch_size": 128,
+        "label": "omol25_energy_Ha",
+        "base_label": "gxtb_energy_Ha",
+        "force_label": "omol25_forces_Ha_bohr",
+        "base_force_label": "gxtb_forces_Ha_bohr",
+        "label_unit": "hartree",
+        "base_label_unit": "hartree",
+        "output_unit": "mhartree",
+        "forces_unit": "hartree/bohr",
+        "base_forces_unit": "hartree/bohr",
+        "output_forces_unit": "mhartree/bohr",
+        "geom_unit": "bohr",
+        "binned_batch": true,
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "ndim": 6,
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+        "edge_padding_size": 64,
+        "max_neighbors": 64
+    },
+    "optim": {
+        "optimizer": {
+            "name": "torch_adam",
+            "lr": 0.0008,
+            "eps": 0.0001
+        },
+        "lr_scheduler": {
+            "name": "linear_warmup_cosine_annealing",
+            "max_epoch": 2375680,
+            "warmup_epoch": 200000
+        },
+        "metric_type": "per_atom_energy_force",
+        "loss_type": "smoothl1",
+        "energy_coeff": 10.0,
+        "force_coeff": 1.0,
+        "step_scheduler_every": "1 batch",
+        "notify_scheduler": "none",
+        "val_every": "1 epoch",
+        "epoch_every": "29696 batch",
+        "max_gradient_norm": 100.0,
+        "stopping_conditions": [
+            {
+                "metric": "epoch",
+                "condition": "geq",
+                "value": 80
+            }
+        ]
+    },
+    "model": {
+        "name": "OrbitAll",
+        "one_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "ndim": 6,
+        "two_body_features": [
+            "F_a",
+            "F_b",
+            "P_a",
+            "P_b",
+            "S",
+            "H_Z"
+        ],
+        "edim": 6,
+        "edge_cutoffs": {
+            "F_a": 12.0,
+            "F_b": 12.0,
+            "P_a": 12.0,
+            "P_b": 12.0,
+            "S": 12.0,
+            "H_Z": 12.0,
+            "D": 12.0
+        },
+        "normalize_feat": true,
+        "normalize_conv_node": true,
+        "attn_renorm": true,
+        "stable_decoding": true,
+        "decoding_mode": "energy_force_direct",
+        "metadata_2body_so3": [
+            1,
+            1,
+            1,
+            0,
+            0
+        ],
+        "enc_norm": "node",
+        "dec_norm": "node",
+        "attn_heads": 16,
+        "block_dim": 16,
+        "erbf_dim": 32,
+        "n_conv": 8
+    }
+}

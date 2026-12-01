@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+XTB="${XTB:-xtb}"
+
+if [[ $# -lt 1 ]]; then
+  echo "usage: xtbrun <geometry.xyz> [xtb options...]" >&2
+  exit 2
+fi
+
+xyz="$1"
+shift
+if [[ ! -s "$xyz" ]]; then
+  echo "xtbrun: missing or empty geometry: $xyz" >&2
+  exit 2
+fi
+
+mol_base=$(basename "$xyz" .xyz)
+out="${mol_base}.out"
+
+xtb_scf_converged() {
+  local f="$1"
+  [[ -s "$f" ]] || {
+    echo "NOT_CONVERGED reason=missing_or_empty_output file=$f"
+    return 1
+  }
+  awk '
+    function abs(x) { return x < 0 ? -x : x }
+    function num(x) { gsub(/[dD]/, "E", x); return x + 0 }
+
+    BEGIN {
+      num_re = "^[-+]?[0-9]*\\.?[0-9]+([EeDd][-+]?[0-9]+)?$"
+    }
+
+    /energy convergence[[:space:]]+/  { econv = num($3) }
+    /density convergence[[:space:]]+/ { dconv = num($3) }
+    /\* finished run/ { finished = 1 }
+
+    /^[[:space:]]*cycle[[:space:]]+total[[:space:]]+energy[[:space:]]+energy[[:space:]]+error[[:space:]]+density[[:space:]]+error/ {
+      in_scf = 1
+      saw_row_in_this_table = 0
+      next
+    }
+
+    in_scf && /^[[:space:]]*-+[[:space:]]*$/ {
+      if (saw_row_in_this_table) {
+        in_scf = 0
+      }
+      next
+    }
+
+    in_scf && $1 ~ /^[0-9]+$/ && $2 ~ num_re && $3 ~ num_re && $4 ~ num_re {
+      last_cycle = $1 + 0
+      last_energy = num($2)
+      last_eerr = num($3)
+      last_derr = num($4)
+      saw_any_scf_row = 1
+      saw_row_in_this_table = 1
+    }
+
+    END {
+      if (!finished) {
+        print "NOT_CONVERGED reason=no_finished_run_marker"
+        exit 1
+      }
+
+      if (econv == "" || dconv == "") {
+        print "NOT_CONVERGED reason=missing_convergence_thresholds"
+        exit 1
+      }
+
+      if (!saw_any_scf_row) {
+        print "NOT_CONVERGED reason=missing_scf_table"
+        exit 1
+      }
+
+      ae = abs(last_eerr)
+      ad = abs(last_derr)
+
+      if (ae <= econv && ad <= dconv) {
+        printf("CONVERGED cycle=%d energy=%.12f abs_energy_error=%.6E threshold=%.6E abs_density_error=%.6E threshold=%.6E\n",
+               last_cycle, last_energy, ae, econv, ad, dconv)
+        exit 0
+      } else {
+        printf("NOT_CONVERGED cycle=%d energy=%.12f abs_energy_error=%.6E threshold=%.6E abs_density_error=%.6E threshold=%.6E\n",
+               last_cycle, last_energy, ae, econv, ad, dconv)
+        exit 1
+      }
+    }
+  ' "$f"
+}
+
+remove_molden_files() {
+  rm -f molden.input "${mol_base}.molden" "${mol_base}.molden.input" 2>/dev/null || true
+}
+
+clean_failed_outputs() {
+  rm -f "$out" xtbrestart gradient xtbtopo.mol energy wbo charges 2>/dev/null || true
+  remove_molden_files
+}
+
+run_xtb_attempt() {
+  local label="$1"
+  shift
+  local xtb_rc check_msg check_rc
+
+  echo "XTB: $(which xtb)"
+
+  echo "[xtbrun] ${label}: $XTB $*" >&2
+  "$XTB" "$@" >"$out" 2>&1
+  xtb_rc=$?
+
+  check_msg=$(xtb_scf_converged "$out")
+  check_rc=$?
+
+  echo "[xtbrun] check (${label}): ${check_msg}" >&2
+
+  if (( xtb_rc == 0 && check_rc == 0 )); then
+    return 0
+  fi
+  echo "[xtbrun] warn (${label}): xtb_rc=${xtb_rc} converged_rc=${check_rc}" >&2
+  return 1
+}
+
+rm -f "${mol_base}.SCF_SUCCESS" "${mol_base}.SCF_FAILED" "${mol_base}.SCF_ETEMP" 2>/dev/null || true
+rm -f xtbrestart 2>/dev/null || true
+remove_molden_files
+
+# Attempt 1: default etemp (~300 K)
+if run_xtb_attempt "default etemp" "$xyz" "$@"; then
+  echo "300" >"${mol_base}.SCF_ETEMP"
+  touch "${mol_base}.SCF_SUCCESS"
+  exit 0
+fi
+
+clean_failed_outputs
+rm -f xtbrestart 2>/dev/null || true
+
+# Attempts 2–4: elevated etemp (K)
+for T in 500 700 1000; do
+  if run_xtb_attempt "etemp=${T}K" "$xyz" "$@" --etemp "$T"; then
+    echo "$T" >"${mol_base}.SCF_ETEMP"
+    touch "${mol_base}.SCF_SUCCESS"
+    exit 0
+  fi
+  clean_failed_outputs
+  rm -f xtbrestart 2>/dev/null || true
+done
+
+touch "${mol_base}.SCF_FAILED"
+echo "[xtbrun] all attempts failed for ${mol_base}" >&2
+exit 1

@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: "OrbitAll"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/AI-QChem/OrbitAll"
+authors:
+  - family-names: Kang
+    given-names: Beom Seok
+  - family-names: Bhethanabotla
+    given-names: Vignesh C.
+  - family-names: Tavakoli
+    given-names: Amin
+  - family-names: Hanisch
+    given-names: Maurice D.
+  - family-names: Horikawa-Strakovsky
+    given-names: Arimitsu
+  - family-names: Nouman
+    given-names: Miguel
+  - family-names: Khan
+    given-names: Danish
+  - family-names: Goddard
+    given-names: William A.
+    name-suffix: III
+  - family-names: Anandkumar
+    given-names: Anima
+preferred-citation:
+  type: article
+  title: "OrbitAll: A Unified Quantum Mechanical Framework for Deep Learning Across Diverse Molecular Regimes"
+  journal: "Nature Computational Science"
+  authors:
+    - family-names: Kang
+      given-names: Beom Seok
+    - family-names: Bhethanabotla
+      given-names: Vignesh C.
+    - family-names: Tavakoli
+      given-names: Amin
+    - family-names: Hanisch
+      given-names: Maurice D.
+    - family-names: Horikawa-Strakovsky
+      given-names: Arimitsu
+    - family-names: Nouman
+      given-names: Miguel
+    - family-names: Khan
+      given-names: Danish
+    - family-names: Goddard
+      given-names: William A.
+      name-suffix: III
+    - family-names: Anandkumar
+      given-names: Anima
+  url: "https://arxiv.org/abs/2507.03853"

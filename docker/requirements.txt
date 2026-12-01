@@ -1,0 +1,71 @@
+# Pip dependencies for the OrbitAll Docker image.
+#
+# Pinning policy: pin only what we know is fragile.
+#   - numpy stays on 1.x. e3nn / torch-scatter / torch-sparse and friends
+#     still ship wheels that fail to import against numpy 2.x.
+#   - pydantic stays on 2.x (lightning + transformers both require it).
+#   - torch / torchvision / torchaudio / torch-scatter / torch-sparse /
+#     torch-cluster are installed in the Dockerfile against the matching
+#     CUDA wheel indices, not from this file.
+#   - Everything else is left at "latest compatible at build time". Once
+#     the image is built and saved, that resolved version is frozen into
+#     the built artifact.
+
+# --- pin floor/ceiling on the load-bearing libs ---
+numpy<2
+pydantic>=2.6,<3
+
+# --- xTB Python bindings (manylinux wheel bundles libtblite.so) ---
+tblite>=0.4,<1
+
+# --- core scientific stack ---
+scipy
+pandas
+scikit-learn
+h5py
+
+# --- chemistry / physics ---
+ase
+pymatgen
+
+# --- deep learning / equivariant ops ---
+torch-geometric>=2.5,<2.8  # 2.8 moved radius_graph from torch-cluster to pyg-lib
+e3nn
+opt-einsum
+opt-einsum-fx
+lie-learn
+transformers
+lightning
+ema-pytorch
+
+# --- performance / serialization ---
+cython
+joblib
+tables
+lmdb
+
+# --- math / symbolic ---
+sympy
+mpmath
+
+# --- graphs ---
+networkx
+ogb
+
+# --- experiment tracking ---
+wandb
+
+# --- build / test tooling needed by some installs ---
+cffi
+pybind11
+setuptools
+wheel
+pytest
+psutil
+
+# --- misc runtime ---
+tqdm
+pyparsing
+requests
+urllib3
+PyYAML

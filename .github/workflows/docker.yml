@@ -1,0 +1,36 @@
+name: docker
+
+# Build the Docker image and run the test suite inside it on every push and
+# pull request. The image is built from scratch (no registry pull) so this
+# also serves as a fresh-install reproducibility check.
+#
+# GitHub-hosted runners have no GPU, so test_gpu_attached skips. Everything
+# else runs CPU-only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t orbitall:ci .
+
+      - name: Run test suite inside the image
+        run: docker run --rm orbitall:ci pytest -q tests/

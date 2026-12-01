@@ -1,71 +1,93 @@
-# OrbitAll: A Unified Quantum Chemical Representation Deep Learning Framework for All Molecular Systems
-
+# OrbitAll: A Unified Quantum Mechanical Framework for Deep Learning Across Diverse Molecular Regimes
 
 ![OrbitAll Framework](figs/OrbitAll.png)
 
-OrbitAll is a orbital learning framework that learns the unified representation for all molecular systems. The representation is a set of atomic orbital-based quantum chemical matrices from a semi-empirical method, spGFN1-xTB. The unified features set is able to represent molecules under different conditions, varying spin, charge, and environmental effects.
+OrbitAll is an orbital-learning framework that gives molecules with different charges, spin states and
+environments (implicit solvation) a common electronic-structure representation. It computes spin-polarized
+orbital features (Fock, density, overlap and core-Hamiltonian matrices) with a semi-empirical quantum
+mechanical method (spGFN1-xTB, or g-xTB for the OMol25 and T1x-Solv models) and processes them with an
+SE(3)-equivariant graph neural network. The network is trained with delta-learning, that is, it predicts the
+difference between the semi-empirical result and the target level of theory.
 
-The framework consists of two parts. First part is the QM simulation, which we employ spGFN1-xTB method to predict the electronic structure with a low cost. Second part is the machine learning part, which learns how to map the QM-informed features (the quantum chemical matrices) to the target property. For the machine learning part, we employ the UNiTE framework, which allows the model to satisfy SE(3)-equivariance (rotation and translation in 3D) in overall.
+- Paper: Kang, B. S. *et al.*, *Nature Computational Science* (TODO: year, DOI). Preprint: [arXiv:2507.03853](https://arxiv.org/abs/2507.03853)
+- Code archive for this release: TODO Zenodo DOI
+- Data and pretrained models: TODO Zenodo DOI (see [Data and pretrained models](#data-and-pretrained-models))
 
-Please read through this document to correctly setup the environment and prepare data for orbital learning!
+## System requirements
+
+- Linux x86_64 with Python 3.11 (the Docker image is based on `python:3.11-slim-bookworm`).
+- NVIDIA GPU with a driver that supports CUDA 12.6 for training and fast inference. CPU-only inference works but is slow.
+- Main dependencies (pinned in the Docker image): PyTorch 2.7.1, PyTorch Geometric 2.x, e3nn, tblite, ASE,
+  `torch_gauge` (bundled in `third_party/torch_gauge`), and the g-xTB binary (xtb 6.7.1 with g-xTB, bundled in
+  `third_party/g-xtb`).
 
 ## Installation
-To install the OrbitAll framework, follow these steps:
 
-1. Clone the repository:
+The recommended way is the Docker image. It bundles PyTorch (CUDA 12.6), tblite, the g-xTB binary and all
+Python dependencies. The host needs only Docker and the NVIDIA Container Toolkit.
+
 ```bash
 git clone https://github.com/AI-QChem/OrbitAll.git
 cd OrbitAll
+docker build -t orbitall:latest .
+docker run --gpus all -it --rm orbitall:latest
 ```
 
-2. Initialize submodules:
+A first build takes a few minutes, mostly for the PyTorch wheel download. See
+[`docker/README.md`](docker/README.md) for build arguments and troubleshooting.
+
+To verify the installation, run the test suite inside the container. All tests should pass except one
+integration test, which is skipped because it needs data that is not shipped with the repository:
+
 ```bash
-git submodule update --init --recursive
+docker run --gpus all --rm orbitall:latest pytest -q tests/
 ```
 
-3. Install the required packages:
-```bash
-bash setup_env.sh
-```
+Without Docker, `bash setup_env.sh` installs the same pinned versions into a new conda environment
+(`OrbitAll`) and runs the smoke tests.
 
-4. Testing the installation:
-```bash
-pytest tests
-```
+## Demo
 
-5. Change the LD_LIBRARY_PATH to include the tblite library: 
-This is necessary each time you start a new terminal.
-```bash
-export LD_LIBRARY_PATH=models/tblite/_build/:$LD_LIBRARY_PATH     
-```
+| Example | What it does | Expected run time |
+|---|---|---|
+| [`examples/01_create_orbital_features`](examples/01_create_orbital_features) | Computes spGFN1-xTB orbital features for a small QM9star sample (`qm9star_example.hdf5`). `process_gxtb.py` does the same with g-xTB for T1x-Solv-style data. | under 1 min |
+| [`examples/02_train_orbitall_model`](examples/02_train_orbitall_model) | Trains OrbitAll on a 10K/1K/2K QM9star split (data file from the Zenodo record) and reports test MAEs of the total energy. | about 1 h on one RTX 4090 |
+| [`examples/03_use_pretrained_model`](examples/03_use_pretrained_model) | Loads a pretrained OrbitAll model and predicts energies and forces through the ASE calculator. | under 1 min on a GPU |
 
-## Examples
+## Reproducing the paper
 
-Follow the examples given in the `/examples` directory to run sample data generation and sample training.
+| Paper item | Location |
+|---|---|
+| Model training (all models in the paper) | `train.py` / `train_shard_stream.py` with the configurations in [`config/paper/`](config/paper/README.md) |
+| Transition-state searches with NEB (Fig. 2D-F, Supplementary Figs 6-8) | [`paper/reaction_paths/`](paper/README.md) |
+| UMA explicit-solvent umbrella sampling (Fig. 2G, Supplementary Figs 9-10) | [`paper/umbrella_sampling/`](paper/README.md) |
+| Source Data for Figs 2-6 and the Zenodo data package | [`paper/analysis/`](paper/README.md) |
+
+## Data and pretrained models
+
+The datasets generated in this work (T1x-Solv, the polypeptide set, reaction-path and umbrella-sampling
+structures, QM9star split definitions) and the pretrained OrbitAll-OMol25 and OrbitAll-T1xSolv models are on
+Zenodo: TODO DOI.
+
+## License
+
+OrbitAll's own code is released under the MIT License (see [`LICENSE`](LICENSE)). Third-party code keeps its
+own license, as listed in `LICENSE`. Two bundled components are distributed under GPL-3.0:
+
+- `third_party/torch_gauge` (torch-gauge, a library that OrbitAll imports; `third_party/torch_gauge/LICENSE`).
+  When OrbitAll is distributed together with torch-gauge, the combined work is subject to the terms of GPL-3.0.
+- `third_party/g-xtb` (the g-xTB binary, run as a separate program; `third_party/g-xtb/LICENSE`).
 
 ## Citation
-If this repository is useful for your research, please consider citing the relevant works:
 
-**GFN1-xTB, spGFN1-xTB:**
 ```bibtex
-@article{gfn1_xtb,
-  title={A robust and accurate tight-binding quantum chemical method for structures, vibrational frequencies, and noncovalent interactions of large molecular systems parametrized for all spd-block elements (Z= 1--86)},
-  author={Grimme, Stefan and Bannwarth, Christoph and Shushkov, Philip},
-  journal={Journal of chemical theory and computation},
-  volume={13},
-  number={5},
-  pages={1989--2009},
-  year={2017},
-  publisher={ACS Publications}
-}
-@article{spgfn1_xtb,
-  title={High-throughput screening of spin states for transition metal complexes with spin-polarized extended tight-binding methods},
-  author={Neugebauer, Hagen and B{\"a}dorf, Benedikt and Ehlert, Sebastian and Hansen, Andreas and Grimme, Stefan},
-  journal={Journal of computational chemistry},
-  volume={44},
-  number={27},
-  pages={2120--2129},
-  year={2023},
-  publisher={Wiley Online Library}
+@article{kang_orbitall,
+  title   = {OrbitAll: A Unified Quantum Mechanical Framework for Deep Learning Across Diverse Molecular Regimes},
+  author  = {Kang, Beom Seok and Bhethanabotla, Vignesh C. and Tavakoli, Amin and Hanisch, Maurice D. and
+             Horikawa-Strakovsky, Arimitsu and Nouman, Miguel and Khan, Danish and Goddard III, William A. and
+             Anandkumar, Anima},
+  journal = {Nature Computational Science},
+  year    = {TODO},
+  doi     = {TODO}
 }
 ```

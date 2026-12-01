@@ -1,0 +1,11 @@
+# Normalize line endings: LF in the repository and in Linux/macOS checkouts.
+* text=auto eol=lf
+*.sh text eol=lf
+src/orbitall/interface/xtbrun text eol=lf
+# Binary artifacts
+*.pt binary
+*.pth binary
+*.hdf5 binary
+*.h5 binary
+*.png binary
+*.tar.xz binary

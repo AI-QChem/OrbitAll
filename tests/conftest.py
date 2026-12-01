@@ -1,25 +1,51 @@
-import pytest
+"""Shared pytest configuration for the OrbitAll test suite.
+
+Layout:
+    tests/smoke/        fast install-validation; runs on every Docker build
+    tests/interface/    unit tests for orbitall.interface.*
+    tests/models/       unit tests for orbitall.models.* (model init/train)
+    tests/util/         unit tests for orbitall.util.* (data tests are marked
+                        @integration and skip when preprocessed data is absent)
+
+Markers (registered in pyproject.toml):
+    smoke         must pass for the install to be considered usable
+    integration   exercises real data, GPU, or external state
+"""
+from __future__ import annotations
+
 import os
-import sys
 
-# Ensure the project root is in sys.path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import pytest
 
-from util.models import get_model
-from util.config import setup_args
 
-def pytest_addoption(parser):
+# ---- CLI options ---------------------------------------------------------
+def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
-        "--fast", action="store_true", default=False, help="Run only quick tests"
+        "--smoke", action="store_true", default=False,
+        help="Run only the smoke suite (alias for `-m smoke`).",
     )
     parser.addoption(
-        "--full", action="store_true", default=False, help="Run full tests"
+        "--integration", action="store_true", default=False,
+        help="Run integration tests (default: skipped).",
     )
 
-def pytest_configure(config):
-    config.addinivalue_line("markers", "fast: mark tests as fast")
 
-# Map each model name to its sample config file
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip @integration tests unless `--integration` is passed."""
+    if config.getoption("--integration"):
+        return
+    skip_integration = pytest.mark.skip(reason="needs --integration")
+    for item in items:
+        if "integration" in item.keywords:
+            item.add_marker(skip_integration)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if config.getoption("--smoke") and not config.getoption("markexpr"):
+        config.option.markexpr = "smoke"
+
+
+# ---- Model fixture (used by tests/models/) -------------------------------
 MODEL_CONFIG_MAP = {
     "orbitall": "orbitall_sample_config.json",
     "equiformer_v2": "equiformerv2_sample_config.json",
@@ -31,20 +57,19 @@ MODEL_CONFIG_MAP = {
 }
 
 @pytest.fixture(scope="function", params=MODEL_CONFIG_MAP.keys())
-def model_fixture(request, monkeypatch):
-    """
-    Pytest fixture that initializes a model once per function and reuses it within that test.
-    """
+def model_fixture(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
+    """Instantiate each registered model once per test, parametrized."""
     model_name = request.param
-    config_path = os.path.join(
-        os.path.dirname(__file__), "..", "config", MODEL_CONFIG_MAP[model_name]
-    )
 
-    # Monkeypatch sys.argv to load the correct config file
+    from orbitall.util.config import setup_args
+    from orbitall.util.models import get_model
+
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    config_path = os.path.join(repo_root, "config", MODEL_CONFIG_MAP[model_name])
+
     monkeypatch.setattr("sys.argv", ["prog", "--config-file", config_path])
     args = setup_args()
     model = get_model(args)
-    
+
     assert model is not None, f"Failed to instantiate model: {model_name}"
-    
-    return model, model_name  # Return both the model and its name
+    return model, model_name

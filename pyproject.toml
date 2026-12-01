@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbitall"
+version = "1.0.0"
+description = "OrbitAll: a unified quantum mechanical framework for deep learning across diverse molecular regimes"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Beom Seok Kang" },
+  { name = "Vignesh C. Bhethanabotla" },
+  { name = "Amin Tavakoli" },
+  { name = "Maurice D. Hanisch" },
+  { name = "Arimitsu Horikawa-Strakovsky" },
+  { name = "Miguel Nouman" },
+  { name = "Danish Khan" },
+  { name = "William A. Goddard III" },
+  { name = "Anima Anandkumar" },
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = true
+include = [
+  "orbitall*",
+]
+exclude = [
+  "orbitall.models.equiformer_v2.lib*",
+  "orbitall.models.tblite*",
+  "orbitall.models.torch_gauge*",
+]
+
+[tool.setuptools.package-data]
+"orbitall.interface" = ["xtbrun"]
+"*" = ["*.pt", "*.pth", "*.json", "*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "smoke: install-validation suite; must pass for the install to be usable",
+    "integration: needs real data / GPU / external state; skipped unless --integration",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+]
